@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ascend</title>
+<meta name="description" content="Every calisthenics skill, mapped. Rank up across six branches and log your training.">
+<meta name="theme-color" content="#0c1311">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ascend">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow+Semi+Condensed:wght@700;800&display=swap">
+<style>
+/* VOICE   premium training app with a game's reward loop: calm surfaces, loud moments of progress
+   IDEA    the ranked progression chart an athlete keeps, built as a native phone app
+   PICTURE glowing branch trees, the rank hexagon, the level ring and the A-shaped skill-tree logo
+   COLOUR  deep slate ground, chalk-white ink, six branch colours, rank metals
+   TYPE    Barlow Semi Condensed titles, Barlow Condensed numbers, the phone's own UI font for text
+   LAYOUT  phone: large title, stacked cards, blurred tab bar; laptop: home column left, tree right */
+:root{color-scheme:dark;--bg:#0c1311;--card:#141d1a;--card2:#1b2622;--card3:#24322d;--line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.14);--ink:#f2f5f3;--mute:#9daba5;--dim:#66766f;--brand:#6fe0a0;--hd:'Barlow Semi Condensed','Arial Narrow',sans-serif;--num:'Barlow Condensed','Arial Narrow',sans-serif;--txt:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,system-ui,sans-serif;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overscroll-behavior-y:none}
+body{margin:0;min-height:100vh;background:radial-gradient(130% 55% at 50% -12%,rgba(111,224,160,.09),transparent 62%) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 var(--txt);-webkit-font-smoothing:antialiased;overflow-x:clip;overscroll-behavior-y:none}
+body.lock{overflow:hidden}
+h1,h2,h3,h4,p,ol,ul{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:12px}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:680px;margin:0 auto;padding:calc(var(--sat) + 12px) max(16px,env(safe-area-inset-right)) calc(var(--sab) + 100px) max(16px,env(safe-area-inset-left))}
+.view{display:none}
+.view.on{display:block;animation:vin .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.big{font:800 clamp(36px,10vw,46px)/1.02 var(--hd);letter-spacing:-.01em;text-wrap:balance}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:800 24px/1.1 var(--hd);margin:30px 2px 12px}
+.sec span{font:600 14px var(--txt);color:var(--mute)}
+.lede{color:var(--mute);margin:8px 0 18px;max-width:60ch}
+.empty{color:var(--mute);font-size:15px;background:var(--card);border:1px dashed var(--line2);border-radius:18px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:12px}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;font-weight:700;background:var(--ink);color:var(--bg);transition:transform .12s;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.btn.c{background:var(--c);color:#0c1311}
+.btn.danger{color:#ff8f8f}
+.btn:active,.li:active,.rk:active,.chip:active,.gh:active,.ob-row:active,.ibtn:active,.tab:active{transform:scale(.97)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+
+.topbar{position:fixed;left:0;right:0;top:0;z-index:30;padding:calc(var(--sat) + 11px) 16px 11px;background:rgba(12,19,17,.74);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid var(--line);text-align:center;font-weight:700;font-size:17px;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .2s,transform .2s}
+.topbar.on{opacity:1;transform:none}
+
+.hdr{display:flex;align-items:center;gap:10px;min-height:52px}
+.brand{display:flex;align-items:center;gap:11px;font:800 30px/1 var(--hd);letter-spacing:-.01em}
+.mark{width:38px;height:38px;flex:none;clip-path:inset(0 round 24%)}
+.ibtn{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);transition:transform .12s}
+.ibtn svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.banner{margin-top:14px;background:linear-gradient(135deg,rgba(111,224,160,.12),rgba(92,184,255,.08)),var(--card);border:1px solid var(--line2);border-radius:20px;padding:14px 14px 14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.banner b{display:block;font-size:16px}
+.banner p{color:var(--mute);font-size:14px;margin-top:2px;line-height:1.4}
+
+.lvl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.lring{width:112px;height:112px;display:block}
+.lr-track{fill:none;stroke:var(--card3);stroke-width:8}
+.lr-arc{fill:none;stroke:url(#gLevel);stroke-width:8;stroke-linecap:round}
+.lr-n{font:700 40px var(--num);fill:var(--ink);text-anchor:middle;stroke:none}
+.lr-l{font:600 12.5px var(--txt);fill:var(--mute);text-anchor:middle;stroke:none}
+.lv-xp{font:700 40px/1 var(--num);letter-spacing:-.01em}
+.lv-xp small{font:600 16px var(--txt);color:var(--mute);margin-left:6px}
+.lv-sub{color:var(--mute);font-size:15px;margin-top:5px;line-height:1.35}
+
+.wk-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wk-top b{display:flex;align-items:center;gap:6px;font-size:17px}
+.wk-top b svg{width:20px;height:20px;fill:#ff8a5c}
+.wk-top span{color:var(--mute);font-size:14px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.wd{display:grid;justify-items:center;gap:6px;color:var(--mute);font-size:13px;font-weight:600}
+.wd i{width:34px;height:34px;border-radius:50%;background:var(--card2);border:1.5px solid var(--line2);display:grid;place-items:center;color:#0c1311}
+.wd.on i{background:linear-gradient(135deg,#6fe0a0,#5cb8ff);border-color:transparent}
+.wd.td{color:var(--ink)}
+.wd.td:not(.on) i{border-color:var(--ink)}
+
+.fig{position:relative;height:290px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.rg{fill:none;stroke-width:1.3;stroke-opacity:.5;stroke-dasharray:3 4}
+.ax{stroke:var(--line2);stroke-width:1}
+.shape{fill:url(#gShape);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.vx{stroke:var(--card);stroke-width:3}
+.rl{cursor:pointer;outline:none}
+.rl-n{font:700 16px var(--num);stroke:var(--card)}
+.rl-r{font:600 14px var(--txt);stroke:var(--card)}
+.cap{color:var(--mute);font-size:14px;text-align:center;margin:2px auto 0;max-width:36ch}
+
+.list{display:grid;gap:8px}
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px 10px 12px;min-height:62px;transition:transform .12s}
+.li b{display:block;font-weight:600;line-height:1.25}
+.li small,.step small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
+.gx{font:700 19px/1.1 var(--num);color:var(--c);white-space:nowrap;text-align:right}
+.gx small{display:block;font:500 13px var(--txt);color:var(--mute)}
+.chev{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--c);color:var(--c);font:700 17px/1 var(--num)}
+.mini.done{background:var(--c);color:#0c1311}
+.mini.lock{border-color:var(--dim);color:var(--dim)}
+.mini.tr{border-style:dashed}
+.pring{width:42px;height:42px;display:block}
+.pring text{font:700 13px var(--num);fill:var(--ink);text-anchor:middle;stroke:none}
+.more{min-height:44px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--dim)}
+
+.rk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 12px;transition:transform .12s}
+.rk-m{display:grid;gap:6px}
+.rk-top{display:flex;align-items:baseline;gap:8px}
+.rk-top b{font:700 20px/1.1 var(--num)}
+.rk-n{font-weight:700;font-size:14px;color:var(--rc)}
+.rk-xp{margin-left:auto;font:600 17px var(--num);color:var(--mute);white-space:nowrap}
+.rbar{height:7px;border-radius:5px;background:var(--bg);overflow:hidden;display:flex}
+.rbar i{height:100%;background:var(--c)}
+.rbar i.cv{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
+.rk small{color:var(--mute);font-size:13.5px}
+.rb{display:block;flex:none}
+.rb-t{font:700 17px var(--num);fill:#0c1311;stroke:none}
+.foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:grid;gap:8px}
+
+.chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-weight:600;white-space:nowrap;transition:transform .12s}
+.chip small{font-size:13px;color:var(--mute)}
+.chip[aria-selected=true]{background:var(--c);border-color:transparent;color:#0c1311}
+.chip[aria-selected=true] small{color:#0c1311}
+.chip[aria-selected=true] .dot{background:#0c1311}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 6px}
+.bhead h1{color:var(--c)}
+.bxp{display:grid;gap:6px;margin:4px 0 8px}
+.bxp .rbar{height:8px;background:var(--card2)}
+.bsub{color:var(--mute);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.board{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 30%),var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 2px 0;margin:0 -8px}
+.tree{min-height:420px}
+.tree svg{display:block;margin:0 auto}
+.tl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 6}
+.tt{font:600 13px var(--num);fill:var(--dim);stroke:var(--card)}
+.e{fill:none;stroke-width:2.5;stroke-linecap:round}
+.e-off{stroke:#27332e}
+.e-ready{stroke:var(--c);stroke-opacity:.85;stroke-dasharray:1 7;stroke-width:3.5}
+.e-done{stroke:var(--c);stroke-width:4;stroke-opacity:.9}
+.n{cursor:pointer;outline:none}
+.n .hit{fill:transparent}
+.n .disc{fill:#111916;stroke:#2d3a35;stroke-width:2}
+.n .glow{fill:none;stroke:var(--c);stroke-width:7;stroke-opacity:.16}
+.n .trk{fill:none;stroke:var(--line2);stroke-width:3}
+.n .pb{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round}
+.n-available .disc,.n-training .disc{fill:#18231f;stroke:var(--c);stroke-width:2.5}
+.n-mastered .disc{fill:var(--c);stroke:var(--c)}
+.n .gloss{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:1.5}
+.n:focus-visible .disc{stroke:var(--ink);stroke-width:4}
+.n.flash .disc{animation:flash .8s ease 3}
+.ic-ck{fill:none;stroke:#0c1311;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.ic-lk rect{fill:#56665f}
+.ic-lk path{fill:none;stroke:#56665f;stroke-width:2}
+.ic-tr{fill:var(--c)}
+.ic-t{font:700 17px var(--num);fill:var(--c);text-anchor:middle;stroke:none}
+.nl{fill:var(--ink);text-anchor:middle;font-family:var(--txt);font-weight:600;stroke:var(--card)}
+.n-locked .nl{fill:var(--mute)}
+.pip{fill:var(--card);stroke:var(--c);stroke-width:2.2}
+.pip.on{fill:var(--c)}
+@keyframes flash{50%{stroke:var(--ink);stroke-width:7}}
+
+.goal{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:10px}
+.gh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:12px 14px;min-height:72px;transition:transform .12s}
+.gh b{display:block;font-size:17px;line-height:1.25}
+.gh small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.gh .chev{transition:transform .2s;transform:rotate(90deg)}
+.goal.open .gh .chev{transform:rotate(-90deg)}
+.ring{width:50px;height:50px;display:block}
+.ring text{font:700 14px var(--num);fill:var(--ink);text-anchor:middle;stroke:none}
+.steps{list-style:none;padding:0 14px 12px}
+.step{position:relative}
+.step:not(:last-child)::after{content:"";position:absolute;left:16px;top:46px;height:calc(100% - 36px);width:2px;background:var(--line2)}
+.step button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:6px 0;min-height:56px}
+.step b{display:block;font-weight:600;line-height:1.25}
+.step.st-locked b{color:var(--mute)}
+.nexttag{font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 9px;white-space:nowrap}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(12,19,17,.8);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 6px) max(10px,env(safe-area-inset-left))}
+.tabs>div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab{min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;color:var(--dim);font-size:13px;font-weight:600;transition:transform .12s,color .15s}
+.tab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true] svg{stroke-width:2.3}
+
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,9,8,.6);opacity:0;pointer-events:none;transition:opacity .22s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;max-width:640px;max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--card);border:1px solid var(--line2);border-bottom:0;border-radius:26px 26px 0 0;padding:6px 18px calc(var(--sab) + 26px);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s linear .3s;visibility:hidden}
+.sheet.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line2);margin:4px auto 10px}
+.sh-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:14px;font-weight:600;padding:4px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);white-space:nowrap}
+.tag.t2{background:var(--card2);color:var(--mute)}
+.xbtn{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2)}
+.sh-name{font:800 36px/1.03 var(--hd);margin:14px 0 8px;text-wrap:balance}
+.sh-top .sh-name{margin:6px 0}
+.std{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.std span{color:var(--mute);font-size:14px}
+.std b{font:700 28px/1.1 var(--num);color:var(--c)}
+.tip{margin-top:8px}
+.stl{margin-top:12px;font-weight:600;color:var(--mute)}
+.stl.st-mastered,.stl.st-available{color:var(--c)}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:14px;align-items:center}
+.btn.tall{min-height:58px;display:grid;align-content:center;justify-items:center;line-height:1.15;text-align:center}
+.btn.tall small{font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
+.have{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--c);min-height:48px}
+.links{display:flex;gap:2px 18px;flex-wrap:wrap;margin-top:4px}
+.lnk{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--dim)}
+.sheet h3{font-size:17px;margin:20px 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sheet h3 span{font-weight:600;color:var(--mute);font-size:14px}
+.sheet .li{background:var(--card2);min-height:56px}
+.rs{font-size:13px;color:var(--mute);white-space:nowrap}
+.none{color:var(--mute);font-size:15px;line-height:1.45}
+.cos{display:grid;gap:6px}
+.co{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:14px;background:var(--card2)}
+.co .dot{margin-top:7px}
+.co small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.logbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end;background:var(--card2);border-radius:16px;padding:12px}
+.logbox label{grid-column:1/-1;color:var(--mute);font-size:14px}
+.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:6px;background:var(--bg);border-radius:12px;padding:3px}
+.sbtn{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--card3)}
+.sbtn svg{width:18px;height:18px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+.stepper input{width:100%;min-width:0;background:transparent;border:0;color:var(--ink);font:700 26px var(--num);text-align:right;padding:0;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.unit{color:var(--mute);font-size:15px;padding-right:4px}
+.spark{margin-top:8px;background:var(--card2);border-radius:16px;padding:10px 12px}
+.spark svg{display:block;width:100%;height:auto}
+.spark p{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-top:4px}
+.spark p b{color:var(--ink)}
+.sp-goal{stroke:var(--line2);stroke-width:1.5;stroke-dasharray:4 5}
+.sp-line{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sp-pt{fill:var(--c);stroke:var(--card2);stroke-width:2}
+.sp-t{font:600 12px var(--txt);fill:var(--mute);stroke:none}
+.hitbox{margin-top:10px;border-radius:16px;padding:14px;background:color-mix(in srgb,var(--c) 16%,var(--card2));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);display:grid;gap:8px}
+.hitbox p{color:var(--mute);font-size:15px}
+.set{margin-top:6px}
+.set .row{margin-top:10px}
+.howto{padding-left:20px;color:var(--ink);display:grid;gap:4px}
+.ok{color:var(--brand);font-weight:600}
+textarea{width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:16px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:20px;background:rgba(5,9,8,.76)}
+.modal.on{display:grid}
+.mcard{width:min(420px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;background:radial-gradient(120% 60% at 50% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),var(--card);border:1px solid var(--line2);border-radius:26px;padding:24px 18px 18px;text-align:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+.burst{font:700 clamp(52px,15vw,64px)/1 var(--num);color:var(--c);letter-spacing:-.01em}
+.mcard h3{font:800 30px/1.05 var(--hd);margin-top:8px;text-wrap:balance}
+.msub{color:var(--mute);margin-top:6px;font-size:15px}
+.lvup{display:inline-block;margin-top:12px;font:700 19px var(--num);background:var(--card2);border:1px solid var(--line2);border-radius:999px;padding:4px 14px}
+.gains{display:grid;gap:6px;margin-top:14px;text-align:left}
+.gr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:9px 12px}
+.gr small{display:block;color:var(--mute);font-size:13px}
+.gr small strong{color:var(--rc)}
+.mcard h4{margin:16px 0 8px;font-size:15px;text-align:left;color:var(--mute);font-weight:600}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:22px;background:var(--card2);font-weight:600;font-size:14px}
+.mbtns{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;margin-top:18px}
+#fx{position:fixed;inset:0;z-index:62;pointer-events:none;display:none;width:100%;height:100%}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--sab) + 86px);z-index:70;width:min(92vw,460px);transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.22s;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;min-height:56px}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.lock .toast{bottom:auto;top:calc(var(--sat) + 10px);transform:translate(-50%,-16px)}
+body.lock .toast.on{transform:translate(-50%,0)}
+.toast button{min-height:42px;padding:0 14px;border-radius:11px;background:var(--bg);color:var(--ink);font-weight:700;margin-left:auto;flex:none}
+
+.ob{position:fixed;inset:0;z-index:80;display:none;background:radial-gradient(110% 55% at 50% 0%,rgba(111,224,160,.13),transparent 70%),var(--bg);padding:calc(var(--sat) + 14px) max(20px,env(safe-area-inset-right)) calc(var(--sab) + 14px) max(20px,env(safe-area-inset-left))}
+.ob.on{display:flex}
+.ob-in{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;min-height:0;flex:1}
+.ob-body{flex:1;overflow-y:auto;min-height:0;margin:0 -4px;padding:6px 4px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%)}
+.ob-hero{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:20px 0}
+.ob-logo{width:128px;height:128px;clip-path:inset(0 round 24%);box-shadow:0 0 0 1px var(--line2);animation:rise .7s cubic-bezier(.2,1.2,.4,1)}
+@keyframes rise{from{transform:translateY(16px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.ob-name{font:800 60px/1 var(--hd);letter-spacing:-.01em}
+.ob-tag{color:var(--mute);font-size:17px;max-width:30ch}
+.ob-feat{list-style:none;padding:0;display:grid;gap:10px;margin-top:10px;text-align:left}
+.ob-feat li{display:flex;gap:12px;align-items:center;font-size:15px}
+.ob-feat i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);flex:none}
+.ob-feat i svg{width:18px;height:18px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ob-cta{display:grid;gap:8px;padding-top:12px}
+.ob-cta .btn{min-height:54px;font-size:17px}
+.ob-top{display:grid;gap:8px;margin-bottom:6px}
+.ob-top span{color:var(--mute);font-size:14px;font-weight:600}
+.ob-prog{height:5px;border-radius:3px;background:var(--card2);overflow:hidden}
+.ob-prog i{display:block;height:100%;background:var(--c);border-radius:3px;transition:width .3s}
+.ob-t{font:800 44px/1.02 var(--hd);color:var(--c);margin-top:6px}
+.ob-s{color:var(--mute);margin:6px 0 14px}
+.ob-tier{color:var(--mute);font-size:13px;font-weight:700;margin:14px 4px 6px}
+.ob-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:11px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:7px;transition:transform .12s}
+.ob-row b{display:block;font-weight:600;line-height:1.25}
+.ob-row small{display:block;color:var(--mute);font-size:14px}
+.ob-ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--dim);display:grid;place-items:center;color:#0c1311}
+.ob-row.pk{border-color:color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.ob-row.pk .ob-ck{background:var(--c);border-color:var(--c)}
+.ob-row.inc .ob-ck{background:color-mix(in srgb,var(--c) 45%,transparent);border-color:transparent}
+.ob-tb{font:700 15px var(--num);color:var(--mute)}
+.ob-foot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding-top:12px}
+.ob-foot .btn{min-height:54px;font-size:17px}
+.ob-sum{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:20px 0}
+.ob-sum h2{font:800 40px/1.05 var(--hd)}
+.ob-ranks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:8px}
+.obr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left}
+.obr b{display:block;line-height:1.2}
+.obr small{display:block;color:var(--rc);font-weight:700;font-size:14px}
+
+@media (min-width:1000px){
+.app{max-width:1220px;padding-top:28px}
+.views{display:grid;grid-template-columns:400px minmax(0,1fr);gap:44px;align-items:start}
+#v-home{display:block;position:sticky;top:20px;max-height:calc(100vh - 110px);overflow-y:auto;padding-right:8px;scrollbar-width:thin}
+.tab-home{display:none!important}
+.tabs>div{grid-template-columns:repeat(2,minmax(0,1fr));max-width:320px}
+.board{margin:0}
+.chips{flex-wrap:wrap;overflow:visible;margin:0;padding:2px 0 12px}
+.topbar{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<radialGradient id="lgBg" cx="50%" cy="28%" r="85%"><stop offset="0" stop-color="#27392f"/><stop offset=".55" stop-color="#121c18"/><stop offset="1" stop-color="#0a100e"/></radialGradient>
+<linearGradient id="lgGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#ffbd38"/></linearGradient>
+<linearGradient id="gLevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fe0a0"/><stop offset="1" stop-color="#5cb8ff"/></linearGradient>
+<linearGradient id="gShape" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fe0a0" stop-opacity=".28"/><stop offset="1" stop-color="#5cb8ff" stop-opacity=".18"/></linearGradient>
+</defs>
+<symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="url(#lgBg)"/><polygon points="512,140 832,325 832,699 512,884 192,699 192,325" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="12"/><path d="M286 766 512 252 738 766" fill="none" stroke="#eef3ef" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/><g fill="#6fe0a0"><circle cx="428" cy="566" r="16"/><circle cx="484" cy="566" r="16"/><circle cx="540" cy="566" r="16"/><circle cx="596" cy="566" r="16"/></g><circle cx="286" cy="766" r="92" fill="#0b120f"/><circle cx="286" cy="766" r="74" fill="#ff8a5c"/><circle cx="738" cy="766" r="92" fill="#0b120f"/><circle cx="738" cy="766" r="74" fill="#5cb8ff"/><circle cx="512" cy="252" r="106" fill="#0b120f"/><circle cx="512" cy="252" r="88" fill="url(#lgGold)"/><path d="M468 254 500 286 558 224" fill="none" stroke="#0b120f" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.6 12 3.8l8.5 6.8V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="2.3"/><circle cx="5.5" cy="19" r="2.3"/><circle cx="18.5" cy="19" r="2.3"/><path d="M12 7.1v4.4M12 11.5c-5 0-6.5 2.6-6.5 5.2M12 11.5c5 0 6.5 2.6 6.5 5.2"/></symbol>
+<symbol id="i-paths" viewBox="0 0 24 24"><circle cx="5" cy="18.5" r="2.2"/><circle cx="19" cy="5.5" r="2.2"/><path d="M7.2 18.5H13a3.2 3.2 0 0 0 0-6.4h-2a3.2 3.2 0 0 1 0-6.4h5.8"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c-4.2 0-7-2.8-7-6.6 0-3.5 2.6-5.8 4-8.4.5 1.7 1.5 2.9 2.6 3.5.2-3 1.5-5.9 3.9-7.8.2 2.8 1.5 4.7 2.8 6.4 1 1.4 1.8 2.9 1.8 4.9 0 4.3-3.4 8-8.1 8z"/></symbol>
+<symbol id="i-tree2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.4"/><circle cx="6" cy="18.5" r="2.4"/><circle cx="18" cy="18.5" r="2.4"/><path d="M10.9 7.1 7.1 16.4M13.1 7.1l3.8 9.3"/></symbol>
+<symbol id="i-hex" viewBox="0 0 24 24"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M8.5 13.5 12 9l3.5 4.5"/></symbol>
+<symbol id="i-log" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<div class="topbar" id="topbar" aria-hidden="true">Ascend</div>
+
+<div class="app">
+<main class="views">
+
+<section id="v-home" class="view" aria-label="Home">
+  <div class="hdr">
+    <div class="brand"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg>Ascend</div>
+    <button class="ibtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
+  </div>
+  <div id="hbanner"></div>
+  <div class="card lvl" id="lvl"></div>
+  <div class="card" id="week"></div>
+  <div class="card"><div class="fig" id="radar"></div><p class="cap">Your rank in each branch. Rings run from Bronze near the centre to Legend at the edge.</p></div>
+  <h2 class="sec">Training now</h2>
+  <div class="list" id="train"></div>
+  <h2 class="sec">Ready to unlock</h2>
+  <div class="list" id="next"></div>
+  <h2 class="sec">Branch ranks</h2>
+  <div class="list" id="ranks"></div>
+  <div class="foot" id="foot"></div>
+</section>
+
+<section id="v-tree" class="view" aria-label="Skill tree">
+  <div class="chips" id="bchips" role="tablist" aria-label="Branches"></div>
+  <div class="bhead" id="bhead"></div>
+  <div class="bxp" id="bxp"></div>
+  <p class="bsub" id="bsub"></p>
+  <div class="legend" aria-hidden="true">
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7.5" style="fill:var(--c)"/></svg>Mastered</span>
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="none" style="stroke:var(--c)" stroke-width="2.2"/></svg>Ready</span>
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2.4"/><path d="M0 -7 A7 7 0 0 1 7 0" fill="none" style="stroke:var(--c)" stroke-width="2.4" stroke-linecap="round"/></svg>Training, ring shows your best</span>
+    <span><svg width="18" height="18" viewBox="-9 -9 18 18"><circle r="7" fill="none" stroke="#3b4a44" stroke-width="2.2"/></svg>Locked</span>
+    <span><svg width="28" height="14" viewBox="0 0 28 14"><circle cx="7" cy="7" r="5" fill="#5cb8ff"/><circle cx="20" cy="7" r="4.5" fill="none" stroke="#ffd45c" stroke-width="2"/></svg>Needs a skill from another branch</span>
+  </div>
+  <div class="board"><div class="tree" id="tree"></div></div>
+</section>
+
+<section id="v-paths" class="view" aria-labelledby="pp">
+  <h1 class="big" id="pp">Paths</h1>
+  <p class="lede">Every goal skill, mapped back to day one. Steps from other branches are part of the route, because that is where the strength comes from.</p>
+  <div id="goals"></div>
+</section>
+
+</main>
+</div>
+
+<nav class="tabs" aria-label="Views"><div role="tablist">
+  <button class="tab tab-home" id="tab-home" role="tab" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+  <button class="tab" id="tab-tree" role="tab" data-tab="tree"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tree"/></svg>Tree</button>
+  <button class="tab" id="tab-paths" role="tab" data-tab="paths"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-paths"/></svg>Paths</button>
+</div></nav>
+
+<div class="scrim" id="scrim" data-act="close"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Progress"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ob" id="ob" role="dialog" aria-modal="true" aria-label="Set up Ascend"><div class="ob-in" id="obIn"></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const listJoin = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const haptic = () => { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} };
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const BR = [
+  {id:'push', n:'Push', c:'#ff8a5c', lanes:3, d:'Push-ups, dips and planche pressing'},
+  {id:'pull', n:'Pull', c:'#5cb8ff', lanes:3, d:'Pull-ups, muscle-ups and one-arm pulling'},
+  {id:'core', n:'Core', c:'#ffd45c', lanes:3, d:'Hanging raises, compression and dragon flags'},
+  {id:'legs', n:'Legs', c:'#6fe0a0', lanes:3, d:'Single-leg strength and explosive power'},
+  {id:'balance', n:'Handstand', c:'#b99cff', lanes:3, d:'Handstands, handstand push-ups and presses'},
+  {id:'statics', n:'Statics', c:'#ff86b3', lanes:4, d:'Front lever, back lever, human flag and planche'}
+];
+const BI = {}; BR.forEach((b, i) => { b.i = i; BI[b.id] = b; });
+const TIER = ['', 'Foundation', 'Beginner', 'Developing', 'Intermediate', 'Advanced', 'Elite', 'Legendary'];
+const TXP = [0, 50, 100, 175, 275, 400, 575, 800];
+const RANKS = [['Unranked',0,'#8b9a93'],['Bronze',.04,'#db9a64'],['Silver',.12,'#d6dde5'],['Gold',.24,'#ffd34d'],['Platinum',.38,'#8fe6da'],['Diamond',.55,'#8ccbff'],['Master',.74,'#d6a6ff'],['Legend',.92,'#ff6f91']].map(([n, p, c]) => ({n, p, c}));
+
+// id, branch, tier, lane, name, standard, requires, carryover {branch: share of XP}, coaching tip
+const S = (id, b, t, l, n, s, r, x, tip) => ({id, b, t, l, n, s, r, x, tip});
+const SKILLS = [
+S('incline_pu','push',1,0,"Incline Push-Up","3 × 12",[],{core:.1},"Hands on a bench or counter, body in one straight line. Lower the surface as it gets easy."),
+S('support_hold','push',1,2,"Dip Support Hold","Hold 30 s",[],{core:.1,statics:.15},"Arms locked on parallel bars or two sturdy chairs, shoulders pushed down away from your ears."),
+S('pushup','push',2,0,"Push-Up","3 × 15",['incline_pu'],{core:.15,balance:.1},"Chest to the floor, elbows about 45° from your body, glutes squeezed. No sagging hips."),
+S('neg_dip','push',2,2,"Negative Dip","3 × 5, 5 s down",['support_hold'],{},"Jump to the top, then lower for a slow five-count until your shoulders dip just below your elbows."),
+S('diamond_pu','push',3,0,"Diamond Push-Up","3 × 12",['pushup'],{balance:.1},"Hands together under your chest. It loads the triceps, which carries over to dips and handstand push-ups."),
+S('decline_pu','push',3,1,"Decline Push-Up","3 × 12",['pushup'],{balance:.2},"Feet on a bench. The higher your feet, the more it trains your shoulders for pike and handstand push-ups."),
+S('dip','push',3,2,"Parallel Bar Dip","3 × 10",['neg_dip'],{pull:.1},"Lower until your shoulders are just below your elbows, lean slightly forward and lock out at the top."),
+S('archer_pu','push',4,0,"Archer Push-Up","3 × 6 / side",['diamond_pu'],{core:.1},"Hands wide; bend one arm while the other stays straight and only assists. Your bridge to the one-arm push-up."),
+S('ppp','push',4,1,"Pseudo Planche Push-Up","3 × 8",['decline_pu','hollow_hold'],{statics:.4,core:.1},"Hands turned out beside your hips and shoulders leaned well past your hands. Keep that lean on every rep."),
+S('sb_dip','push',4,2,"Straight Bar Dip","3 × 8",['dip'],{pull:.2},"Dip on a single bar that touches your lower chest. It is the exact finishing motion of a muscle-up."),
+S('oapu','push',5,0,"One-Arm Push-Up","3 × 3 / side",['archer_pu'],{core:.3},"Feet wide, free hand behind your back. Brace hard, because your obliques have to fight the rotation."),
+S('ring_dip','push',5,2,"Ring Dip","3 × 8",['sb_dip'],{statics:.15,pull:.1},"Keep the rings tight to your body and turn them out at the top. Own a 30 s ring support hold first."),
+S('tuck_ppu','push',6,1,"Tuck Planche Push-Up","3 × 5",['ppp','tuck_planche'],{statics:.35},"Lower and press while holding a tuck planche. Your feet never touch the floor."),
+S('planche_pu','push',7,1,"Planche Push-Up","3 reps",['tuck_ppu','straddle_planche'],{statics:.3,core:.15},"Full push-ups from a straddle or full planche. One of the hardest pushing feats there is."),
+
+S('dead_hang','pull',1,0,"Dead Hang","Hold 45 s",[],{core:.1},"Full grip, relaxed shoulders, feet off the floor. It builds the grip and shoulder health everything else needs."),
+S('aus_row','pull',1,2,"Australian Row","3 × 12",[],{statics:.1},"Under a low bar or sturdy table with your body straight, pull your chest up to it. Walk your feet forward to make it harder."),
+S('scap_pull','pull',2,0,"Scapular Pull","3 × 10",['dead_hang'],{statics:.15},"From a dead hang, pull your shoulder blades down without bending your arms. It is the first inch of every pull-up."),
+S('neg_pullup','pull',2,2,"Negative Pull-Up","3 × 5, 5 s down",['aus_row','dead_hang'],{},"Jump or step up to chin over bar, then lower as slowly as you can to a full hang."),
+S('pullup','pull',3,1,"Pull-Up","3 × 8",['scap_pull','neg_pullup'],{statics:.3,core:.15},"Overhand grip, full hang at the bottom, chin clearly over the bar at the top. No kipping."),
+S('ctb','pull',4,0,"Chest-to-Bar Pull-Up","3 × 5",['pullup'],{},"Pull hard and fast until your chest touches the bar. That extra height is what makes a muscle-up possible."),
+S('weighted_pu','pull',4,1,"Weighted Pull-Up","5 reps, +25% bodyweight",['pullup'],{statics:.25},"Add a loaded backpack or dip belt. Raw pulling strength speeds up front lever and one-arm progress."),
+S('archer_pullup','pull',4,2,"Archer Pull-Up","3 × 4 / side",['pullup'],{},"Wide grip; pull toward one hand while the other arm straightens along the bar."),
+S('muscle_up','pull',5,0,"Bar Muscle-Up","1 clean rep",['ctb','sb_dip'],{push:.2},"Pull high and explosive, drive your chest over the bar, then press out like a straight bar dip."),
+S('typewriter','pull',5,2,"Typewriter Pull-Up","3 × 3 / side",['archer_pullup'],{},"Pull up, then slide side to side along the bar with your chin staying above it."),
+S('ring_mu','pull',6,0,"Ring Muscle-Up","3 strict reps",['muscle_up','ring_dip'],{push:.2,statics:.1},"False grip, rings close to your body, no swing. Pure strength through the transition."),
+S('oa_neg','pull',6,2,"One-Arm Negative","3 × 5 s / arm",['typewriter'],{},"From the top of a pull-up, let go with one hand and lower as slowly as you can."),
+S('oa_pullup','pull',7,2,"One-Arm Pull-Up","1 rep / arm",['oa_neg'],{statics:.2,core:.2},"Dead hang to chin over bar on one arm. The ultimate pulling milestone and years of work for most people."),
+
+S('lying_lr','core',1,0,"Lying Leg Raise","3 × 15",[],{},"Low back pressed into the floor, legs straight. Lower slowly and stop before your back arches."),
+S('plank','core',1,1,"Plank","Hold 60 s",[],{push:.1},"Forearms down, glutes and quads squeezed, ribs tucked. One straight line from head to heels."),
+S('arch_hold','core',1,2,"Arch Hold","Hold 30 s",[],{statics:.1,balance:.05},"Face down, lift your arms, chest and legs off the floor. It trains the back half of every body-line skill."),
+S('hang_knee','core',2,0,"Hanging Knee Raise","3 × 12",['lying_lr','dead_hang'],{pull:.1},"From a dead hang, bring your knees to your chest without swinging. Curl your pelvis up at the top."),
+S('hollow_hold','core',2,1,"Hollow Body Hold","Hold 45 s",['plank'],{balance:.2,statics:.2,push:.1,pull:.1},"Low back glued to the floor, arms overhead, legs straight and low. The body shape behind nearly every skill."),
+S('side_plank','core',2,2,"Side Plank","Hold 45 s / side",['plank'],{statics:.1},"Feet stacked, hips high, straight from head to heels. Strong obliques are the base of the human flag."),
+S('hang_lr','core',3,0,"Hanging Leg Raise","3 × 10",['hang_knee'],{pull:.1},"Straight legs up to at least hip height with no swing. Control the way down."),
+S('tuck_lsit','core',3,1,"Tuck L-Sit","Hold 15 s",['hollow_hold','support_hold'],{push:.1,balance:.1},"Hands on the floor or parallettes, shoulders pushed down, knees pulled to your chest and hips off the ground."),
+S('ab_wheel','core',3,2,"Ab Wheel Rollout","3 × 10 from knees",['hollow_hold'],{},"Roll out until you are nearly flat while keeping a hollow back. Don't let your hips sag."),
+S('ttb','core',4,0,"Toes-to-Bar","3 × 8",['hang_lr'],{pull:.1,statics:.1},"Straight legs all the way up to touch the bar. Press down on the bar with straight arms as you lift."),
+S('lsit','core',4,1,"L-Sit","Hold 15 s",['tuck_lsit'],{push:.1,balance:.15},"Legs straight and parallel to the floor, quads locked, toes pointed, shoulders pressed down."),
+S('df_neg','core',4,2,"Dragon Flag Negative","3 × 5, 5 s down",['ab_wheel'],{statics:.1},"Lying on a bench, grip behind your head and lower your straight body in one piece, with no bend at the hips."),
+S('wipers','core',5,0,"Windshield Wipers","3 × 6 / side",['ttb'],{statics:.15},"Hang with your legs pointed up at the bar and rotate them side to side under control. Brutal on the obliques."),
+S('dragon_flag','core',5,2,"Dragon Flag","3 × 5",['df_neg'],{statics:.2},"Lower and raise your straight body under control. The full-body tension transfers straight to levers."),
+S('vsit','core',6,1,"V-Sit","Hold 5 s",['lsit'],{balance:.2,push:.1},"Lift your legs well above horizontal toward your face. It takes huge compression strength and hamstring flexibility."),
+S('manna','core',7,1,"Manna","Hold 3 s",['vsit','skin_cat'],{balance:.2,statics:.2},"Legs pointing up, hips pushed far behind your hands. One of the rarest skills in calisthenics."),
+
+S('air_squat','legs',1,0,"Air Squat","3 × 20",[],{},"Hips below knees, heels down, chest up. Full depth on every rep."),
+S('glute_bridge','legs',1,2,"Glute Bridge","3 × 15",[],{core:.1},"Drive through your heels and squeeze your glutes hard at the top for a one-second pause."),
+S('lunge','legs',2,0,"Walking Lunge","3 × 12 / leg",['air_squat'],{balance:.05},"Long steps, back knee kisses the floor, front shin fairly vertical."),
+S('jump_squat','legs',2,1,"Jump Squat","3 × 10",['air_squat'],{},"Squat to parallel and jump as high as you can. Land soft and quiet, then go straight into the next rep."),
+S('sl_bridge','legs',2,2,"Single-Leg Glute Bridge","3 × 12 / leg",['glute_bridge'],{core:.1},"One foot planted, other leg straight. Keep your hips level and don't let one side drop."),
+S('bss','legs',3,0,"Bulgarian Split Squat","3 × 10 / leg",['lunge'],{balance:.1},"Rear foot up on a bench, lower until your back knee nearly touches. The best single-leg strength builder."),
+S('broad_jump','legs',3,1,"Broad Jump","Jump your height",['jump_squat'],{},"Swing your arms, explode forward and stick the landing for two seconds. Measure from the toe line to your heels."),
+S('sl_rdl','legs',3,2,"Single-Leg RDL","3 × 10 / leg",['sl_bridge'],{balance:.1,core:.1},"Hinge on one leg with a flat back until your torso is near parallel. Hamstrings and balance together."),
+S('pistol','legs',4,0,"Pistol Squat","3 × 5 / leg",['bss'],{balance:.15,core:.15},"A full single-leg squat with the other leg straight out front. Hold a small weight forward for balance at first."),
+S('nordic_neg','legs',4,2,"Nordic Curl Negative","3 × 5, slow",['sl_rdl'],{},"Kneel with your ankles anchored and lower your straight body as slowly as you can. Catch yourself with your hands."),
+S('shrimp','legs',5,0,"Shrimp Squat","3 × 5 / leg",['pistol'],{balance:.15},"Hold your back foot behind you and lower until that knee touches the floor. Harder on the quads than a pistol."),
+S('sl_box_jump','legs',5,1,"Single-Leg Box Jump","3 × 5 / leg",['broad_jump'],{balance:.1},"From one leg onto a knee-high box, landing on the same leg. Pure single-leg power."),
+S('nordic','legs',6,2,"Nordic Curl","3 × 3 full",['nordic_neg'],{},"Lower all the way down and pull yourself back up with your hamstrings alone."),
+S('dragon_pistol','legs',7,0,"Dragon Pistol","3 reps / leg",['shrimp'],{balance:.2,core:.2},"A pistol squat with your free leg threaded behind the working leg. Strength, balance and mobility all at once."),
+
+S('wall_walk','balance',1,1,"Wall Walk","3 reps",[],{push:.1,core:.05},"Start in a push-up with your feet at a wall. Walk your feet up and hands in until you are nearly vertical, then walk back down."),
+S('crow','balance',1,2,"Crow Pose","Hold 20 s",[],{statics:.15},"Knees on the backs of your upper arms, lean forward until your feet float. It teaches you to balance over your hands."),
+S('pike_pu','balance',2,0,"Pike Push-Up","3 × 10",['pushup'],{push:.2},"Hips high in an upside-down V, lower your head toward the floor in front of your hands. Where handstand push-ups start."),
+S('ctw_hs','balance',2,1,"Chest-to-Wall Handstand","Hold 45 s",['wall_walk','hollow_hold'],{push:.1,core:.1},"Belly facing the wall, hands close to it, body straight and stacked. Push tall through your shoulders."),
+S('bail','balance',2,2,"Kick-Up and Bail","5 safe bails",['wall_walk'],{},"Kick up in open space and practise the cartwheel bail. Knowing how to fall makes freestanding work safe."),
+S('elev_pike','balance',3,0,"Elevated Pike Push-Up","3 × 8",['pike_pu'],{push:.2},"Feet on a box so your hips stack over your shoulders. The closer to vertical, the closer to a handstand push-up."),
+S('hs_10','balance',3,1,"Freestanding Handstand","Hold 10 s",['ctw_hs','bail'],{core:.1,statics:.1},"Kick up and balance with your fingers and palms. Press your fingertips down to stop tipping over."),
+S('wall_hspu','balance',4,0,"Wall Handstand Push-Up","3 × 5",['elev_pike','ctw_hs'],{push:.25},"Lower until your head lightly touches the floor or a pad, then press back to lockout. Start with slow negatives."),
+S('hs_30','balance',4,1,"Handstand 30 s","Hold 30 s",['hs_10'],{core:.1},"Same straight line, longer holds. Short daily sessions beat one long weekly one."),
+S('hs_walk','balance',4,2,"Handstand Walk","Walk 5 m",['hs_10'],{},"Lean slightly and take small hand steps to stay under your falling weight."),
+S('hs_60','balance',5,1,"Handstand 60 s","Hold 60 s",['hs_30'],{core:.15},"A full minute, straight line, no wall. The base for presses and one-arm work."),
+S('straddle_press','balance',5,2,"Straddle Press","1 clean rep",['hs_30','lsit'],{core:.2,statics:.1},"Lift into a handstand with straight arms and wide legs, no jump. It needs the compression you build with L-sits."),
+S('free_hspu','balance',6,0,"Freestanding HSPU","3 reps",['wall_hspu','hs_60'],{push:.3},"Lower and press while balancing, with no wall. Pressing strength plus real handstand control."),
+S('pike_press','balance',6,2,"Pike Press","1 clean rep",['straddle_press'],{core:.2},"Press to handstand with your legs together and straight. It takes deep pike flexibility and serious compression."),
+S('ninety_pu','balance',7,0,"90° Push-Up","1 rep",['free_hspu','ppp'],{push:.3,statics:.3},"Lower from a handstand into a bent-arm 90° hold, then press back up to handstand."),
+S('oahs','balance',7,1,"One-Arm Handstand","Hold 5 s",['hs_60'],{core:.2},"Shift onto one arm and open the other. Usually years of daily practice."),
+
+S('skin_cat','statics',2,1,"Skin the Cat","3 slow reps",['hang_knee'],{core:.1,pull:.1},"Hang, tuck and rotate backward through your arms into a German hang, then return. Builds the shoulder range back levers need."),
+S('planche_lean','statics',2,3,"Planche Lean","Hold 20 s",['pushup'],{push:.2,balance:.1},"In a push-up position with straight arms, lean your shoulders past your hands and round your upper back."),
+S('tuck_fl','statics',3,0,"Tuck Front Lever","Hold 10 s",['pullup','hollow_hold'],{pull:.2,core:.2},"Hang and pull with straight arms until your back is flat and horizontal, knees tucked to your chest."),
+S('tuck_bl','statics',3,1,"Tuck Back Lever","Hold 10 s",['skin_cat','arch_hold'],{pull:.1,core:.1},"From a German hang, rotate up until your back is horizontal and facing the floor, knees tucked."),
+S('adv_tuck_fl','statics',4,0,"Advanced Tuck Front Lever","Hold 10 s",['tuck_fl'],{pull:.2,core:.2},"Like the tuck, but open your hips so your back is flat and your thighs sit at 90° to your torso."),
+S('adv_tuck_bl','statics',4,1,"Advanced Tuck Back Lever","Hold 10 s",['tuck_bl'],{core:.1},"Flatten your back and push your knees away from your chest. Arms stay locked straight."),
+S('tuck_flag','statics',4,2,"Tuck Human Flag","Hold 5 s",['pullup','side_plank','pushup'],{core:.2,pull:.1,push:.1},"On a vertical pole, your top arm pulls and your bottom arm pushes, knees tucked. Get your hips up to horizontal."),
+S('tuck_planche','statics',4,3,"Tuck Planche","Hold 10 s",['planche_lean','crow'],{push:.25,balance:.15},"Straight arms, rounded upper back, knees tucked, hips lifted to shoulder height and feet off the floor."),
+S('straddle_fl','statics',5,0,"Straddle Front Lever","Hold 5 s",['adv_tuck_fl'],{pull:.2,core:.2},"Legs straight and wide, whole body horizontal. One-leg front lever holds are a great stepping stone."),
+S('full_bl','statics',5,1,"Back Lever","Hold 5 s",['adv_tuck_bl'],{pull:.15,core:.15},"Body straight and horizontal, facing the floor. Straddle it first, then bring your legs together."),
+S('straddle_flag','statics',5,2,"Straddle Human Flag","Hold 5 s",['tuck_flag'],{core:.2},"Extend both legs wide while staying horizontal. Keep your top arm locked straight."),
+S('adv_tuck_planche','statics',5,3,"Advanced Tuck Planche","Hold 8 s",['tuck_planche'],{push:.25},"Flatten your back so your hips and shoulders are level, knees still bent."),
+S('full_fl','statics',6,0,"Front Lever","Hold 5 s",['straddle_fl'],{pull:.25,core:.25},"Legs together, body straight and horizontal, hanging face up. The signature pulling static."),
+S('full_flag','statics',6,2,"Human Flag","Hold 5 s",['straddle_flag'],{core:.25},"Legs together, body sticking straight out from the pole like a flag."),
+S('straddle_planche','statics',6,3,"Straddle Planche","Hold 5 s",['adv_tuck_planche'],{push:.3,balance:.1},"Straight legs spread wide, body horizontal, balanced only on your hands."),
+S('fl_pullup','statics',7,0,"Front Lever Pull-Up","3 reps",['full_fl'],{pull:.3},"Hold a full front lever and pull the bar to your hips while staying horizontal."),
+S('full_planche','statics',7,3,"Full Planche","Hold 3 s",['straddle_planche'],{push:.3,core:.2},"Legs together, body parallel to the floor, held only by straight arms. The holy grail of calisthenics.")
+];
+
+const WHY = {
+  'push>core':"Holding a rigid plank while you press trains core tension.",
+  'push>balance':"Pressing strength carries into handstands and handstand push-ups.",
+  'push>statics':"Straight-arm pushing and shoulder lean build toward the planche.",
+  'push>pull':"Dip strength powers the top half of the muscle-up.",
+  'pull>core':"Hanging and pulling build grip and the lat-to-core connection.",
+  'pull>statics':"Lat and shoulder-blade strength is the engine of front and back levers.",
+  'pull>push':"The muscle-up finishes with a press, so it builds dip strength too.",
+  'core>push':"A locked, hollow body makes every push-up variation stronger.",
+  'core>pull':"Hanging core work keeps your pulling strict and swing-free.",
+  'core>balance':"A handstand is a hollow body hold upside down.",
+  'core>statics':"Levers and planches are full-body tension holds.",
+  'legs>core':"Single-leg work makes your trunk fight to stay stable.",
+  'legs>balance':"Single-leg balance and control carry over to holding positions.",
+  'balance>push':"Supporting and pressing your bodyweight overhead builds pushing power.",
+  'balance>core':"Holding a straight handstand line is a full-body hollow hold.",
+  'balance>statics':"Wrist strength and balancing over your hands carry into the planche.",
+  'statics>push':"Straight-arm holds toughen your tendons for advanced pressing.",
+  'statics>pull':"Lever work builds straight-arm pulling strength.",
+  'statics>core':"Every lever is a maximal body-tension hold.",
+  'statics>balance':"Planche work strengthens the wrists and shoulders your handstand rests on."
+};
+const GOALS = ['muscle_up','hs_60','pistol','lsit','full_bl','full_fl','full_flag','dragon_flag','oapu','free_hspu','nordic','full_planche','oa_pullup','manna'];
+const SAMPLE_M = ['pullup','ctb','dip','diamond_pu','hollow_hold','tuck_lsit','hang_lr','bss','broad_jump','sl_bridge','pike_pu','ctw_hs','crow','tuck_fl','skin_cat','planche_lean'];
+const SAMPLE_TR = ['adv_tuck_fl','sb_dip','pistol','bail'];
+const SAMPLE_LOG = {adv_tuck_fl:[[-9,4],[-6,5],[-4,6],[-1,7]], pistol:[[-8,2],[-5,3],[-2,4]], sb_dip:[[-6,4],[-2,6]], bail:[[-5,2],[-1,3]]};
+const STXT = {mastered:'mastered', training:'in training', available:'ready to train', locked:'locked'};
+const CK = '<svg width="16" height="16" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6 0 L-2 4 L6 -4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LK = '<svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><rect x="-5.5" y="-1.5" width="11" height="8" rx="1.5" fill="currentColor"/><path d="M-3.2 -1.5 v-2.5 a3.2 3.2 0 0 1 6.4 0 v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const XI = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>';
+const PLUS = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg>';
+const MINUS = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h12"/></svg>';
+const FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-flame"/></svg>';
+
+// derived tables
+const SK = {}, KIDS = {};
+SKILLS.forEach(s => { SK[s.id] = s; KIDS[s.id] = []; });
+SKILLS.forEach(s => s.r.forEach(p => { if (KIDS[p]) KIDS[p].push(s.id); else console.error('Missing requirement', p, 'for', s.id); }));
+function parseTarget(t) {
+  let m = t.match(/Hold (\d+) s/); if (m) return {v: +m[1], u: 's'};
+  m = t.match(/Walk (\d+) m/); if (m) return {v: +m[1], u: 'm'};
+  m = t.match(/× (\d+)(?! s)/); if (m) return {v: +m[1], u: 'reps'};
+  m = t.match(/^(\d+)/); if (m) return {v: +m[1], u: 'reps'};
+  return null;
+}
+const TG_FIX = {broad_jump: null, oa_neg: {v: 5, u: 's'}};
+SKILLS.forEach(s => {
+  s.xp = TXP[s.t]; s.give = {[s.b]: s.xp};
+  Object.keys(s.x).forEach(k => { s.give[k] = (s.give[k] || 0) + Math.round(s.xp * s.x[k]); });
+  s.tot = Object.values(s.give).reduce((a, v) => a + v, 0);
+  s.tg = s.id in TG_FIX ? TG_FIX[s.id] : parseTarget(s.s);
+});
+const fmtV = (v, u) => u === 'reps' ? plural(v, 'rep') : v + ' ' + u;
+const BMAX = {}; BR.forEach(b => { BMAX[b.id] = 0; });
+SKILLS.forEach(s => Object.keys(s.give).forEach(k => { BMAX[k] += s.give[k]; }));
+const TH = {}; BR.forEach(b => { TH[b.id] = RANKS.map(r => Math.round(BMAX[b.id] * r.p / 5) * 5); });
+const ANC = {}, DES = {};
+function anc(id) { if (!ANC[id]) { const z = new Set(); SK[id].r.forEach(p => { z.add(p); anc(p).forEach(a => z.add(a)); }); ANC[id] = z; } return ANC[id]; }
+function des(id) { if (!DES[id]) { const z = new Set(); KIDS[id].forEach(k => { z.add(k); des(k).forEach(d => z.add(d)); }); DES[id] = z; } return DES[id]; }
+
+// state
+let M = new Set(), TR = new Set(), LOG = {}, sample = false, ob = false, dirty = false;
+let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, resetArm = false;
+let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
+let obStep = 0, PICK = new Set(), obFrom = 'start';
+const mq = window.matchMedia('(min-width:1000px)');
+const wide = () => mq.matches;
+
+// dates and training logs (local dates, never UTC)
+const dk = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dayOff = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+const logsOf = id => LOG[id] || [];
+const bestOf = id => logsOf(id).reduce((a, e) => Math.max(a, e[1]), 0);
+function addLog(id, v) {
+  const k = dk(new Date()), l = logsOf(id).map(e => e.slice()), i = l.findIndex(e => e[0] === k);
+  if (i >= 0) l[i][1] = Math.max(l[i][1], v); else l.push([k, v]);
+  l.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  LOG[id] = l.slice(-60);
+}
+function daysLogged() { const z = new Set(); Object.keys(LOG).forEach(id => LOG[id].forEach(e => z.add(e[0]))); return z; }
+function streakOf(z) { let n = 0, i = z.has(dk(new Date())) ? 0 : -1; while (z.has(dk(dayOff(i)))) { n++; i--; } return n; }
+function loadSample() {
+  M = new Set(); SAMPLE_M.forEach(id => { M.add(id); anc(id).forEach(a => M.add(a)); });
+  TR = new Set(SAMPLE_TR); LOG = {};
+  Object.keys(SAMPLE_LOG).forEach(id => { LOG[id] = SAMPLE_LOG[id].map(([o, v]) => [dk(dayOff(o)), v]); });
+  sample = true;
+}
+
+const ready = id => !M.has(id) && SK[id].r.every(p => M.has(p));
+function status(id) { if (M.has(id)) return 'mastered'; if (TR.has(id)) return 'training'; return SK[id].r.every(p => M.has(p)) ? 'available' : 'locked'; }
+const opens = id => KIDS[id].filter(k => !M.has(k) && SK[k].r.every(p => p === id || M.has(p))).length;
+const levelOf = total => Math.floor(Math.sqrt(total / 10)) + 1;
+function calc(set) {
+  set = set || M;
+  const own = {}, car = {}, out = {total: 0};
+  BR.forEach(b => { own[b.id] = 0; car[b.id] = 0; });
+  set.forEach(id => { const s = SK[id]; Object.keys(s.give).forEach(k => { if (k === s.b) own[k] += s.give[k]; else car[k] += s.give[k]; }); });
+  BR.forEach(b => {
+    const xp = own[b.id] + car[b.id], th = TH[b.id];
+    let ri = 0; for (let i = 1; i < th.length; i++) if (xp >= th[i]) ri = i;
+    const lo = th[ri], hi = ri < RANKS.length - 1 ? th[ri + 1] : BMAX[b.id];
+    out[b.id] = {own: own[b.id], carry: car[b.id], xp, ri, lo, hi, frac: hi > lo ? Math.min(1, (xp - lo) / (hi - lo)) : 1};
+    out.total += xp;
+  });
+  out.level = levelOf(out.total);
+  return out;
+}
+function order(goal) {
+  const set = new Set([...anc(goal), goal]), deg = {}, out = [];
+  set.forEach(id => { deg[id] = SK[id].r.filter(p => set.has(p)).length; });
+  const key = id => SK[id].t * 100 + BI[SK[id].b].i * 10 + SK[id].l;
+  const q = [...set].filter(id => deg[id] === 0);
+  while (q.length) {
+    q.sort((a, b) => key(a) - key(b));
+    const id = q.shift(); out.push(id);
+    KIDS[id].forEach(k => { if (set.has(k) && --deg[k] === 0) q.push(k); });
+  }
+  return out;
+}
+
+// small renderers
+function rankBadge(ri, s) {
+  const r = RANKS[ri], h = ri === 0; s = s || 40;
+  return `<svg class="rb" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="${h ? 'none' : r.c}" stroke="${r.c}" stroke-width="${h ? 2 : 0}"${h ? ' stroke-dasharray="3 3"' : ''}/>${h ? '' : `<text x="20" y="26.5" text-anchor="middle" class="rb-t">${r.n[0]}</text>`}</svg>`;
+}
+const rankWord = ri => `<strong style="color:${RANKS[ri].c}">${RANKS[ri].n}</strong>`;
+function mini(s, st) {
+  const cls = st === 'mastered' ? 'done' : st === 'locked' ? 'lock' : st === 'training' ? 'tr' : '';
+  return `<span class="mini ${cls}" aria-hidden="true">${st === 'mastered' ? CK : st === 'locked' ? LK : s.t}</span>`;
+}
+function skillRow(s, right, note) {
+  const b = BI[s.b], st = status(s.id);
+  return `<button class="li" data-open="${s.id}" style="--c:${b.c}">${mini(s, st)}<span><b>${s.n}</b><small><em>${b.n}</em>${note || s.s}</small></span>${right ? `<span class="gx">${right}</span>` : CHEV}</button>`;
+}
+function ring(p, cls, size) {
+  size = size || 50; const c = size / 2, r = c - 5, C = 2 * Math.PI * r;
+  return `<svg class="${cls}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/>${p > 0 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="none" style="stroke:var(--c)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${c} ${c})"/>` : ''}${p >= 1 ? `<path d="M${c - 6} ${c} l4 4 l8 -8" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="${c}" y="${c + 4.5}">${Math.round(p * 100)}%</text>`}</svg>`;
+}
+function levelRing(p, L, size) {
+  const r = 42, C = 2 * Math.PI * r;
+  return `<svg class="lring" viewBox="0 0 100 100" role="img" aria-label="Level ${L}"${size ? ` style="width:${size}px;height:${size}px"` : ''}><circle cx="50" cy="50" r="${r}" class="lr-track"/>${p > 0 ? `<circle cx="50" cy="50" r="${r}" class="lr-arc" stroke-dasharray="${(C * Math.max(.02, p)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 50 50)"/>` : ''}<text x="50" y="54" class="lr-n">${L}</text><text x="50" y="71" class="lr-l">Level</text></svg>`;
+}
+
+// home
+function renderHome() {
+  const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2, p = (c.total - lo) / (hi - lo);
+  $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>' : '';
+  $('#lvl').innerHTML = `${levelRing(p, L)}<div><div class="lv-xp">${fmt(c.total)}<small>XP</small></div><p class="lv-sub">${fmt(hi - c.total)} XP to level ${L + 1}</p><p class="lv-sub">${M.size} of ${SKILLS.length} skills mastered</p></div>`;
+  const z = daysLogged(), st = streakOf(z), wk = [];
+  for (let i = -6; i <= 0; i++) { const d = dayOff(i); wk.push({on: z.has(dk(d)), td: i === 0, lab: 'SMTWTFS'[d.getDay()]}); }
+  const n = wk.filter(d => d.on).length;
+  $('#week').innerHTML = `<div class="wk-top"><b>${st ? FLAME + st + '-day streak' : 'This week'}</b><span>${n ? plural(n, 'training day') + ' this week' : 'Log a set to start a streak'}</span></div><div class="wk">${wk.map(d => `<div class="wd${d.on ? ' on' : ''}${d.td ? ' td' : ''}"><i>${d.on ? CK : ''}</i>${d.lab}</div>`).join('')}</div>`;
+  drawRadar(c);
+  const tr = [...TR].map(id => SK[id]);
+  $('#train').innerHTML = tr.length ? tr.map(s => {
+    const b = BI[s.b], pb = bestOf(s.id), tg = s.tg, need = [...anc(s.id)].filter(a => !M.has(a)).length;
+    const note = need ? `${plural(need, 'earlier skill')} to go` : tg ? (pb ? `Best ${fmtV(pb, tg.u)} of ${fmtV(tg.v, tg.u)}` : `Goal ${s.s}`) : s.s;
+    return `<button class="li" data-open="${s.id}" style="--c:${b.c}">${tg ? ring(Math.min(1, pb / tg.v), 'pring', 42) : mini(s, 'training')}<span><b>${s.n}</b><small><em>${b.n}</em>${note}</small></span>${CHEV}</button>`;
+  }).join('') : '<p class="empty">Nothing in training yet. Open any skill and tap Working on it to track your sets here.</p>';
+  const av = SKILLS.filter(s => ready(s.id) && !TR.has(s.id)).map(s => ({s, o: opens(s.id)}))
+    .sort((a, b) => a.s.t - b.s.t || (b.s.tot + 120 * b.o) - (a.s.tot + 120 * a.o));
+  const shown = allNext ? av : av.slice(0, 4);
+  $('#next').innerHTML = av.length
+    ? shown.map(({s, o}) => skillRow(s, `+${fmt(s.tot)} XP<small>${o ? 'opens ' + plural(o, 'skill') : 'Tier ' + s.t}</small>`)).join('') + (av.length > 4 ? `<button class="more" data-act="allnext">${allNext ? 'Show fewer' : 'Show all ' + av.length}</button>` : '')
+    : '<p class="empty">Nothing left to unlock. That is Legend territory.</p>';
+  $('#ranks').innerHTML = BR.map(b => {
+    const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1], fill = v.frac * 100, cw = v.xp ? fill * v.carry / v.xp : 0;
+    return `<button class="rk" data-b="${b.id}" style="--c:${b.c};--rc:${rk.c}">${rankBadge(v.ri)}<span class="rk-m"><span class="rk-top"><b>${b.n}</b><span class="rk-n">${rk.n}</span><span class="rk-xp">${fmt(v.xp)} XP</span></span><span class="rbar"><i style="width:${(fill - cw).toFixed(1)}%"></i><i class="cv" style="width:${cw.toFixed(1)}%"></i></span><small>${nx ? `${fmt(v.hi - v.xp)} XP to ${nx.n}` : 'Top rank reached'}${v.carry ? `. ${fmt(v.carry)} carried over from other branches` : ''}</small></span></button>`;
+  }).join('');
+  renderFoot();
+}
+function storageMsg() {
+  return sample ? 'Example mode. Nothing is saved yet.'
+    : syncState === 'cloud' ? 'Progress saves to your Claude account, so it follows you to other devices.'
+    : syncState === 'err' ? 'Cloud saving is not reachable right now, so progress is kept on this device.'
+    : 'Progress is saved on this device.';
+}
+function renderFoot() { $('#foot').innerHTML = `<p>${storageMsg()}${!sample && syncState !== 'cloud' ? ' A backup code in Settings moves it to another device.' : ''}</p><p>Standards are common community benchmarks. Straight-arm skills load elbows and wrists hard, so build up gradually and back off if a joint hurts.</p>`; }
+
+// rank hexagon
+const CTX = document.createElement('canvas').getContext('2d');
+let lastRadarW = 0;
+function drawRadar(c) {
+  const box = $('#radar'), W = box.clientWidth;
+  if (!W) return;
+  lastRadarW = W; c = c || calc();
+  const sides = [1, 2, 4, 5];
+  CTX.font = '700 16px "Barlow Condensed", "Arial Narrow", sans-serif';
+  const wN = Math.max(...sides.map(i => CTX.measureText(BR[i].n).width));
+  CTX.font = '600 14px -apple-system, "Segoe UI", system-ui, sans-serif';
+  const wR = Math.max(...sides.map(i => CTX.measureText(RANKS[c[BR[i].id].ri].n).width));
+  const R = Math.max(56, Math.min((W / 2 - Math.max(wN, wR) - 16) / .866, 132)), H = Math.round(2 * R + 96), cx = W / 2, cy = R + 48;
+  if (box.clientHeight !== H) box.style.height = H + 'px';
+  const sc = k => Math.sqrt(Math.max(0, k) / 7);
+  const ang = i => (-90 + i * 60) * Math.PI / 180;
+  const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+  const poly = f => BR.map((b, i) => pt(i, f(i)).map(v => v.toFixed(1)).join(',')).join(' ');
+  const val = i => { const v = c[BR[i].id]; return R * Math.max(.1, sc(Math.min(7, v.ri + (v.ri < 7 ? v.frac : 0)))); };
+  let g = '';
+  for (let k = 1; k <= 7; k++) g += `<polygon class="rg" points="${poly(() => R * sc(k))}" style="stroke:${RANKS[k].c}"/>`;
+  BR.forEach((b, i) => { const [x, y] = pt(i, R); g += `<line class="ax" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; });
+  g += `<polygon class="shape" points="${poly(val)}"/>`;
+  BR.forEach((b, i) => { const [x, y] = pt(i, val(i)); g += `<circle class="vx" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" style="fill:${b.c}"/>`; });
+  BR.forEach((b, i) => {
+    const [vx, vy] = pt(i, R), cs = Math.cos(ang(i)), sn = Math.sin(ang(i));
+    const an = Math.abs(cs) < .2 ? 'middle' : cs > 0 ? 'start' : 'end';
+    const x = vx + (an === 'start' ? 10 : an === 'end' ? -10 : 0), y0 = sn < -.5 ? vy - 26 : sn > .5 ? vy + 24 : vy - 3;
+    const rk = RANKS[c[b.id].ri];
+    g += `<g class="rl" data-b="${b.id}" role="button" tabindex="0" aria-label="${b.n}, ${rk.n}. Open tree"><text x="${x.toFixed(1)}" y="${y0.toFixed(1)}" text-anchor="${an}" class="rl-n" style="fill:${b.c}">${b.n}</text><text x="${x.toFixed(1)}" y="${(y0 + 17).toFixed(1)}" text-anchor="${an}" class="rl-r" style="fill:${rk.c}">${rk.n}</text></g>`;
+  });
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Your rank in each of the six branches">${g}</svg>`;
+}
+
+// tree
+function renderTreeHead() {
+  const c = calc(), b = BI[curB], v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1];
+  $('#v-tree').style.setProperty('--c', b.c);
+  $('#bchips').innerHTML = BR.map(x => `<button class="chip" role="tab" aria-selected="${x.id === curB}" data-b="${x.id}" style="--c:${x.c}"><span class="dot"></span>${x.n}<small>${RANKS[c[x.id].ri].n}</small></button>`).join('');
+  const sel = $('#bchips .chip[aria-selected="true"]'), bx = $('#bchips');
+  if (sel && bx.scrollWidth > bx.clientWidth) bx.scrollLeft = sel.offsetLeft - (bx.clientWidth - sel.offsetWidth) / 2;
+  const list = SKILLS.filter(s => s.b === b.id), done = list.filter(s => M.has(s.id)).length;
+  $('#bhead').innerHTML = `<h1 class="big">${b.n}</h1>${rankBadge(v.ri, 34)}<span class="rk-n" style="--rc:${rk.c};font-size:18px">${rk.n}</span>`;
+  const fill = v.frac * 100, cw = v.xp ? fill * v.carry / v.xp : 0;
+  $('#bxp').innerHTML = `<span class="rbar"><i style="width:${(fill - cw).toFixed(1)}%"></i><i class="cv" style="width:${cw.toFixed(1)}%"></i></span>`;
+  $('#bsub').textContent = `${b.d}. ${done} of ${list.length} mastered, ${fmt(v.xp)} XP` + (v.carry ? ` (${fmt(v.carry)} carried over)` : '') + (nx ? `. ${fmt(v.hi - v.xp)} XP to ${nx.n}.` : '. Top rank.');
+  if (tab === 'tree') $('#topbar').textContent = b.n;
+}
+function wrapTxt(txt, maxW, fs) {
+  CTX.font = `600 ${fs}px -apple-system, "Segoe UI", system-ui, sans-serif`;
+  const fit = t => CTX.measureText(t).width <= maxW, words = [], lines = [];
+  txt.split(' ').forEach(w => {
+    if (fit(w) || w.indexOf('-') < 0) words.push(w);
+    else { const p = w.split('-'); p.forEach((q, i) => words.push(i < p.length - 1 ? q + '-' : q)); }
+  });
+  let ln = '';
+  words.forEach(w => { const t = !ln ? w : ln.endsWith('-') ? ln + w : ln + ' ' + w; if (!ln || fit(t)) ln = t; else { lines.push(ln); ln = w; } });
+  if (ln) lines.push(ln);
+  return lines;
+}
+let lastTreeW = 0;
+function drawTree(force) {
+  const box = $('#tree'), BW = box.clientWidth;
+  if (!BW || (!force && BW === lastTreeW)) return;
+  lastTreeW = BW;
+  const b = BI[curB], list = SKILLS.filter(s => s.b === b.id);
+  const tMin = Math.min(...list.map(s => s.t)), tMax = Math.max(...list.map(s => s.t));
+  const gut = 28, R = 21, rowH = 120, top = 48, W = Math.min(BW, gut + 2 + b.lanes * 190), lw = (W - gut - 2) / b.lanes;
+  if (lw < 44) { lastTreeW = 0; return; }
+  const fs = b.lanes > 3 ? 11.5 : 12.5, lh = fs + 2.5, P = {}, LN = {};
+  list.forEach(s => { P[s.id] = {x: gut + lw * (s.l + .5), y: top + (s.t - tMin) * rowH}; LN[s.id] = wrapTxt(s.n, lw - 8, fs); });
+  const lastLines = Math.max(...list.filter(s => s.t === tMax).map(s => LN[s.id].length));
+  const H = top + (tMax - tMin) * rowH + R + 17 + (lastLines - 1) * lh + 20;
+  let g = '';
+  for (let t = tMin; t <= tMax; t++) {
+    const y = top + (t - tMin) * rowH;
+    g += `<line class="tl" x1="${gut}" x2="${W}" y1="${y}" y2="${y}"/><text class="tt" x="3" y="${y + 4}">T${t}</text>`;
+  }
+  list.forEach(s => s.r.forEach(pid => {
+    const p = SK[pid]; if (p.b !== b.id) return;
+    const a = P[pid], c = P[s.id], st = M.has(pid) ? (M.has(s.id) ? 'done' : 'ready') : 'off', cs = status(s.id);
+    const ys = a.y + R + 17 + (LN[pid].length - 1) * lh + 8, ye = c.y - R - (cs === 'available' || cs === 'training' ? 9 : 2);
+    const blocked = p.l === s.l && list.some(o => o.l === s.l && o.t > p.t && o.t < s.t);
+    let d;
+    if (blocked) { const off = (s.l === b.lanes - 1 ? -1 : 1) * lw * .46; d = `M${a.x} ${ys} C${a.x + off} ${ys + rowH * .4} ${c.x + off} ${ye - rowH * .4} ${c.x} ${ye}`; }
+    else { const m = (ys + ye) / 2; d = `M${a.x.toFixed(1)} ${ys.toFixed(1)} C${a.x.toFixed(1)} ${m.toFixed(1)} ${c.x.toFixed(1)} ${m.toFixed(1)} ${c.x.toFixed(1)} ${ye}`; }
+    g += `<path class="e e-${st}" d="${d}"/>`;
+  }));
+  list.forEach(s => {
+    const {x, y} = P[s.id], st = status(s.id), lines = LN[s.id];
+    const ic = st === 'mastered' ? '<path class="ic-ck" d="M-8 0 L-2.5 5.5 L8 -5.5"/>'
+      : st === 'locked' ? '<g class="ic-lk"><rect x="-6.5" y="-2" width="13" height="10" rx="2"/><path d="M-4 -2 v-3.5 a4 4 0 0 1 8 0 v3.5"/></g>'
+      : st === 'training' ? '<path class="ic-tr" d="M1.5 -10 L-6.5 1.5 H-.5 L-1.5 10 L6.5 -1.5 H.5 Z"/>'
+      : `<text class="ic-t" y="6">${s.t}</text>`;
+    let ring2 = '';
+    if (st === 'available') ring2 = `<circle class="glow" r="${R + 4}"/>`;
+    if (st === 'training') {
+      const C = 2 * Math.PI * (R + 6), pb = s.tg ? Math.min(1, bestOf(s.id) / s.tg.v) : 0;
+      ring2 = `<circle class="trk" r="${R + 6}"/>${pb > 0 ? `<circle class="pb" r="${R + 6}" stroke-dasharray="${(C * pb).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/>` : ''}`;
+    }
+    const xs = s.r.filter(p => SK[p].b !== s.b);
+    const angs = xs.length === 1 ? [-135] : xs.length === 2 ? [-140, -40] : [-155, -125, -35];
+    const pr = st === 'training' ? R + 13 : R + 9;
+    const pips = xs.map((p, i) => { const a = angs[i] * Math.PI / 180; return `<circle class="pip${M.has(p) ? ' on' : ''}" cx="${(Math.cos(a) * pr).toFixed(1)}" cy="${(Math.sin(a) * pr).toFixed(1)}" r="5.5" style="--c:${BI[SK[p].b].c}"/>`; }).join('');
+    const lab = lines.map((t, i) => `<text class="nl" y="${(R + 17 + i * lh).toFixed(1)}" style="font-size:${fs}px">${t}</text>`).join('');
+    g += `<g class="n n-${st}" data-id="${s.id}" transform="translate(${x.toFixed(1)} ${y})" tabindex="0" role="button" aria-label="${s.n}, ${STXT[st]}"><rect class="hit" x="${(-lw / 2 + 2).toFixed(1)}" y="${-R - 12}" width="${(lw - 4).toFixed(1)}" height="${(2 * R + 34 + (lines.length - 1) * lh).toFixed(1)}"/>${ring2}<circle class="disc" r="${R}"/>${st === 'mastered' ? `<circle class="gloss" r="${R - 3.5}"/>` : ''}${ic}${pips}${lab}</g>`;
+  });
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="${b.n} skill tree">${g}</svg>`;
+}
+
+// paths
+function renderPaths() {
+  const ids = GOALS.slice(); if (selGoal && !ids.includes(selGoal)) ids.unshift(selGoal);
+  const rows = ids.map(id => { const steps = order(id), done = steps.filter(x => M.has(x)).length; return {id, steps, done, left: steps.length - done}; });
+  const rk = d => (GOALS.includes(d.id) ? 0 : -1e6) + (d.left ? 0 : 1e6) + d.left;
+  rows.sort((a, b) => rk(a) - rk(b));
+  $('#goals').innerHTML = rows.map(d => {
+    const s = SK[d.id], b = BI[s.b], open = selGoal === d.id;
+    const other = [...new Set(d.steps.map(x => SK[x].b))].filter(x => x !== s.b).map(x => BI[x].n);
+    const nextId = d.steps.find(x => ready(x));
+    const sub = (d.left ? `${d.done} of ${d.steps.length} steps done` : 'Path complete') + (other.length ? `. Runs through ${listJoin(other)}` : '');
+    return `<div class="goal${open ? ' open' : ''}" id="g-${d.id}" style="--c:${b.c}"><button class="gh" data-goal="${d.id}" aria-expanded="${open}">${ring(d.done / d.steps.length, 'ring', 50)}<span><b>${s.n}</b><small>${GOALS.includes(d.id) ? '' : 'Your pick. '}${sub}</small></span>${CHEV}</button>${open ? `<ol class="steps">${d.steps.map(x => {
+      const k = SK[x], kb = BI[k.b], st = status(x);
+      return `<li class="step st-${st}"><button data-open="${x}" style="--c:${kb.c}">${mini(k, st)}<span><b>${k.n}</b><small><em>${kb.n}</em>${k.s}</small></span>${x === nextId ? '<span class="nexttag">Next</span>' : ''}</button></li>`;
+    }).join('')}</ol>` : ''}</div>`;
+  }).join('');
+}
+
+// skill sheet
+function spark(l, tg, pb) {
+  const pts = l.slice(-12), W = 320, H = 96, pad = 10, top = 14;
+  const max = Math.max(tg.v, ...pts.map(e => e[1])) * 1.12;
+  const x = i => pts.length < 2 ? W / 2 : pad + i * (W - 2 * pad) / (pts.length - 1);
+  const y = v => top + (H - top - 12) * (1 - v / max);
+  const line = pts.map((e, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(e[1]).toFixed(1)).join(' ');
+  const ty = y(tg.v);
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" class="sp-goal"/><text x="${W - 2}" y="${(ty - 5).toFixed(1)}" text-anchor="end" class="sp-t">Goal</text>${pts.length > 1 ? `<path d="${line}" class="sp-line"/>` : ''}${pts.map((e, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(e[1]).toFixed(1)}" r="4.5" class="sp-pt"/>`).join('')}</svg><p><b>Best ${fmtV(pb, tg.u)}</b><span>${plural(l.length, 'day')} logged</span></p></div>`;
+}
+function renderSheet() {
+  const id = cur; if (!id || !SK[id]) return;
+  const s = SK[id], b = BI[s.b], st = status(id), need = [...anc(id)].filter(a => !M.has(a)), tg = s.tg;
+  const reqs = s.r.map(p => { const k = SK[p], kb = BI[k.b], ks = status(p); return `<button class="li" data-open="${p}" style="--c:${kb.c}">${mini(k, ks)}<span><b>${k.n}</b><small><em>${kb.n}</em>${k.s}</small></span><span class="rs">${ks === 'mastered' ? 'Done' : 'Not yet'}</span></button>`; }).join('') || '<p class="none">No requirements. Start here.</p>';
+  const kids = KIDS[id].map(k => {
+    const ks = SK[k], kb = BI[ks.b], kst = status(k), other = ks.r.filter(p => p !== id && !M.has(p));
+    const note = kst === 'mastered' ? 'Mastered' : other.length ? 'Also needs ' + listJoin(other.map(p => SK[p].n)) : M.has(id) ? 'Ready to train' : 'Opens once this is done';
+    return `<button class="li" data-open="${k}" style="--c:${kb.c}">${mini(ks, kst)}<span><b>${ks.n}</b><small><em>${kb.n}</em>${note}</small></span>${CHEV}</button>`;
+  }).join('') || '<p class="none">Top of this line. Nothing builds on it.</p>';
+  const gives = Object.keys(s.give).sort((x, y) => x === s.b ? -1 : y === s.b ? 1 : s.give[y] - s.give[x]);
+  const co = gives.map(k => `<div class="co" style="--c:${BI[k].c}"><span class="dot"></span><span><b>${BI[k].n}</b><small>${k === s.b ? 'Its own branch.' : WHY[s.b + '>' + k] || 'Shared strength and body control.'}</small></span><span class="gx">+${fmt(s.give[k])}</span></div>`).join('');
+  const stl = st === 'mastered' ? 'Mastered. It counts toward your ranks.'
+    : st === 'available' ? 'Ready to train. Every requirement is done.'
+    : st === 'training' ? (need.length ? `Training. ${plural(need.length, 'earlier skill')} still to go.` : 'Training. Every requirement is done.')
+    : `Locked. ${plural(need.length, 'earlier skill')} to go.`;
+  const act = st === 'mastered'
+    ? `<div class="acts"><div class="have">${CK}You can do this</div><button class="btn ghost" data-act="unmaster">Remove</button></div>`
+    : `<div class="acts"><button class="btn c tall" data-act="master">${need.length ? 'I can do this' : 'Mark as mastered'}${need.length ? `<small>also checks off ${plural(need.length, 'easier skill')}</small>` : ''}</button><button class="btn ghost" data-act="train" aria-pressed="${TR.has(id)}">${TR.has(id) ? 'Stop training' : 'Working on it'}</button></div>`;
+  let logs = '';
+  if (tg) {
+    const l = logsOf(id), pb = bestOf(id), today = l.find(e => e[0] === dk(new Date()));
+    const init = today ? today[1] : l.length ? l[l.length - 1][1] : 0;
+    const lab = tg.u === 's' ? 'Longest hold today' : tg.u === 'm' ? 'Farthest today' : 'Best set today';
+    const sets = tg.u === 'reps' && s.s.indexOf('×') >= 0;
+    logs = `<h3>Log your training <span>Goal ${fmtV(tg.v, tg.u)}${sets ? ' a set' : ''}</span></h3>
+<div class="logbox"><label for="logv">${lab}</label><div class="stepper"><button class="sbtn" data-act="dec" aria-label="Less">${MINUS}</button><input id="logv" type="number" inputmode="numeric" min="0" max="999" value="${init}"><span class="unit">${tg.u}</span><button class="sbtn" data-act="inc" aria-label="More">${PLUS}</button></div><button class="btn c" data-act="log">Save</button></div>
+${l.length ? spark(l, tg, pb) : '<p class="none" style="margin-top:8px">No sets logged yet. Your best each day builds a chart here.</p>'}
+${pb >= tg.v && !M.has(id) ? `<div class="hitbox"><b>You hit the goal number.</b><p>${sets ? 'Once you can do it for all three sets, mark it mastered.' : 'Mark it mastered to collect the XP.'}</p><button class="btn c" data-act="master">Mark as mastered</button></div>` : ''}`;
+  }
+  const sh = $('#sheet'); sh.style.setProperty('--c', b.c);
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><span class="tag">${b.n}</span><span class="tag t2">Tier ${s.t}, ${TIER[s.t]}</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<h2 class="sh-name" id="sh-name">${s.n}</h2>
+<div class="std"><span>Standard to pass</span><b>${s.s}</b></div>
+<p class="tip">${s.tip}</p>
+<p class="stl st-${st}">${stl}</p>
+${act}
+<div class="links">${anc(id).size ? '<button class="lnk" data-act="path">See the full path</button>' : ''}<button class="lnk" data-act="find">Show in tree</button></div>
+${logs}
+<h3>Requires</h3><div class="list">${reqs}</div>
+<h3>Leads to</h3><div class="list">${kids}</div>
+<h3>Carryover <span>+${fmt(s.tot)} XP in total</span></h3><div class="cos">${co}</div>`;
+}
+function renderSettings() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#6fe0a0');
+  const inst = standalone() ? '<p class="ok">Ascend is installed on this device.</p>'
+    : framed ? '<p class="none">You are using Ascend inside Claude. To get the home-screen app with its own icon, upload the Ascend app files from your chat to a free host such as Cloudflare Pages, open that link on your phone and add it to your Home Screen. A backup code brings your progress along.</p>'
+    : installEvt ? '<button class="btn" data-act="install">Install Ascend</button>'
+    : isIOS ? '<ol class="howto"><li>In Safari, tap the ••• button next to the address bar (or the Share button on older iPhones), then Share.</li><li>Scroll down and tap Add to Home Screen.</li><li>Keep Open as Web App on and tap Add.</li></ol>'
+    : '<ol class="howto"><li>Open your browser menu.</li><li>Tap Install app or Add to Home screen.</li></ol>';
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">Settings</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<section class="set"><h3>Put Ascend on your phone</h3>${inst}</section>
+<section class="set"><h3>Backup</h3><p class="none">A backup code holds all your skills and logs. Use it to move progress to another phone or browser.</p><div class="row"><button class="btn" data-act="copycode">Copy backup code</button></div><textarea id="code" rows="3" placeholder="Paste a backup code here" aria-label="Backup code"></textarea><div class="row"><button class="btn ghost" data-act="restore">Restore from code</button></div></section>
+<section class="set"><h3>Your tree</h3><div class="row"><button class="btn ghost" data-act="setup">Redo quick setup</button>${sample ? '' : `<button class="btn ghost danger" data-act="reset">${resetArm ? 'Tap again to erase everything' : 'Reset progress'}</button>`}</div></section>
+<section class="set"><h3>About</h3><p class="none">Ascend 2.0, ${SKILLS.length} skills across six branches. ${storageMsg()}</p></section>`;
+}
+function openSheet(id) {
+  cur = id; if (id === '@set') renderSettings(); else { if (!SK[id]) return; renderSheet(); }
+  $('#sheet').classList.add('on'); $('#scrim').classList.add('on'); document.body.classList.add('lock');
+  $('#sheet').scrollTop = 0;
+  setTimeout(() => { const x = $('#shClose'); if (x) x.focus({preventScroll: true}); }, 80);
+}
+function closeSheet() { cur = null; const sh = $('#sheet'); sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on'); if (!$('#modal').classList.contains('on') && !$('#ob').classList.contains('on')) document.body.classList.remove('lock'); }
+
+// actions
+const snap = () => ({m: [...M], tr: [...TR], logs: JSON.parse(JSON.stringify(LOG))});
+function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; change(); }
+function change() { if (!sample) dirty = true; save(); renderAll(); }
+function master(id) {
+  const before = calc(), sn = snap(), wasReady = new Set(SKILLS.filter(s => ready(s.id)).map(s => s.id));
+  const added = [...anc(id)].filter(a => !M.has(a));
+  [id, ...added].forEach(a => { M.add(a); TR.delete(a); });
+  const after = calc(), opened = SKILLS.filter(s => ready(s.id) && !wasReady.has(s.id)).map(s => s.id);
+  change(); closeSheet(); haptic();
+  showReward(id, added, before, after, opened, sn);
+}
+function unmaster(id) {
+  const sn = snap(), gone = [...des(id)].filter(d => M.has(d));
+  M.delete(id); gone.forEach(d => M.delete(d));
+  change();
+  toast(`Removed ${SK[id].n}` + (gone.length ? ` and ${plural(gone.length, 'skill')} that depend on it.` : '.'), sn);
+}
+function doLog() {
+  const id = cur, s = SK[id], inp = $('#logv'); if (!s || !inp) return;
+  const v = Math.max(0, Math.min(999, Math.round(Number(inp.value) || 0)));
+  if (!v) { toast('Enter a number above zero.'); return; }
+  const sn = snap(), prev = bestOf(id);
+  addLog(id, v); if (!M.has(id)) TR.add(id);
+  change(); haptic();
+  toast(`Saved ${fmtV(v, s.tg.u)}${v > prev && prev ? '. New best!' : '.'}`, sn);
+}
+function countUp(el, to) {
+  if (reduced()) { el.textContent = '+' + fmt(to) + ' XP'; return; }
+  const t0 = performance.now();
+  (function f(t) { const k = Math.min(1, (t - t0) / 750), e = 1 - (1 - k) ** 3; el.textContent = '+' + fmt(to * e) + ' XP'; if (k < 1) requestAnimationFrame(f); })(t0);
+}
+function confetti(colors, big) {
+  if (reduced()) return;
+  const cv = $('#fx'), ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block';
+  const P = [], N = big ? 150 : 80;
+  for (let i = 0; i < N; i++) P.push({x: W / 2 + (Math.random() - .5) * 60, y: H * .36, vx: (Math.random() - .5) * 13, vy: -Math.random() * 13 - 4, w: 5 + Math.random() * 5, h: 8 + Math.random() * 7, r: Math.random() * 6.3, vr: (Math.random() - .5) * .3, c: colors[i % colors.length]});
+  const t0 = performance.now();
+  (function frame(t) {
+    const el = t - t0; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    P.forEach(p => { p.vy += .33; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 1900); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    if (el < 1900) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+  })(t0);
+}
+function showReward(id, added, before, after, opened, sn) {
+  const s = SK[id], gO = {}, gC = {};
+  [id, ...added].forEach(x => { const k = SK[x]; Object.keys(k.give).forEach(br => { const t = br === k.b ? gO : gC; t[br] = (t[br] || 0) + k.give[br]; }); });
+  const rows = BR.map(b => ({b, g: after[b.id].xp - before[b.id].xp, up: after[b.id].ri > before[b.id].ri})).filter(r => r.g > 0).sort((p, q) => q.g - p.g);
+  const ups = rows.filter(r => r.up), gain = after.total - before.total;
+  modalSnap = sn; $('#toast').classList.remove('on');
+  $('#modal').innerHTML = `<div class="mcard" style="--c:${BI[s.b].c}">
+<div class="burst" id="burst">+0 XP</div>
+<h3>${s.n}</h3>
+<p class="msub">${added.length ? `Mastered, plus ${plural(added.length, 'easier skill')} it requires.` : 'Mastered.'}</p>
+${after.level > before.level ? `<p class="lvup">Level ${before.level} → ${after.level}</p>` : ''}
+<div class="gains">${rows.map(r => {
+  const why = gC[r.b.id] ? (gO[r.b.id] ? `${fmt(gC[r.b.id])} of it carried over` : 'All carried over from other branches') : 'From its own skills';
+  return `<div class="gr" style="--c:${r.b.c};--rc:${RANKS[after[r.b.id].ri].c}"><span class="dot"></span><span><b>${r.b.n}</b><small>${r.up ? `Ranked up to ${rankWord(after[r.b.id].ri)}. ` : ''}${why}</small></span><span class="gx">+${fmt(r.g)}</span></div>`;
+}).join('')}</div>
+${opened.length ? `<h4>Now ready to train</h4><div class="ops">${opened.slice(0, 8).map(o => `<button class="op" data-open="${o}" style="--c:${BI[SK[o].b].c}"><span class="dot"></span>${SK[o].n}</button>`).join('')}${opened.length > 8 ? `<span class="op">+${opened.length - 8} more</span>` : ''}</div>` : ''}
+${sample ? '<p class="msub">Example mode. Set up your own tree to save progress.</p>' : ''}
+<div class="mbtns"><button class="btn ghost" data-act="undo">Undo</button><button class="btn" data-act="mclose" id="mOk">Keep going</button></div></div>`;
+  $('#modal').classList.add('on'); document.body.classList.add('lock');
+  countUp($('#burst'), gain);
+  confetti(ups.length || after.level > before.level ? BR.map(b => b.c).concat('#ffd34d', '#f2f5f3') : [BI[s.b].c, '#f2f5f3', '#ffd34d'], ups.length > 0);
+  setTimeout(() => { const k = $('#mOk'); if (k) k.focus({preventScroll: true}); }, 80);
+}
+function closeModal() { $('#modal').classList.remove('on'); modalSnap = null; if (!cur && !$('#ob').classList.contains('on')) document.body.classList.remove('lock'); }
+function toast(msg, sn) {
+  const t = $('#toast'); toastSnap = sn || null;
+  t.innerHTML = `<span>${msg}</span>${sn ? '<button data-act="tundo">Undo</button>' : ''}`;
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 5000);
+}
+function findInTree(id) {
+  closeSheet(); closeModal(); curB = SK[id].b; setTab('tree');
+  requestAnimationFrame(() => { const n = document.querySelector(`.n[data-id="${id}"]`); if (!n) return; n.scrollIntoView({block: 'center', behavior: reduced() ? 'auto' : 'smooth'}); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 2600); });
+}
+function setTab(t) {
+  if (t === 'home' && wide()) t = 'tree';
+  tab = t;
+  ['home', 'tree', 'paths'].forEach(v => { $('#v-' + v).classList.toggle('on', v === t); $('#tab-' + v).setAttribute('aria-selected', String(v === t)); });
+  $('#topbar').textContent = t === 'tree' ? BI[curB].n : t === 'paths' ? 'Paths' : 'Ascend';
+  if (t === 'tree') { renderTreeHead(); drawTree(true); }
+  if (t === 'home') drawRadar();
+  window.scrollTo(0, 0); $('#topbar').classList.remove('on');
+}
+function renderAll() { renderHome(); renderTreeHead(); drawTree(true); renderPaths(); if (cur) { if (cur === '@set') renderSettings(); else renderSheet(); } }
+
+// first-run setup
+function obSet() { const z = new Set(); PICK.forEach(id => { z.add(id); anc(id).forEach(a => z.add(a)); }); return z; }
+function openOb(step, from) { obStep = step; obFrom = from || 'start'; $('#ob').classList.add('on'); document.body.classList.add('lock'); renderOb(); }
+function closeOb() { $('#ob').classList.remove('on'); if (!cur && !$('#modal').classList.contains('on')) document.body.classList.remove('lock'); }
+function renderOb() {
+  const el = $('#obIn');
+  if (obStep === 0) {
+    el.innerHTML = `<div class="ob-body"><div class="ob-hero"><svg class="ob-logo" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><h1 class="ob-name">Ascend</h1><p class="ob-tag">Every calisthenics skill, mapped. Rank up in six branches from your first push-up to the full planche.</p>
+<ul class="ob-feat"><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} skills with clear standards and coaching tips</li><li style="--c:#ffd34d"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>A rank in every branch, Bronze to Legend</li><li style="--c:#5cb8ff"><i><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></i>Log your sets and watch your tree light up</li></ul></div></div>
+<div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button></div>`;
+    return;
+  }
+  if (obStep <= 6) {
+    const b = BR[obStep - 1], z = obSet(), list = SKILLS.filter(s => s.b === b.id).sort((x, y) => x.t - y.t || x.l - y.l);
+    const picked = list.filter(s => z.has(s.id)).length;
+    let rows = '', lastT = 0;
+    list.forEach(s => {
+      if (s.t !== lastT) { rows += `<p class="ob-tier">Tier ${s.t}, ${TIER[s.t]}</p>`; lastT = s.t; }
+      const pk = PICK.has(s.id), inc = !pk && z.has(s.id), via = inc ? [...PICK].find(p => anc(p).has(s.id)) : null;
+      rows += `<button class="ob-row${pk ? ' pk' : ''}${inc ? ' inc' : ''}" data-pick="${s.id}" aria-pressed="${pk || inc}"${inc ? ' aria-disabled="true"' : ''}><span class="ob-ck">${pk || inc ? CK : ''}</span><span><b>${s.n}</b><small>${inc ? 'Included with ' + SK[via].n : s.s}</small></span><span class="ob-tb">T${s.t}</span></button>`;
+    });
+    el.style.setProperty('--c', b.c);
+    el.innerHTML = `<div class="ob-top"><span>Step ${obStep} of 6${picked ? `, ${picked} checked` : ''}</span><div class="ob-prog"><i style="width:${(obStep / 6 * 100).toFixed(0)}%"></i></div></div>
+<div class="ob-body" id="obBody"><h2 class="ob-t">${b.n}</h2><p class="ob-s">Tap every ${b.n.toLowerCase()} skill you can already do to the standard. The easier ones it needs fill in by themselves.</p>${rows}</div>
+<div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">${obStep === 6 ? 'Finish' : picked ? 'Next' : 'None yet, next'}</button></div>`;
+    return;
+  }
+  const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2;
+  el.style.removeProperty('--c');
+  el.innerHTML = `<div class="ob-body"><div class="ob-sum">${levelRing((c.total - lo) / (hi - lo), L, 150)}<h2>Your tree is ready</h2><p class="ob-tag">${M.size ? `${plural(M.size, 'skill')} mastered and ${fmt(c.total)} XP to start.` : 'A fresh start. Your first skills are waiting in the tree.'}</p>
+<div class="ob-ranks">${BR.map(b => `<div class="obr" style="--c:${b.c};--rc:${RANKS[c[b.id].ri].c}"><span class="dot"></span><span><b>${b.n}</b><small>${RANKS[c[b.id].ri].n}</small></span></div>`).join('')}</div></div></div>
+<div class="ob-cta"><button class="btn" data-act="obdone">Start training</button></div>`;
+}
+function finishOb() {
+  if (sample) { TR = new Set(); LOG = {}; sample = false; }
+  M = obSet(); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
+  ob = true; dirty = true; save(); renderAll();
+  obStep = 7; renderOb();
+  const c = calc(); if (BR.some(b => c[b.id].ri > 0)) confetti(BR.map(b => b.c), true);
+}
+
+// saving: the Claude account store when this page runs inside Claude, this device otherwise
+const LS = 'calisthenics-skill-tree-v1';
+let ref = null, writing = false, again = false;
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 2});
+function apply(d) {
+  M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
+  TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
+  LOG = {}; const lg = d.logs && typeof d.logs === 'object' ? d.logs : {};
+  Object.keys(lg).forEach(id => { if (SK[id] && Array.isArray(lg[id])) { const l = lg[id].filter(e => Array.isArray(e) && /^\d{4}-\d\d-\d\d$/.test(e[0]) && typeof e[1] === 'number' && isFinite(e[1])).map(e => [e[0], Math.max(0, Math.min(999, Math.round(e[1])))]).slice(-60); if (l.length) LOG[id] = l; } });
+  ob = d.ob === undefined ? (M.size > 0 || Object.keys(LOG).length > 0) : !!d.ob;
+  sample = false;
+}
+function lsGet() { try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+function lsSet(d) { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {} }
+function save() { if (sample) return; lsSet(data()); if (ref) push(); }
+async function push() {
+  if (writing) { again = true; return; }
+  writing = true;
+  try { await ref.set(Object.assign(data(), {at: Date.now()})); if (syncState !== 'cloud') { syncState = 'cloud'; renderFoot(); } }
+  catch (e) { syncState = 'err'; renderFoot(); }
+  writing = false;
+  if (again) { again = false; push(); }
+}
+async function connect() {
+  if (!framed) return;
+  for (let i = 0; i < 8 && !(window.claude && typeof window.claude.use === 'function'); i++) await sleep(400);
+  if (!(window.claude && typeof window.claude.use === 'function')) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const uid = await user.id(); if (!uid) return;
+    const r = db.doc('data/users/' + uid + '/progress');
+    const got = await Promise.race([r.get(), sleep(10000).then(() => null)]);
+    if (!got) { syncState = 'err'; renderFoot(); return; }
+    ref = r; syncState = 'cloud';
+    if (got.exists && !dirty) { apply(got.data() || {}); lsSet(data()); renderAll(); if (ob) closeOb(); }
+    else { if (!sample) push(); renderFoot(); }
+  } catch (e) { syncState = 'err'; renderFoot(); }
+}
+function backupCode() { return 'ASCEND1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data())))); }
+function restoreCode(raw) {
+  const j = JSON.parse(decodeURIComponent(escape(atob(raw.trim().replace(/^ASCEND1:/, '').replace(/\s+/g, '')))));
+  if (!j || !Array.isArray(j.m)) throw new Error('bad code');
+  const sn = sample ? null : snap();
+  apply(j); ob = true; dirty = true; save(); renderAll(); closeSheet(); closeOb();
+  toast('Progress restored.', sn);
+}
+
+// events
+document.addEventListener('click', e => {
+  if (e.target === $('#modal')) { closeModal(); return; }
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],.n');
+  if (!el) return;
+  if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
+  if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
+  if (el.dataset.open) { if ($('#modal').classList.contains('on')) closeModal(); openSheet(el.dataset.open); return; }
+  if (el.dataset.tab) { setTab(el.dataset.tab); return; }
+  if (el.dataset.b) { curB = el.dataset.b; setTab('tree'); return; }
+  if (el.dataset.goal) { selGoal = selGoal === el.dataset.goal ? null : el.dataset.goal; renderPaths(); return; }
+  const a = el.dataset.act, inp = $('#logv');
+  if (a === 'close') closeSheet();
+  else if (a === 'master') master(cur);
+  else if (a === 'unmaster') unmaster(cur);
+  else if (a === 'train') { if (TR.has(cur)) TR.delete(cur); else TR.add(cur); change(); }
+  else if (a === 'inc' && inp) inp.value = Math.min(999, (Math.round(Number(inp.value)) || 0) + 1);
+  else if (a === 'dec' && inp) inp.value = Math.max(0, (Math.round(Number(inp.value)) || 0) - 1);
+  else if (a === 'log') doLog();
+  else if (a === 'path') { selGoal = cur; closeSheet(); setTab('paths'); renderPaths(); const g = $('#g-' + selGoal); if (g) g.scrollIntoView({block: 'start'}); }
+  else if (a === 'find') findInTree(cur);
+  else if (a === 'undo') { const x = modalSnap; closeModal(); if (x) restore(x); }
+  else if (a === 'mclose') closeModal();
+  else if (a === 'tundo') { $('#toast').classList.remove('on'); if (toastSnap) restore(toastSnap); toastSnap = null; }
+  else if (a === 'allnext') { allNext = !allNext; renderHome(); }
+  else if (a === 'settings') openSheet('@set');
+  else if (a === 'setup') { closeSheet(); PICK = new Set(sample ? [] : [...M]); openOb(1, sample ? 'banner' : 'settings'); }
+  else if (a === 'obstart') { PICK = new Set(); obStep = 1; renderOb(); }
+  else if (a === 'obsample') { loadSample(); closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); }
+  else if (a === 'obnext') { if (obStep < 6) { obStep++; renderOb(); $('#obBody').scrollTop = 0; } else finishOb(); }
+  else if (a === 'obback') { if (obStep > 1) { obStep--; renderOb(); } else if (obFrom === 'start') { obStep = 0; renderOb(); } else closeOb(); }
+  else if (a === 'obdone') { closeOb(); setTab(wide() ? 'tree' : 'home'); }
+  else if (a === 'copycode') {
+    const code = backupCode(), show = () => { const t = $('#code'); t.value = code; t.focus(); t.select(); toast('Copy the code from the box.'); };
+    try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied.'), show); } catch (err) { show(); }
+  }
+  else if (a === 'restore') { const raw = ($('#code') || {}).value || ''; if (!raw.trim()) { toast('Paste a backup code first.'); return; } try { restoreCode(raw); } catch (err) { toast('That code did not work. Check it was copied in full.'); } }
+  else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; if (cur === '@set') renderSettings(); }); }
+  else if (a === 'reset') {
+    if (!resetArm) { resetArm = true; renderSettings(); setTimeout(() => { resetArm = false; if (cur === '@set') renderSettings(); }, 4000); }
+    else { const sn = snap(); resetArm = false; M = new Set(); TR = new Set(); LOG = {}; change(); closeSheet(); toast('Progress erased.', sn); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if (cur) closeSheet(); return; }
+  const t = e.target;
+  if (t && t.id === 'logv' && e.key === 'Enter') { e.preventDefault(); doLog(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && t && t.matches && t.matches('.n,.rl')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', {bubbles: true})); }
+});
+// swipe a sheet down to close it
+const sheetEl = $('#sheet'); let sy = null, sdy = 0;
+sheetEl.addEventListener('touchstart', e => { if (sheetEl.scrollTop > 0 || e.target.closest('input,textarea')) { sy = null; return; } sy = e.touches[0].clientY; sdy = 0; }, {passive: true});
+sheetEl.addEventListener('touchmove', e => {
+  if (sy === null) return; sdy = e.touches[0].clientY - sy;
+  if (sdy > 0 && sheetEl.scrollTop <= 0) { e.preventDefault(); sheetEl.style.transition = 'none'; sheetEl.style.transform = `translateY(${sdy}px)`; }
+  else { sy = null; sheetEl.style.transition = ''; sheetEl.style.transform = ''; }
+}, {passive: false});
+sheetEl.addEventListener('touchend', () => { if (sy === null) return; sheetEl.style.transition = ''; if (sdy > 110) closeSheet(); else sheetEl.style.transform = ''; sy = null; });
+window.addEventListener('scroll', () => { $('#topbar').classList.toggle('on', window.scrollY > 64); }, {passive: true});
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (cur === '@set') renderSettings(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Ascend is on your home screen.'); });
+const roTree = new ResizeObserver(() => { const w = $('#tree').clientWidth; if (w && w !== lastTreeW) drawTree(); });
+roTree.observe($('#tree'));
+const roRadar = new ResizeObserver(() => { const w = $('#radar').clientWidth; if (w && w !== lastRadarW) drawRadar(); });
+roRadar.observe($('#radar'));
+const onWide = () => { if (wide() && tab === 'home') setTab('tree'); else { lastTreeW = 0; lastRadarW = 0; drawTree(); drawRadar(); } };
+if (mq.addEventListener) mq.addEventListener('change', onWide); else if (mq.addListener) mq.addListener(onWide);
+if ('serviceWorker' in navigator && !framed && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+// start
+const saved = lsGet();
+if (saved && Array.isArray(saved.m)) apply(saved); else loadSample();
+setTab(wide() ? 'tree' : 'home');
+renderAll();
+if (!ob) openOb(0, 'start');
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastTreeW = 0; lastRadarW = 0; drawTree(); drawRadar(); });
+connect();
+}
+</script>
+</body>
+</html>
