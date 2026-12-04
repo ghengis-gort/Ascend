@@ -1,5 +1,5 @@
 // Ascend offline support: keeps the app working with no signal.
-const CACHE = 'ascend-v5';
+const CACHE = 'ascend-v6';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
