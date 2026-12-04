@@ -125,7 +125,7 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .rbar i.cv{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
 .rk small{color:var(--mute);font-size:13.5px}
 .rb{display:block;flex:none}
-.rb-t{font:700 17px var(--num);fill:#0c1311;stroke:none}
+.rb-t{font:700 15px var(--num);fill:#0c1311;stroke:none;letter-spacing:-.02em}
 .foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:grid;gap:8px}
 
 .chips{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px;margin:0 -16px;scrollbar-width:none}
@@ -335,7 +335,8 @@ body.lock .toast.on{transform:translate(-50%,0)}
 .opt{min-height:42px;padding:0 15px;border-radius:21px;background:var(--card2);border:1px solid var(--line2);font-weight:600;font-size:14px;transition:transform .12s}
 .opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
 .stdt{display:grid;gap:5px}
-.stdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 12px 7px 8px;border-radius:12px;background:var(--card2)}
+.stdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 12px 4px 6px;border-radius:11px;background:var(--card2)}
+.stdr.tier1{margin-top:6px}
 .stdr.me{box-shadow:inset 0 0 0 2px var(--rc)}
 .stdr b{font:700 18px var(--num);white-space:nowrap}
 .stdr span{font-weight:600;color:var(--rc)}
@@ -414,7 +415,7 @@ body.lock .toast.on{transform:translate(-50%,0)}
   <div class="dgrid" id="disc"></div>
   <h2 class="sec">Train today</h2>
   <div class="today" id="today"></div>
-  <div class="card"><div class="fig" id="radar"></div><p class="cap">Your rank in each branch. Rings run from Bronze near the centre to Legend at the edge.</p></div>
+  <div class="card"><div class="fig" id="radar"></div><p class="cap">Your rank in each branch. Rings run from Bronze near the centre to Supersonic Legend at the edge.</p></div>
   <h2 class="sec">Training now</h2>
   <div class="list" id="train"></div>
   <h2 class="sec">Ready to unlock</h2>
@@ -525,7 +526,14 @@ const BR = [
 const BI = {}; BR.forEach((b, i) => { b.i = i; BI[b.id] = b; });
 const TIER = ['', 'Foundation', 'Beginner', 'Developing', 'Intermediate', 'Advanced', 'Elite', 'Legendary'];
 const TXP = [0, 50, 100, 175, 275, 400, 575, 800];
-const RANKS = [['Unranked',0,'#8b9a93'],['Bronze',.04,'#db9a64'],['Silver',.12,'#d6dde5'],['Gold',.24,'#ffd34d'],['Platinum',.38,'#8fe6da'],['Diamond',.55,'#8ccbff'],['Master',.74,'#d6a6ff'],['Legend',.92,'#ff6f91']].map(([n, p, c]) => ({n, p, c}));
+// ranks: Bronze I to Grand Champion III, then Supersonic Legend. Old 7-step data is stretched across all 22.
+const NR = 22;
+const stretch = a => Array.from({length: NR}, (_, i) => { const p = i * (a.length - 1) / (NR - 1), j = Math.min(a.length - 2, Math.floor(p)), f = p - j; return a[j] + (a[j + 1] - a[j]) * f; });
+const TIERS = [['Bronze','B','#c98552'],['Silver','S','#b8c2cd'],['Gold','G','#f4c84a'],['Platinum','P','#5fd3e0'],['Diamond','D','#4f8dff'],['Champion','C','#a874ff'],['Grand Champion','GC','#ff4f63']];
+const RANKS = [{n: 'Unranked', sh: 'Unranked', code: '', c: '#8b9a93', p: 0, tier: true}];
+{ const pcts = stretch([.04,.12,.24,.38,.55,.74,.92]); let k = 0;
+  TIERS.forEach(([n, a, c]) => ['I','II','III'].forEach((d, i) => { RANKS.push({n: n + ' ' + d, sh: (a === 'GC' ? 'GC' : n) + ' ' + d, code: a + (i + 1), c, p: pcts[k++], tier: i === 0}); }));
+  RANKS.push({n: 'Supersonic Legend', sh: 'SSL', code: 'SSL', c: '#f2f5ff', p: pcts[k], tier: true}); }
 
 // id, branch, tier, lane, name, standard, requires, carryover {branch: share of XP}, coaching tip
 const S = (id, b, t, l, n, s, r, x, tip) => ({id, b, t, l, n, s, r, x, tip});
@@ -744,7 +752,7 @@ fl_pullup:["Front lever|6 × 5 s","Front lever row|4 × 3","Front lever negative
 full_planche:["Straddle planche|6 × 5 s","Band-assisted full planche|5 × 5 s","Planche push-up negative|4 × 3"]
 };
 
-// gym: ranked lifts (standards are rough bodyweight multiples, Bronze to Legend) and the rest of the library
+// gym: ranked lifts (standards are rough bodyweight multiples, Bronze I to Supersonic Legend) and the rest of the library
 const L = (id, n, cat, eq, std, up, tip) => ({id, n, cat, eq, std, up, tip});
 const LIFTS = [
 L('bench','Bench Press','Chest','Barbell',[.5,.75,1,1.25,1.5,1.75,2],1,"Feet planted, shoulder blades pinched, bar to mid-chest, press back up over your shoulders. Use a spotter or safety pins."),
@@ -806,7 +814,7 @@ full:{n:'Full body', it:[['squat',3,'5',.75],['bench',3,'5',.75],['row',3,'8',.6
 runner:{n:'Runner strength', it:[['goblet',3,'8'],['step_up',3,'8 / leg'],['rdl',3,'8',.6],['calf',3,'15'],['hip_thrust',3,'10',.6],['pallof',2,'10 / side']]}
 };
 
-// running: race standards in seconds, Bronze to Legend (men's; women's are about 12% slower)
+// running: race standards in seconds, Bronze I to Supersonic Legend (men's; women's are about 12% slower)
 const RUNEV = [
 {id:'r400', n:'400 m', m:400, std:[100,85,72,63,57,52,49]},
 {id:'r800', n:'800 m', m:800, std:[240,200,170,150,135,123,115]},
@@ -830,7 +838,7 @@ const RUNWO = [
 ];
 const RTYPES = ['Easy','Long','Tempo','Intervals','Race'];
 const WT = [['skills','Skills'],['push','Push'],['pull','Pull'],['legs','Legs'],['full','Full body'],['runner','Runner strength'],['run','Run']];
-const RX = [0,60,150,280,450,680,980,1400];
+const RX = [0].concat(stretch([60,150,280,450,680,980,1400]).map(Math.round));
 const KG = 0.45359237;
 
 const SAMPLE_M = ['pullup','ctb','dip','diamond_pu','hollow_hold','tuck_lsit','hang_lr','bss','broad_jump','sl_bridge','pike_pu','ctw_hs','crow','tuck_fl','skin_cat','planche_lean'];
@@ -943,7 +951,8 @@ function order(goal) {
 // small renderers
 function rankBadge(ri, s) {
   const r = RANKS[ri], h = ri === 0; s = s || 40;
-  return `<svg class="rb" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="${h ? 'none' : r.c}" stroke="${r.c}" stroke-width="${h ? 2 : 0}"${h ? ' stroke-dasharray="3 3"' : ''}/>${h ? '' : `<text x="20" y="26.5" text-anchor="middle" class="rb-t">${r.n[0]}</text>`}</svg>`;
+  const ssl = r.code === 'SSL', fs = r.code.length > 2 ? 12.5 : 15;
+  return `<svg class="rb" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${ssl ? '<polygon points="20,0 38,10 38,30 20,40 2,30 2,10" fill="none" stroke="#ff4f63" stroke-width="2"/>' : ''}<polygon points="20,${ssl ? 4 : 2} ${ssl ? '34,12 34,28 20,36 6,28 6,12' : '36,11 36,29 20,38 4,29 4,11'}" fill="${h ? 'none' : r.c}" stroke="${r.c}" stroke-width="${h ? 2 : 0}"${h ? ' stroke-dasharray="3 3"' : ''}/>${h ? '' : `<text x="20" y="${fs < 15 ? 24.5 : 25.5}" text-anchor="middle" class="rb-t" style="font-size:${fs}px">${r.code}</text>`}</svg>`;
 }
 const rankWord = ri => `<strong style="color:${RANKS[ri].c}">${RANKS[ri].n}</strong>`;
 function mini(s, st) {
@@ -974,7 +983,7 @@ function renderHome() {
   $('#week').innerHTML = `<div class="wk-top"><b>${st ? FLAME + st + '-day streak' : 'This week'}</b><span>${n ? plural(n, 'training day') + ' this week' : 'Log a set to start a streak'}</span></div><div class="wk">${wk.map(d => `<div class="wd${d.on ? ' on' : ''}${d.td ? ' td' : ''}"><i>${d.on ? CK : ''}</i>${d.lab}</div>`).join('')}</div>`;
   drawRadar(c);
   const o = overall();
-  $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree'], ['Strength', o.gym, 'gym'], ['Running', o.run, 'run']].map(([n, ri, t]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small>${RANKS[ri].n}</small></button>`).join('');
+  $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree'], ['Strength', o.gym, 'gym'], ['Running', o.run, 'run']].map(([n, ri, t]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small>${RANKS[ri].sh}</small></button>`).join('');
   const lastRun = RUNS[RUNS.length - 1], hardLast = lastRun && lastRun[3] !== 'Easy' && lastRun[0] === dk(dayOff(-1));
   $('#today').innerHTML = [['skills', 'Skills', 'i-tree2', '#6fe0a0', ACTIVE && ACTIVE.type === 'skills' ? 'In progress' : TR.size ? plural(Math.min(TR.size, 3), 'skill') : 'Next unlocks'], ['gym', 'Gym', 'i-dumbbell', '#5cb8ff', TEMPL[nextGym()].n], ['run', 'Run', 'i-watch', '#ff8a5c', hardLast ? 'Easy run' : 'Pick a run']].map(([t, n, ic, col, sub]) => `<button class="tbtn" data-wt="${t}" style="--c:${col}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${ic}"/></svg>${n}<small>${sub}</small></button>`).join('');
   const tr = [...TR].map(id => SK[id]);
@@ -988,7 +997,7 @@ function renderHome() {
   const shown = allNext ? av : av.slice(0, 4);
   $('#next').innerHTML = av.length
     ? shown.map(({s, o}) => skillRow(s, `+${fmt(s.tot)} XP<small>${o ? 'opens ' + plural(o, 'skill') : 'Tier ' + s.t}</small>`)).join('') + (av.length > 4 ? `<button class="more" data-act="allnext">${allNext ? 'Show fewer' : 'Show all ' + av.length}</button>` : '')
-    : '<p class="empty">Nothing left to unlock. That is Legend territory.</p>';
+    : '<p class="empty">Nothing left to unlock. That is Supersonic Legend territory.</p>';
   $('#ranks').innerHTML = BR.map(b => {
     const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1], fill = v.frac * 100, cw = v.xp ? fill * v.carry / v.xp : 0;
     return `<button class="rk" data-b="${b.id}" style="--c:${b.c};--rc:${rk.c}">${rankBadge(v.ri)}<span class="rk-m"><span class="rk-top"><b>${b.n}</b><span class="rk-n">${rk.n}</span><span class="rk-xp">${fmt(v.xp)} XP</span></span><span class="rbar"><i style="width:${(fill - cw).toFixed(1)}%"></i><i class="cv" style="width:${cw.toFixed(1)}%"></i></span><small>${nx ? `${fmt(v.hi - v.xp)} XP to ${nx.n}` : 'Top rank reached'}${v.carry ? `. ${fmt(v.carry)} carried over from other branches` : ''}</small></span></button>`;
@@ -1014,16 +1023,16 @@ function drawRadar(c) {
   CTX.font = '700 16px "Barlow Condensed", "Arial Narrow", sans-serif';
   const wN = Math.max(...sides.map(i => CTX.measureText(BR[i].n).width));
   CTX.font = '600 14px -apple-system, "Segoe UI", system-ui, sans-serif';
-  const wR = Math.max(...sides.map(i => CTX.measureText(RANKS[c[BR[i].id].ri].n).width));
+  const wR = Math.max(...sides.map(i => CTX.measureText(RANKS[c[BR[i].id].ri].sh).width));
   const R = Math.max(56, Math.min((W / 2 - Math.max(wN, wR) - 16) / .866, 132)), H = Math.round(2 * R + 96), cx = W / 2, cy = R + 48;
   if (box.clientHeight !== H) box.style.height = H + 'px';
-  const sc = k => Math.sqrt(Math.max(0, k) / 7);
+  const sc = k => Math.sqrt(Math.max(0, k) / NR);
   const ang = i => (-90 + i * 60) * Math.PI / 180;
   const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
   const poly = f => BR.map((b, i) => pt(i, f(i)).map(v => v.toFixed(1)).join(',')).join(' ');
-  const val = i => { const v = c[BR[i].id]; return R * Math.max(.1, sc(Math.min(7, v.ri + (v.ri < 7 ? v.frac : 0)))); };
+  const val = i => { const v = c[BR[i].id]; return R * Math.max(.1, sc(Math.min(NR, v.ri + (v.ri < NR ? v.frac : 0)))); };
   let g = '';
-  for (let k = 1; k <= 7; k++) g += `<polygon class="rg" points="${poly(() => R * sc(k))}" style="stroke:${RANKS[k].c}"/>`;
+  for (let k = 1; k <= NR; k++) if (RANKS[k].tier) g += `<polygon class="rg" points="${poly(() => R * sc(k))}" style="stroke:${RANKS[k].c}"/>`;
   BR.forEach((b, i) => { const [x, y] = pt(i, R); g += `<line class="ax" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; });
   g += `<polygon class="shape" points="${poly(val)}"/>`;
   BR.forEach((b, i) => { const [x, y] = pt(i, val(i)); g += `<circle class="vx" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5" style="fill:${b.c}"/>`; });
@@ -1032,7 +1041,7 @@ function drawRadar(c) {
     const an = Math.abs(cs) < .2 ? 'middle' : cs > 0 ? 'start' : 'end';
     const x = vx + (an === 'start' ? 10 : an === 'end' ? -10 : 0), y0 = sn < -.5 ? vy - 26 : sn > .5 ? vy + 24 : vy - 3;
     const rk = RANKS[c[b.id].ri];
-    g += `<g class="rl" data-b="${b.id}" role="button" tabindex="0" aria-label="${b.n}, ${rk.n}. Open tree"><text x="${x.toFixed(1)}" y="${y0.toFixed(1)}" text-anchor="${an}" class="rl-n" style="fill:${b.c}">${b.n}</text><text x="${x.toFixed(1)}" y="${(y0 + 17).toFixed(1)}" text-anchor="${an}" class="rl-r" style="fill:${rk.c}">${rk.n}</text></g>`;
+    g += `<g class="rl" data-b="${b.id}" role="button" tabindex="0" aria-label="${b.n}, ${rk.n}. Open tree"><text x="${x.toFixed(1)}" y="${y0.toFixed(1)}" text-anchor="${an}" class="rl-n" style="fill:${b.c}">${b.n}</text><text x="${x.toFixed(1)}" y="${(y0 + 17).toFixed(1)}" text-anchor="${an}" class="rl-r" style="fill:${rk.c}">${rk.sh}</text></g>`;
   });
   box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Your rank in each of the six branches">${g}</svg>`;
 }
@@ -1041,7 +1050,7 @@ function drawRadar(c) {
 function renderTreeHead() {
   const c = calc(), b = BI[curB], v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1];
   $('#v-tree').style.setProperty('--c', b.c);
-  $('#bchips').innerHTML = BR.map(x => `<button class="chip" role="tab" aria-selected="${x.id === curB}" data-b="${x.id}" style="--c:${x.c}"><span class="dot"></span>${x.n}<small>${RANKS[c[x.id].ri].n}</small></button>`).join('');
+  $('#bchips').innerHTML = BR.map(x => `<button class="chip" role="tab" aria-selected="${x.id === curB}" data-b="${x.id}" style="--c:${x.c}"><span class="dot"></span>${x.n}<small>${RANKS[c[x.id].ri].sh}</small></button>`).join('');
   const sel = $('#bchips .chip[aria-selected="true"]'), bx = $('#bchips');
   if (sel && bx.scrollWidth > bx.clientWidth) bx.scrollLeft = sel.offsetLeft - (bx.clientWidth - sel.offsetWidth) / 2;
   const list = SKILLS.filter(s => s.b === b.id), done = list.filter(s => M.has(s.id)).length;
@@ -1313,10 +1322,10 @@ const fmtW = kg => (Math.round(toU(kg) * 10) / 10).toLocaleString('en-US') + ' '
 const roundW = kg => { const st = PROF.unit === 'lb' ? 5 * KG : 2.5; return Math.max(st, Math.round(kg / st) * st); };
 const e1rm = (w, r) => r <= 1 ? w : w * (1 + Math.min(r, 12) / 30);
 const liftBest = id => (LL[id] || []).reduce((a, e) => Math.max(a, e1rm(e[1], e[2])), 0);
-function liftThr(l) { if (!l.std || !PROF.bw) return null; const f = PROF.sex === 'f' ? (l.up ? .6 : .72) : 1; return l.std.map(x => x * PROF.bw * f); }
+function liftThr(l) { if (!l.std || !PROF.bw) return null; const f = PROF.sex === 'f' ? (l.up ? .6 : .72) : 1; return stretch(l.std).map(x => roundW(x * PROF.bw * f)); }
 function liftRank(l) { const th = liftThr(l), b = liftBest(l.id); if (!th || !b) return 0; let ri = 0; th.forEach((t, i) => { if (b >= t) ri = i + 1; }); return ri; }
 function addLift(id, kg, reps) { const l = (LL[id] || []).slice(); l.push([dk(new Date()), Math.round(kg * 100) / 100, reps]); LL[id] = l.slice(-200); }
-const evThr = ev => ev.std.map(s => s * (PROF.sex === 'f' ? 1.12 : 1));
+const evThr = ev => stretch(ev.std).map(s => Math.round(s * (PROF.sex === 'f' ? 1.12 : 1)));
 function evRank(ev) { const t = PRS[ev.id]; if (!t) return 0; let ri = 0; evThr(ev).forEach((s, i) => { if (t <= s) ri = i + 1; }); return ri; }
 const riegel = (t, d1, d2) => t * Math.pow(d2 / d1, 1.06);
 function ref5k() {
@@ -1412,7 +1421,7 @@ function renderGym() {
   $('#gsub').textContent = o.gymN ? `Your strength rank is the average of your ${plural(o.gymN, 'ranked lift')}. Standards scale with your bodyweight.` : 'Log a set on any ranked lift to get your strength rank. Standards scale with your bodyweight.';
   $('#gbw').innerHTML = PROF.bw ? '' : '<div class="banner"><div><b>Add your bodyweight</b><p>Strength ranks compare what you lift with what you weigh.</p></div><button class="btn" data-act="settings">Add it</button></div>';
   $('#glifts').innerHTML = LIFTS.map(l => {
-    const b = liftBest(l.id), ri = liftRank(l), th = liftThr(l), nx = th && ri < 7 ? th[ri] : null;
+    const b = liftBest(l.id), ri = liftRank(l), th = liftThr(l), nx = th && ri < NR ? th[ri] : null;
     const note = !b ? 'Not logged yet' : `Estimated max ${fmtW(b)}${nx ? `. ${RANKS[ri + 1].n} at ${fmtW(nx)}` : ''}`;
     return `<button class="rk" data-lift="${l.id}" style="--c:#5cb8ff;--rc:${RANKS[ri].c}">${rankBadge(ri)}<span class="rk-m"><span class="rk-top"><b>${l.n}</b><span class="rk-n">${b && PROF.bw ? RANKS[ri].n : ''}</span></span><small>${note}</small></span></button>`;
   }).join('');
@@ -1429,12 +1438,12 @@ function renderLiftSheet(id) {
   const l = LI[id], th = liftThr(l), b = liftBest(id), ri = l.std ? liftRank(l) : 0, lg = LL[id] || [], last = lg[lg.length - 1];
   let std = '';
   if (l.std) {
-    std = !PROF.bw ? '<p class="none">Add your bodyweight in Settings to see the weights for each rank.</p>' : `<div class="stdt">${th.map((t, i) => `<div class="stdr${ri === i + 1 ? ' me' : ''}" style="--rc:${RANKS[i + 1].c}">${rankBadge(i + 1, 28)}<span>${RANKS[i + 1].n}</span><b>${fmtW(t)}</b></div>`).join('')}</div>`;
-    if (th && ri < 7) { const tgt = th[ri]; std += `<div class="hitbox" style="--c:#5cb8ff"><b>Next: ${RANKS[ri + 1].n} at ${fmtW(tgt)}</b><p>${b ? `You're ${fmtW(Math.max(0, tgt - b))} away. ` : ''}Train 5 × 5 at about ${fmtW(roundW(tgt * .8))} twice a week and add the smallest jump each time you finish every rep.</p></div>`; }
+    std = !PROF.bw ? '<p class="none">Add your bodyweight in Settings to see the weights for each rank.</p>' : `<div class="stdt">${th.map((t, i) => `<div class="stdr${ri === i + 1 ? ' me' : ''}${RANKS[i + 1].tier && i ? ' tier1' : ''}" style="--rc:${RANKS[i + 1].c}">${rankBadge(i + 1, 28)}<span>${RANKS[i + 1].n}</span><b>${fmtW(t)}</b></div>`).join('')}</div>`;
+    if (th && ri < NR) { const tgt = th[ri]; std += `<div class="hitbox" style="--c:#5cb8ff"><b>Next: ${RANKS[ri + 1].n} at ${fmtW(tgt)}</b><p>${b ? `You're ${fmtW(Math.max(0, tgt - b))} away. ` : ''}Train 5 × 5 at about ${fmtW(roundW(tgt * .8))} twice a week and add the smallest jump each time you finish every rep.</p></div>`; }
   }
   const days = {}; lg.forEach(e => { days[e[0]] = Math.max(days[e[0]] || 0, e1rm(e[1], e[2])); });
   const pts = Object.keys(days).sort().map(k => [k, Math.round(toU(days[k]))]);
-  const tv = th && ri < 7 ? Math.round(toU(th[ri])) : Math.round(toU(b || 1));
+  const tv = th && ri < NR ? Math.round(toU(th[ri])) : Math.round(toU(b || 1));
   const sh = $('#sheet'); sh.style.setProperty('--c', '#5cb8ff');
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><span class="tag">${l.cat}</span><span class="tag t2">${l.eq}${l.std ? ', ranked' : ''}</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
@@ -1467,7 +1476,7 @@ function renderRun() {
   const max = Math.max(PROF.goal || 0, ...wk.map(k => tot[k] || 0), 1), thisW = tot[wk[7]] || 0;
   $('#rweek').innerHTML = `<div class="wk-top"><b>This week ${fmtD(thisW)}</b><span>${PROF.goal ? 'Goal ' + fmtD(PROF.goal) : 'Set a weekly goal in Settings'}</span></div>${PROF.goal ? `<span class="rbar" style="--c:#ff8a5c;margin-top:10px;background:var(--card2)"><i style="width:${Math.min(100, thisW / PROF.goal * 100).toFixed(1)}%"></i></span>` : ''}<div class="bars" aria-label="Distance per week, last 8 weeks">${wk.map((k, i) => `<div class="bar${i === 7 ? ' cur' : ''}" style="--c:#ff8a5c"><span>${tot[k] ? Math.round(tot[k] / DU() * 10) / 10 : ''}</span><i style="height:${Math.max(3, (tot[k] || 0) / max * 100).toFixed(1)}%"></i>${shortDate(k).split(' ')[1]}</div>`).join('')}</div><p class="wnote" style="margin-top:6px">Weekly ${PROF.dist}, weeks starting Monday</p>`;
   $('#revents').innerHTML = RUNEV.map(ev => {
-    const t = PRS[ev.id], ri = evRank(ev), th = evThr(ev), nx = ri < 7 ? th[ri] : null;
+    const t = PRS[ev.id], ri = evRank(ev), th = evThr(ev), nx = ri < NR ? th[ri] : null;
     return `<button class="rk" data-ev="${ev.id}" style="--c:#ff8a5c;--rc:${RANKS[ri].c}">${rankBadge(ri)}<span class="rk-m"><span class="rk-top"><b>${ev.n}</b><span class="rk-n">${t ? RANKS[ri].n : ''}</span><span class="rk-xp">${t ? fmtT(t) : ''}</span></span><small>${t ? (nx ? `${RANKS[ri + 1].n} at ${fmtT(nx)}` : 'Top rank reached') : `Add your best time. Bronze is ${fmtT(th[0])}`}</small></span></button>`;
   }).join('');
   $('#rpaces').innerHTML = P ? `<div class="paces">${[['Easy', paceText('E', P)], ['Marathon', fmtPace(P.M)], ['Threshold (tempo)', fmtPace(P.T)], ['Interval (VO2 max)', fmtPace(P.I)], ['Repetition (mile)', fmtPace(P.R)]].map(([n, v]) => `<div class="pr"><span>${n}</span><b>${v}</b></div>`).join('')}</div><h3 class="subh">Predicted race times</h3><div class="paces">${RUNEV.filter(e => e.m >= 1600).map(e => `<div class="pr"><span>${e.n}</span><b>${fmtT(riegel(ref5k(), 5000, e.m))}</b></div>`).join('')}</div><p class="wnote" style="margin-top:6px">From your best race time, using a standard endurance formula. A guide, not a promise.</p>` : '<p class="none">Add a race time for the mile, 2 mile or 5K and your training paces and predicted times show up here.</p>';
@@ -1495,7 +1504,7 @@ function doRunSave() {
 function renderEvSheet(id) {
   const ev = RUNEV.find(e => e.id === id), t = PRS[id], ri = evRank(ev), th = evThr(ev), r5 = ref5k();
   const pred = r5 && !t ? riegel(r5, 5000, ev.m) : null;
-  const nx = ri < 7 ? th[ri] : null;
+  const nx = ri < NR ? th[ri] : null;
   const plan = nx ? `<div class="hitbox" style="--c:#ff8a5c"><b>Next: ${RANKS[ri + 1].n} at ${fmtT(nx)}</b><p>That's ${fmtPace(nx / ev.m)} for the whole ${ev.n}. ${ev.m <= 800 ? 'Build speed with 400 m repeats and strides, plus 1 easy run for every hard day.' : ev.m <= 3300 ? 'One interval day (VO2 max or 400 m repeats) and one tempo day each week, with easy runs between.' : 'One tempo or cruise interval day and one long run each week, and build your weekly distance slowly.'}</p></div>` : '';
   const sh = $('#sheet'); sh.style.setProperty('--c', '#ff8a5c');
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
@@ -1505,7 +1514,7 @@ function renderEvSheet(id) {
 <div class="logbox" style="margin-top:12px"><div class="field" style="margin:0;grid-column:1/-1"><label for="prt">Best time (h:mm:ss, mm:ss, or seconds for 400 m)</label><input class="inp" id="prt" type="text" inputmode="numeric" autocomplete="off" value="${t ? (t < 60 ? t : fmtT(t)) : ''}" placeholder="${ev.m < 500 ? '58.4' : ev.m > 15000 ? '1:45:00' : '6:30'}"></div><button class="btn c" data-act="prsave" style="grid-column:1/-1">Save best time</button></div>
 ${plan}
 <h3>Rank standards <span>${PROF.sex === 'f' ? "Women's" : "Men's"}</span></h3>
-<div class="stdt">${th.map((s, i) => `<div class="stdr${ri === i + 1 ? ' me' : ''}" style="--c:#ff8a5c;--rc:${RANKS[i + 1].c}">${rankBadge(i + 1, 28)}<span>${RANKS[i + 1].n}</span><b>${fmtT(s)}</b></div>`).join('')}</div>`;
+<div class="stdt">${th.map((s, i) => `<div class="stdr${ri === i + 1 ? ' me' : ''}${RANKS[i + 1].tier && i ? ' tier1' : ''}" style="--c:#ff8a5c;--rc:${RANKS[i + 1].c}">${rankBadge(i + 1, 28)}<span>${RANKS[i + 1].n}</span><b>${fmtT(s)}</b></div>`).join('')}</div>`;
 }
 function doPrSave() {
   const id = cur.slice(4), ev = RUNEV.find(e => e.id === id), raw = $('#prt').value.trim(), t = parseT(raw);
@@ -1540,7 +1549,7 @@ function renderOb() {
   const el = $('#obIn');
   if (obStep === 0) {
     el.innerHTML = `<div class="ob-body"><div class="ob-hero"><svg class="ob-logo" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><h1 class="ob-name">Ascend</h1><p class="ob-tag">Every calisthenics skill, mapped. Rank up in six branches from your first push-up to the full planche.</p>
-<ul class="ob-feat"><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} skills with clear standards and coaching tips</li><li style="--c:#ffd34d"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>A rank in every branch, Bronze to Legend</li><li style="--c:#5cb8ff"><i><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></i>Log your sets and watch your tree light up</li></ul></div></div>
+<ul class="ob-feat"><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} skills with clear standards and coaching tips</li><li style="--c:#ffd34d"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>Ranks in every branch, Bronze I to Supersonic Legend</li><li style="--c:#5cb8ff"><i><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></i>Log your sets and watch your tree light up</li></ul></div></div>
 <div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button></div>`;
     return;
   }
