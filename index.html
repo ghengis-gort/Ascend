@@ -1355,6 +1355,8 @@ function fmtT(s) {
   s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
   return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0');
 }
+function autoColon(v) { v = String(v).replace(/[^\d.]/g, ''); const i = v.indexOf('.'); let a = (i < 0 ? v : v.slice(0, i)).slice(0, 6); const f = i < 0 ? '' : '.' + v.slice(i + 1).replace(/\./g, '').slice(0, 2); a = a.length <= 2 ? a : a.length <= 4 ? a.slice(0, -2) + ':' + a.slice(-2) : a.slice(0, -4) + ':' + a.slice(-4, -2) + ':' + a.slice(-2); return a + f; }
+document.addEventListener('input', e => { const t = e.target; if (!t || !t.matches || !t.matches('input[data-time]')) return; const v = t.value, nv = autoColon(v); if (nv === v) return; const k = v.slice(0, t.selectionStart == null ? v.length : t.selectionStart).replace(/[^\d.]/g, '').length; t.value = nv; let i = 0, c = 0; while (i < nv.length && c < k) { if (/[\d.]/.test(nv[i])) c++; i++; } try { t.setSelectionRange(i, i); } catch (_) {} });
 function parseT(str) { str = String(str || '').trim(); if (!str) return 0; const p = str.split(':').map(Number); if (p.some(v => !isFinite(v) || v < 0)) return 0; return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p.length === 2 ? p[0] * 60 + p[1] : p[0]; }
 const fmtPace = spm => fmtT(spm * DU()) + ' /' + PROF.dist;
 const fmtD = m => (Math.round(m / DU() * 100) / 100).toLocaleString('en-US') + ' ' + PROF.dist;
@@ -1502,7 +1504,7 @@ function renderRunForm() {
   const sh = $('#sheet'); sh.style.setProperty('--c', '#ff8a5c');
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Log a run</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
-<div class="frow"><div class="field"><label for="rd">Distance (${PROF.dist})</label><input class="inp" id="rd" type="number" inputmode="decimal" min="0" step="any" placeholder="3.1"></div><div class="field"><label for="rtm">Time (h:mm:ss or mm:ss)</label><input class="inp" id="rtm" type="text" inputmode="numeric" placeholder="25:30" autocomplete="off"></div></div>
+<div class="frow"><div class="field"><label for="rd">Distance (${PROF.dist})</label><input class="inp" id="rd" type="number" inputmode="decimal" min="0" step="any" placeholder="3.1"></div><div class="field"><label for="rtm">Time (h:mm:ss or mm:ss)</label><input class="inp" id="rtm" type="text" inputmode="decimal" data-time placeholder="25:30" autocomplete="off"></div></div>
 <div class="field"><label>Type</label><div class="opts">${RTYPES.map(t => `<button class="opt" data-rtype="${t}" aria-pressed="${runType === t}">${t}</button>`).join('')}</div></div>
 <p class="none" style="margin-top:10px">Log a race at an exact distance like a mile or 5K and it updates your best time automatically.</p>
 <div class="row" style="margin-top:12px"><button class="btn c" data-act="runsave">Save run</button></div>`;
@@ -1525,7 +1527,7 @@ function renderEvSheet(id) {
 <div class="sh-top"><span class="tag">Running</span><span class="tag t2">${fmtD(ev.m)}</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <h2 class="sh-name" id="sh-name">${ev.n}</h2>
 <div class="std"><span>${t ? 'Your best' : pred ? 'Predicted' : 'No time yet'}</span><b>${t ? fmtT(t) : pred ? fmtT(pred) : ''}</b>${t ? rankBadge(ri, 28) + `<span class="rk-n" style="--rc:${RANKS[ri].c}">${RANKS[ri].n}</span>` : ''}</div>
-<div class="logbox" style="margin-top:12px"><div class="field" style="margin:0;grid-column:1/-1"><label for="prt">Best time (h:mm:ss, mm:ss, or seconds for 400 m)</label><input class="inp" id="prt" type="text" inputmode="numeric" autocomplete="off" value="${t ? (t < 60 ? t : fmtT(t)) : ''}" placeholder="${ev.m < 500 ? '58.4' : ev.m > 15000 ? '1:45:00' : '6:30'}"></div><button class="btn c" data-act="prsave" style="grid-column:1/-1">Save best time</button></div>
+<div class="logbox" style="margin-top:12px"><div class="field" style="margin:0;grid-column:1/-1"><label for="prt">Best time (h:mm:ss, mm:ss, or seconds for 400 m)</label><input class="inp" id="prt" type="text" inputmode="decimal" data-time autocomplete="off" value="${t ? (t < 60 ? t : fmtT(t)) : ''}" placeholder="${ev.m < 500 ? '58.4' : ev.m > 15000 ? '1:45:00' : '6:30'}"></div><button class="btn c" data-act="prsave" style="grid-column:1/-1">Save best time</button></div>
 ${plan}
 <h3>Rank standards <span>${PROF.sex === 'f' ? "Women's" : "Men's"}</span></h3>
 <div class="stdt">${th.map((s, i) => `<div class="stdr${ri === i + 1 ? ' me' : ''}${RANKS[i + 1].tier && i ? ' tier1' : ''}" style="--c:#ff8a5c;--rc:${RANKS[i + 1].c}">${rankBadge(i + 1, 28)}<span>${RANKS[i + 1].n}</span><b>${fmtT(s)}</b></div>`).join('')}</div>`;
@@ -1545,7 +1547,7 @@ function profHTML(withPrs) {
 <div class="field"><label>Weight units</label><div class="opts"><button class="opt" data-unit="lb" aria-pressed="${PROF.unit === 'lb'}">Pounds</button><button class="opt" data-unit="kg" aria-pressed="${PROF.unit === 'kg'}">Kilograms</button></div></div>
 <div class="field"><label>Distance units</label><div class="opts"><button class="opt" data-dist="mi" aria-pressed="${PROF.dist === 'mi'}">Miles</button><button class="opt" data-dist="km" aria-pressed="${PROF.dist === 'km'}">Kilometers</button></div></div>
 <div class="field"><label>Rank standards</label><div class="opts"><button class="opt" data-sex="m" aria-pressed="${PROF.sex !== 'f'}">Men's</button><button class="opt" data-sex="f" aria-pressed="${PROF.sex === 'f'}">Women's</button></div></div>
-${withPrs ? `<div class="frow"><div class="field"><label for="pmile">Best mile (optional)</label><input class="inp" id="pmile" type="text" inputmode="numeric" autocomplete="off" placeholder="5:45" value="${PRS.mile ? fmtT(PRS.mile) : ''}"></div><div class="field"><label for="p5k">Best 5K (optional)</label><input class="inp" id="p5k" type="text" inputmode="numeric" autocomplete="off" placeholder="18:30" value="${PRS.k5 ? fmtT(PRS.k5) : ''}"></div></div>` : ''}`;
+${withPrs ? `<div class="frow"><div class="field"><label for="pmile">Best mile (optional)</label><input class="inp" id="pmile" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="5:45" value="${!sample && PRS.mile ? fmtT(PRS.mile) : ''}"></div><div class="field"><label for="p5k">Best 5K (optional)</label><input class="inp" id="p5k" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="18:30" value="${!sample && PRS.k5 ? fmtT(PRS.k5) : ''}"></div></div>` : ''}`;
 }
 function readProf() {
   const bw = $('#pbw'), g = $('#pgoal');
