@@ -2058,7 +2058,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.05-6';
+const BUILD = '2026.12.05-7';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -2698,7 +2698,7 @@ function shareRecap() { const L = lastWeek(); openShare('stats', {color: '#5cb8f
 // ---------- online: friends and leaderboards ----------
 // OWNER SETUP: paste the Supabase project URL and publishable key here. Both are safe to ship inside the app.
 // The server side is online-setup.sql in this folder: run it once in Supabase > SQL Editor.
-const SB = {url: '', key: ''};
+const SB = {url: 'https://mvnsmossxxlngrjdkyvh.supabase.co', key: 'sb_publishable_huHH8NK-_PcFYOEVzLwb2w_m2zXTYQf'};
 let OBD = {}, oKind = 'wk', oScope = 'friends', oBusy = false, oErr = '', syncT = 0, syncing = false, lastSync = 0, frCode = '', frArm = false, leaveArm = false;
 const onlineReady = () => !!(SB.url && SB.key);
 async function rpc(fn, args) {
@@ -2796,7 +2796,7 @@ function lbRow(r) {
 }
 function renderSocial() {
   const el = $('#social'); if (!el) return;
-  if (!onlineReady()) { el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Friends and leaderboards are almost here</h2><p>Ascend needs its free online server switched on. Once it is, you get a friend code, add your team and race each other on weekly mileage, levels, ranks and the Ascend Pass.</p></div>`; return; }
+  if (!onlineReady() || framed) { el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>${framed ? 'Play with friends in the app' : 'Friends and leaderboards are almost here'}</h2><p>${framed ? 'Friends and leaderboards work in the Ascend app on your phone. Open <a href="https://ghengis-gort.github.io/Ascend/" target="_blank" rel="noopener">ghengis-gort.github.io/Ascend</a> and add it to your Home Screen.' : 'Ascend needs its free online server switched on. Once it is, you get a friend code, add your team and race each other on weekly mileage, levels, ranks and the Ascend Pass.'}</p></div>`; return; }
   if (sample) { el.innerHTML = `<div class="card soc-hero"><h2>Set up your own Ascend first</h2><p>Leaderboards use your real training, so set up your own profile to play with friends.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="setup">Set up mine</button></div></div>`; return; }
   if (!ONL) {
     el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Play with friends</h2><p>Get a friend code, add your team and race each other on the leaderboards.</p></div>
