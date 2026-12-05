@@ -135,7 +135,8 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .rbar i{height:100%;background:var(--c)}
 .rbar i.cv{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
 .rk small{color:var(--mute);font-size:13.5px}
-.rb{display:block;flex:none}
+.rb{display:block;flex:none;overflow:visible}
+.rb.ssl{filter:drop-shadow(0 0 3px rgba(255,79,99,.75))}
 .rb-t{font:700 15px var(--num);fill:#0c1311;stroke:none;letter-spacing:-.02em}
 .foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px;display:grid;gap:8px}
 
@@ -333,6 +334,120 @@ body.lock .toast.on{transform:translate(-50%,0)}
 .dc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 6px;display:grid;justify-items:center;gap:4px;text-align:center;transition:transform .12s}
 .dc b{font:700 17px/1.1 var(--num)}
 .dc small{font-size:13px;font-weight:700;color:var(--rc)}
+.cpill{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px 0 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);font:700 17px var(--num);margin-left:auto;transition:transform .12s}
+.cpill:active{transform:scale(.95)}
+.coin{width:22px;height:22px;flex:none}
+.coin.sm{width:16px;height:16px}
+.shopt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;margin-top:10px;padding:12px 14px;border-radius:20px;background:linear-gradient(120deg,#2a1d4a,#13182b 60%);border:1px solid #9b5cff55;transition:transform .12s}
+.shopt:active{transform:scale(.98)}
+.shopt .sw{width:52px;height:52px;border-radius:14px;background:var(--sw);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;overflow:hidden}
+.shopt b{display:block;font:800 18px var(--hd)}
+.shopt small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+.shopt .go{font-weight:700;font-size:14px;padding:8px 12px;border-radius:12px;background:#9b5cff;color:#fff;white-space:nowrap}
+.pcard.brd:before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;background:var(--brd);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;z-index:2}
+.pcard.brd.anim:before{animation:brdmv 3.2s linear infinite}
+.pcard.banim{background-size:300% 300%!important;animation:banmv 9s ease-in-out infinite alternate}
+@keyframes brdmv{to{background-position:300% 0}}
+@keyframes banmv{from{background-position:0% 50%}to{background-position:100% 50%}}
+.rar{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}
+.shg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.shi{display:grid;gap:8px;text-align:left;padding:10px;border-radius:18px;background:var(--card2);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);box-shadow:inset 0 -40px 60px -40px color-mix(in srgb,var(--rc) 40%,transparent);transition:transform .12s}
+.shi:active{transform:scale(.97)}
+.shi.big{grid-column:1/-1}
+.shi .pv{height:86px;border-radius:12px;display:grid;place-items:center;overflow:hidden;position:relative;background:#0f1714}
+.shi.big .pv{height:130px}
+.shi b{font-weight:700;font-size:15px;line-height:1.2}
+.shi .pr{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.shi .pr span{display:inline-flex;align-items:center;gap:5px;font:700 16px var(--num)}
+.shi .own{color:#6fe0a0;font:700 13px var(--txt)}
+.pv .ttl{font:800 17px/1.1 var(--hd);letter-spacing:.06em;text-transform:uppercase;color:#ffd45c;text-align:center;padding:0 8px}
+.pv .avb{width:58px;height:58px;border-radius:50%;background:var(--a);box-shadow:0 0 0 3px #0f1714,0 0 0 5px var(--a)}
+.pv .mc{position:relative;width:78%;height:62%;border-radius:12px;background:#1b2622;overflow:hidden}
+.pv .mc:before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;background:var(--brd);background-size:300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:brdmv 3.2s linear infinite}
+.pv .dots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;width:70%}
+.pv .dots i{width:10px;height:14px;border-radius:2px;background:var(--d);transform:rotate(var(--rt))}
+.pv .dots.rd i{height:10px;border-radius:50%}
+.sh-cr{display:inline-flex;align-items:center;gap:6px;font:700 20px var(--num);padding:6px 12px 6px 8px;border-radius:999px;background:var(--card2)}
+.sh-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);font-size:14px;margin-top:2px}
+.ps-rows{display:grid;grid-auto-flow:column;grid-template-rows:auto auto auto;grid-auto-columns:62px;gap:6px;overflow-x:auto;margin:12px -14px 0;padding:2px 14px 6px 66px;scrollbar-width:none;position:relative}
+.ps-rows::-webkit-scrollbar{display:none}
+.ps-lab{position:absolute;left:-14px;top:12px;bottom:6px;width:72px;padding-left:14px;display:grid;gap:6px;grid-template-rows:auto 56px 56px;pointer-events:none;z-index:3;background:linear-gradient(90deg,var(--card) 78%,transparent)}
+.ps-wrap{position:relative}
+.ps-lab span{font:800 10px var(--txt);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;height:56px}
+.ps-lab span:first-child{height:auto;visibility:hidden}
+.ps-k{font:700 12px var(--num);color:var(--dim);text-align:center}
+.ps-k.got{color:var(--ink)}
+.ps-c{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--mute);overflow:hidden;text-align:center;line-height:1.1;padding:3px;position:relative}
+.ps-c.got{box-shadow:0 0 0 2px #9b5cff;color:var(--ink)}
+.ps-c.prem{background:linear-gradient(160deg,#2a1d4a,#1b2622)}
+.ps-c.prem.got{box-shadow:0 0 0 2px #ffd45c}
+.ps-c.lk:after{content:'';position:absolute;inset:0;background:rgba(10,12,14,.55)}
+.ps-c.sw{background:var(--sw)}
+.ps-c.av:before{content:'';width:26px;height:26px;border-radius:50%;background:var(--sw)}
+.ps-c.dot:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.ps-c.cr{gap:2px}
+.ps-c.cr b{font:700 15px var(--num);color:#ffd45c}
+.ps-up{display:flex;align-items:center;gap:12px;margin-top:10px;padding:12px;border-radius:16px;background:linear-gradient(120deg,#3b2a10,#2a1d4a);border:1px solid #ffd45c55}
+.ps-up b{display:block}
+.ps-up small{display:block;color:var(--mute);font-size:13px}
+.ps-up .btn{margin-left:auto;min-height:44px;background:#ffd45c;color:#1a1204;gap:6px}
+.ps-on{margin-top:10px;font-weight:700;color:#ffd45c;font-size:14px}
+.buy .pv{height:150px;border-radius:16px;display:grid;place-items:center;overflow:hidden;background:#0f1714;margin:8px 0 12px}
+.buy .bal{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:6px}
+.buy .bal b{color:var(--ink)}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.packs div{border-radius:14px;background:var(--card2);padding:12px 8px;text-align:center;opacity:.6;border:1px dashed var(--line2)}
+.packs b{display:flex;align-items:center;justify-content:center;gap:5px;font:700 18px var(--num)}
+.packs small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.pcard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;text-align:left;margin-top:12px;padding:16px;border-radius:24px;border:1px solid var(--line2);overflow:hidden;transition:transform .12s;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.pcard:active{transform:scale(.985)}
+.pcard:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.35));pointer-events:none}
+.pcard>*{position:relative;z-index:1}
+.pav{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 28px var(--hd);color:#0c1311;background:var(--a);box-shadow:0 0 0 3px rgba(12,19,17,.6),0 0 0 5px var(--a);grid-row:span 2}
+.pav.leg{background:radial-gradient(circle at 35% 30%,#fff,#c9d0e0);box-shadow:0 0 0 3px #12141f,0 0 0 5px #ff4f63,0 0 16px #ff4f6388}
+.pnm{font:800 26px/1.05 var(--hd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnm.empty{color:var(--mute)}
+.pti{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tc,#ffd45c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plv{grid-row:span 2;display:grid;justify-items:center;gap:2px;font:700 30px/1 var(--num)}
+.plv small{font:700 10.5px var(--txt);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.prk{grid-column:1/-1;display:flex;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.prk{justify-content:space-between}
+.pr-i{display:flex;align-items:center;gap:6px;min-width:0}
+.pr-i>span{display:grid;min-width:0}
+.pr-i b{color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-i small{color:var(--mute);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pass{padding:14px}
+.ps-top{display:flex;align-items:center;gap:14px}
+.ps-n{display:grid;justify-items:center;min-width:56px;padding:6px 8px;border-radius:16px;background:linear-gradient(160deg,#3f7bff,#9b5cff 55%,#ff3d5e)}
+.ps-n small{font:800 10px var(--txt);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.ps-n b{font:700 34px/1 var(--num)}
+.ps-m{flex:1;min-width:0}
+.ps-m b{display:block;font-weight:700}
+.ps-m small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.ps-bar{height:8px;border-radius:4px;background:var(--card3);overflow:hidden;margin-top:8px}
+.ps-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3f7bff,#9b5cff,#ff3d5e)}
+.ps-tr{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;margin:14px -14px 0;padding:2px 14px 6px;scrollbar-width:none}
+.ps-tr::-webkit-scrollbar{display:none}
+.pt{flex:none;width:62px;display:grid;justify-items:center;gap:5px;scroll-snap-align:center;font:700 12px var(--num);color:var(--dim)}
+.pt i{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line);font-style:normal;font-size:11px;font-weight:800;color:var(--mute);overflow:hidden;text-align:center;line-height:1.1;padding:3px}
+.pt.got{color:var(--ink)}
+.pt.got i{border-color:transparent;box-shadow:0 0 0 2px #9b5cff}
+.pt.now i{box-shadow:0 0 0 2px #ffd45c}
+.pt i.sw{background:var(--sw);border:0}
+.pt i.dot:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.pt.got i.dot:before{background:#9b5cff}
+.pt i.av{background:var(--card2)}
+.pt i.av:before{content:'';width:26px;height:26px;border-radius:50%;background:var(--sw)}
+.cz-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+.cz{position:relative;height:64px;border-radius:14px;border:2px solid transparent;display:flex;align-items:flex-end;padding:6px 8px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:left;overflow:hidden}
+.cz[aria-pressed=true]{border-color:#fff}
+.cz.lock{filter:grayscale(.8) brightness(.55)}
+.cz.lock:after{content:'Locked';position:absolute;top:6px;right:8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.avc{width:44px;height:44px;border-radius:50%;background:var(--a);border:3px solid transparent}
+.avc[aria-pressed=true]{border-color:#fff}
+.avc.lock{opacity:.25}
+.tis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tis .opt.lock{opacity:.42;border-style:dashed}
 .wi-acts{display:flex;gap:14px;align-items:center;flex:none}
 .stp{display:flex;align-items:center;gap:10px}
 .stp button{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);font:700 24px var(--num)}
@@ -639,9 +754,12 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 <section id="v-home" class="view" aria-label="Home">
   <div class="hdr">
     <div class="brand"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg>Ascend</div>
-    <button class="ibtn" data-act="stats" aria-label="Your stats"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
+    <button class="cpill" data-act="shop" aria-label="Credits and Item Shop"><svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="url(#coinG)"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b77400" stroke-width="1.4"/><path d="M10 6.6v6.8" stroke="#b77400" stroke-width="1.7" stroke-linecap="round"/></svg><b id="crN">0</b></button>
+    <button class="ibtn" data-act="stats" aria-label="Your stats" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
     <button class="ibtn" data-act="settings" aria-label="Settings" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
   </div>
+  <button class="pcard" id="pcard" data-act="card" aria-label="Your player card and locker"></button>
+  <button class="shopt" id="shopt" data-act="shop" aria-label="Item Shop"></button>
   <div id="hbanner"></div>
   <h2 class="sec" style="margin-top:18px">Today <span id="pldate"></span></h2>
   <div class="card plan" id="plan" style="margin-top:0"></div>
@@ -651,6 +769,8 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <div class="card" id="week"></div>
   <div class="dgrid" id="disc"></div>
   <div class="card"><div class="fig" id="radar"></div><p class="cap">Your rank in each branch. Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
+  <h2 class="sec">Ascend Pass <span id="passsub"></span></h2>
+  <div class="card pass" id="pass" style="margin-top:0"></div>
   <h2 class="sec">Badges <span id="bdsub"></span></h2>
   <div class="card" id="badges" style="margin-top:0"></div>
   <h2 class="sec">Calendar</h2>
@@ -1147,6 +1267,7 @@ let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
 const PLDEF = {days: 6, long: 5, focus: 'base', gear: 'gym'};
 let wEdit = -1, wAddCat = 'All', wAddQ = '';
+let CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}, UNL = [], OWN = [], SPENT = [], passSeen = null, buyId = '';
 let PLAN = Object.assign({}, PLDEF), planSel = null, runPre = 0, runPreT = 0, CHD = [], BD = null, LBK = '', SHOES = [], GOAL = null, gDist = 5000, runEdit = -1, runEff = 0, runShoe = '', shoeEd = '', runFresh = true, calM = null, calSel = null, pcD = 5000;
 const mq = window.matchMedia('(min-width:1000px)');
 const wide = () => mq.matches;
@@ -1172,7 +1293,7 @@ function loadSample() {
   LL = {bench: [[dk(dayOff(-9)), 60, 5], [dk(dayOff(-2)), 65, 5]], squat: [[dk(dayOff(-8)), 80, 5], [dk(dayOff(-1)), 85, 5]], deadlift: [[dk(dayOff(-5)), 110, 5]], ohp: [[dk(dayOff(-2)), 40, 6]], pulldown: [[dk(dayOff(-5)), 55, 10]]};
   PRS = {mile: 352, k5: 1185, r800: 158};
   RUNS = [[-20, 8000, 2580, 'Easy'], [-16, 6400, 1900, 'Tempo'], [-13, 12900, 4260, 'Long'], [-9, 8000, 2540, 'Easy'], [-6, 6000, 1720, 'Intervals'], [-4, 9600, 3060, 'Easy'], [-1, 14500, 4700, 'Long']].map(([o, m, t, y]) => [dk(dayOff(o)), m, t, y]);
-  GOAL = {n: 'District meet', d: dk(dayOff(23)), m: 5000, t: 1140};
+  GOAL = {n: 'District meet', d: dk(dayOff(23)), m: 5000, t: 1140}; CARD = {name: 'Alex', title: 'century', banner: 'synth', av: 'sky', border: 'neon', fx: 'neon'}; UNL = ['bn:stripes', 'av:sky', 'ti:grinder', 'bn:aurora']; OWN = ['bn:synth', 'br:neon', 'fx:neon']; SPENT = [];
   SHOES = [{id: 'sx1', n: 'Daily trainers', base: 140 * 1609.34, ret: false, def: true}, {id: 'sx2', n: 'Spikes', base: 30 * 1609.34, ret: false, def: false}];
   SESS = [[dk(dayOff(-9)), 'push', 18], [dk(dayOff(-5)), 'pull', 17], [dk(dayOff(-2)), 'skills', 14]]; ACTIVE = null;
   sample = true;
@@ -1215,11 +1336,51 @@ function order(goal) {
 }
 
 // small renderers
+// rank emblems: one original shape per tier, metal gradients, a glossy top, the division code in the middle
+const EMB = (() => {
+  const star = (n, R, r) => { let d = ''; for (let k = 0; k < n * 2; k++) { const rr = k % 2 ? r : R, a = -Math.PI / 2 + k * Math.PI / n; d += (k ? 'L' : 'M') + (20 + rr * Math.cos(a)).toFixed(2) + ' ' + (20 + rr * Math.sin(a)).toFixed(2); } return d + 'Z'; };
+  return [
+    {g: ['#f2b98e', '#9c5733'], rim: '#5e321c', ty: 24.6, p: ['M20 3.5L33.5 8.5V19.5C33.5 28 27.5 33.5 20 37C12.5 33.5 6.5 28 6.5 19.5V8.5Z']},
+    {g: ['#ffffff', '#8693a4'], rim: '#4f5968', ty: 24.6, p: ['M20 2.5L35 8L33.2 21C31.6 29 26.6 34 20 37.5C13.4 34 8.4 29 6.8 21L5 8Z'], fac: 'M20 2.5V7.5M5 8L9.5 10.5M35 8L30.5 10.5'},
+    {g: ['#fff4a6', '#dd920e'], rim: '#8a5a05', ty: 24.2, back: ['M10 11L1 7L3.2 15.5L1 20.5L10 23.5Z', 'M30 11L39 7L36.8 15.5L39 20.5L30 23.5Z'], p: ['M20 4L31 8V19C31 27 26 32 20 35.5C14 32 9 27 9 19V8Z']},
+    {g: ['#c8fcff', '#1d9fb4'], rim: '#0d6371', ty: 25.4, p: ['M20 2L36 11V29L20 38L4 29V11Z'], fac: 'M20 2V8M36 11L31 13.5M4 11L9 13.5M20 38V32M4 29L9 26.5M36 29L31 26.5'},
+    {g: ['#d4e3ff', '#2a5bd8'], rim: '#18358c', ty: 27, p: ['M20 1.5L38 16L20 38.5L2 16Z'], fac: 'M2 16H38M11 16L20 1.5L29 16'},
+    {g: ['#ead6ff', '#6f33dd'], rim: '#3f1c86', ty: 28.4, back: ['M8.5 11.5L8.5 3L14 7.2L20 1.5L26 7.2L31.5 3L31.5 11.5Z'], p: ['M7.5 10.5H32.5V20.5C32.5 29 26.8 34.5 20 38C13.2 34.5 7.5 29 7.5 20.5Z']},
+    {g: ['#ffb4bd', '#cf1937'], rim: '#760b1d', ty: 23.8, p: [star(8, 19.6, 14.2)], core: 11.6},
+    {g: ['#ffffff', '#b8c1d6'], rim: '#ff4f63', ty: 23.8, p: [star(12, 19.8, 16.6)], core: 12.6, ssl: true}
+  ];
+})();
+const tierOf = ri => ri >= NR ? 7 : Math.floor((ri - 1) / 3);
+const EMB_DEFS = EMB.map((e, t) => `<linearGradient id="eg${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${e.g[0]}"/><stop offset="1" stop-color="${e.g[1]}"/></linearGradient>`).join('') + '<linearGradient id="egShine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".44" stop-color="#fff" stop-opacity=".1"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>';
 function rankBadge(ri, s) {
-  const r = RANKS[ri], h = ri === 0; s = s || 40;
-  const ssl = r.code === 'SSL', fs = r.code.length > 2 ? 12.5 : 15;
-  return `<svg class="rb" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${ssl ? '<polygon points="20,0 38,10 38,30 20,40 2,30 2,10" fill="none" stroke="#ff4f63" stroke-width="2"/>' : ''}<polygon points="20,${ssl ? 4 : 2} ${ssl ? '34,12 34,28 20,36 6,28 6,12' : '36,11 36,29 20,38 4,29 4,11'}" fill="${h ? 'none' : r.c}" stroke="${r.c}" stroke-width="${h ? 2 : 0}"${h ? ' stroke-dasharray="3 3"' : ''}/>${h ? '' : `<text x="20" y="${fs < 15 ? 24.5 : 25.5}" text-anchor="middle" class="rb-t" style="font-size:${fs}px">${r.code}</text>`}</svg>`;
+  const r = RANKS[ri]; s = s || 40;
+  if (!ri) return `<svg class="rb" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="${r.c}" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+  const t = tierOf(ri), e = EMB[t], fs = r.code.length > 2 ? (e.core ? 10.6 : 12.5) : 15;
+  let g = '';
+  (e.back || []).forEach(d => { g += `<path d="${d}" fill="url(#eg${t})" stroke="${e.rim}" stroke-width="1.1" stroke-linejoin="round"/>`; });
+  e.p.forEach(d => { g += `<path d="${d}" fill="url(#eg${t})" stroke="${e.rim}" stroke-width="1.2" stroke-linejoin="round"/><path d="${d}" fill="url(#egShine)"/>`; });
+  if (e.fac) g += `<path d="${e.fac}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width=".8" stroke-linecap="round"/>`;
+  if (e.core) g += `<circle cx="20" cy="20" r="${e.core}" fill="#12141f" stroke="${e.ssl ? '#ff4f63' : e.rim}" stroke-width="1.5"/>`;
+  g += `<text x="20" y="${e.ty}" text-anchor="middle" class="rb-t" style="font-size:${fs}px;fill:${e.core ? '#fff' : '#10161a'}">${r.code}</text>`;
+  return `<svg class="rb${e.ssl ? ' ssl' : ''}" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">${g}</svg>`;
 }
+function drawEmblem(c, ri, cx, cy, size) {
+  const r = RANKS[ri], t = tierOf(ri), e = EMB[t], k = size / 40, fs = r.code.length > 2 ? (e.core ? 10.6 : 12.5) : 15;
+  c.save(); c.translate(cx - size / 2, cy - size / 2); c.scale(k, k); c.lineJoin = 'round'; c.lineCap = 'round';
+  const gr = c.createLinearGradient(0, 0, 0, 40); gr.addColorStop(0, e.g[0]); gr.addColorStop(1, e.g[1]);
+  const sh = c.createLinearGradient(0, 0, 0, 40); sh.addColorStop(0, 'rgba(255,255,255,.55)'); sh.addColorStop(.44, 'rgba(255,255,255,.1)'); sh.addColorStop(.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  c.shadowColor = e.ssl ? '#ff4f63' : e.g[1]; c.shadowBlur = 14;
+  (e.back || []).forEach(d => { const p = new Path2D(d); c.fillStyle = gr; c.fill(p); });
+  e.p.forEach(d => { c.fillStyle = gr; c.fill(new Path2D(d)); });
+  c.shadowBlur = 0;
+  (e.back || []).forEach(d => { const p = new Path2D(d); c.strokeStyle = e.rim; c.lineWidth = 1.1; c.stroke(p); });
+  e.p.forEach(d => { const p = new Path2D(d); c.strokeStyle = e.rim; c.lineWidth = 1.2; c.stroke(p); c.fillStyle = sh; c.fill(p); });
+  if (e.fac) { c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = .8; c.stroke(new Path2D(e.fac)); }
+  if (e.core) { c.beginPath(); c.arc(20, 20, e.core, 0, Math.PI * 2); c.fillStyle = '#12141f'; c.fill(); c.strokeStyle = e.ssl ? '#ff4f63' : e.rim; c.lineWidth = 1.5; c.stroke(); }
+  c.fillStyle = e.core ? '#fff' : '#10161a'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `700 ${fs}px "Barlow Condensed", "Arial Narrow", sans-serif`; c.fillText(r.code, 20, e.ty);
+  c.restore();
+}
+try { document.querySelector('body > svg defs').insertAdjacentHTML('beforeend', EMB_DEFS + '<linearGradient id="coinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a6"/><stop offset=".55" stop-color="#ffc928"/><stop offset="1" stop-color="#e08a00"/></linearGradient>'); } catch (e) {}
 const rankWord = ri => `<strong style="color:${RANKS[ri].c}">${RANKS[ri].n}</strong>`;
 function mini(s, st) {
   const cls = st === 'mastered' ? 'done' : st === 'locked' ? 'lock' : st === 'training' ? 'tr' : '';
@@ -1250,7 +1411,7 @@ function renderHome() {
   drawRadar(c);
   const o = overall();
   $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree'], ['Strength', o.gym, 'gym'], ['Running', o.run, 'run']].map(([n, ri, t]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small>${RANKS[ri].sh}</small></button>`).join('');
-  renderPlan(); renderChal(); renderBadges(); renderCal();
+  renderPlan(); renderChal(); renderBadges(); renderCal(); renderCard(); renderPass();
   const tr = [...TR].map(id => SK[id]);
   $('#train').innerHTML = tr.length ? tr.map(s => {
     const b = BI[s.b], pb = bestOf(s.id), tg = s.tg, need = [...anc(s.id)].filter(a => !M.has(a)).length;
@@ -1485,14 +1646,15 @@ function openSheet(id) {
 function closeSheet() { if (cur === '@run') runEdit = -1; cur = null; const sh = $('#sheet'); sh.classList.remove('on'); sh.style.transform = ''; $('#scrim').classList.remove('on'); if (!$('#modal').classList.contains('on') && !$('#ob').classList.contains('on')) document.body.classList.remove('lock'); }
 
 // actions
-const snap = () => JSON.parse(JSON.stringify({goal: GOAL, shoes: SHOES, chd: CHD, bd: BD, plan: PLAN, m: [...M], tr: [...TR], logs: LOG, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF}));
-function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; LL = x.ll || {}; RUNS = x.runs || []; PRS = x.prs || {}; SESS = x.sess || []; ACTIVE = x.act || null; PROF = x.prof || PROF; PLAN = x.plan || PLAN; CHD = x.chd || CHD; BD = x.bd || BD; SHOES = x.shoes || SHOES; GOAL = x.goal === undefined ? GOAL : x.goal; change(); }
+const snap = () => JSON.parse(JSON.stringify({own: OWN, spent: SPENT, card: CARD, unl: UNL, goal: GOAL, shoes: SHOES, chd: CHD, bd: BD, plan: PLAN, m: [...M], tr: [...TR], logs: LOG, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF}));
+function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; LL = x.ll || {}; RUNS = x.runs || []; PRS = x.prs || {}; SESS = x.sess || []; ACTIVE = x.act || null; PROF = x.prof || PROF; PLAN = x.plan || PLAN; CHD = x.chd || CHD; BD = x.bd || BD; SHOES = x.shoes || SHOES; GOAL = x.goal === undefined ? GOAL : x.goal; CARD = x.card || CARD; UNL = x.unl || UNL; OWN = x.own || OWN; SPENT = x.spent || SPENT; change(); }
 let lastSweep = false;
 function change() {
   if (!sample) dirty = true;
-  lastSweep = checkSweep(); const fresh = memo(checkBadges);
+  lastSweep = checkSweep(); const fresh = memo(checkBadges), ptu = memo(() => syncPass(true));
   save(); renderAll();
   if (lastSweep) setTimeout(() => { confetti(['#ffd45c', '#ff8a5c', '#6fe0a0', '#f2f5f3'], true); toast('Clean sweep! All 3 challenges done. +30 XP'); }, 700);
+  if (ptu && !sample) setTimeout(() => { confetti(['#3f7bff', '#9b5cff', '#ff3d5e', '#f2f5f3'], true); haptic('win'); const its = ptu.fresh.filter(x => !/ Credits$/.test(x)), crs = ptu.fresh.filter(x => / Credits$/.test(x)).reduce((a, x) => a + parseInt(x, 10), 0); toast(`Ascend Pass tier ${ptu.t}!${its.length ? ' Unlocked ' + its.slice(0, 2).join(' and ') + (its.length > 2 ? ` plus ${its.length - 2} more` : '') : ''}${crs ? (its.length ? ', and ' : ' ') + fmt(crs) + ' Credits' : ''}${its.length || crs ? '.' : ''}`); }, (lastSweep ? 2600 : 0) + (fresh.length ? 3200 : 900));
   if (fresh.length) setTimeout(() => { const b = BADGES.find(x => x[0] === fresh[0]); confetti([BGRP[b[2]][0], '#ffd45c', '#f2f5f3'], true); haptic(); toast(`Badge unlocked: ${b[1]}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}!`); }, lastSweep ? 2600 : 1500);
 }
 function master(id) {
@@ -1525,6 +1687,7 @@ function countUp(el, to) {
 }
 function confetti(colors, big) {
   if (reduced()) return;
+  colors = fxColors(colors); const FXR = fxRound();
   const cv = $('#fx'), ctx = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), W = window.innerWidth, H = window.innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.display = 'block';
   const P = [], N = big ? 150 : 80;
@@ -1532,7 +1695,7 @@ function confetti(colors, big) {
   const t0 = performance.now();
   (function frame(t) {
     const el = t - t0; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    P.forEach(p => { p.vy += .33; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 1900); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+    P.forEach(p => { p.vy += .33; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.globalAlpha = Math.max(0, 1 - el / 1900); ctx.fillStyle = p.c; if (FXR) { ctx.beginPath(); ctx.arc(0, 0, p.w * .6, 0, 6.283); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
     if (el < 1900) requestAnimationFrame(frame); else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
   })(t0);
 }
@@ -1582,7 +1745,7 @@ function setTab(t) {
   if (t === 'run') renderRun();
   window.scrollTo(0, 0); $('#topbar').classList.remove('on');
 }
-function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else renderSheet(); }
+function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@card') renderCardSheet(); else if (cur === '@shop') renderShop(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else renderSheet(); }
 function renderAll() { memo(() => { renderHome(); renderTreeHead(); drawTree(true); renderPaths(); renderWork(); renderGym(); renderRun(); renderCur(); }); }
 
 // units, strength and running maths
@@ -1737,7 +1900,7 @@ function renderPlan() {
   // run
   const r = runPlan(d, P), rl = runsOn(k);
   let ract = '';
-  if (rl.length) ract = `<div class="pl-done"><i>${CK}</i>${rl.map(x => `${fmtD(x[1])} in ${fmtT(x[2])}`).join(', ')}</div>`;
+  if (rl.length) ract = `<div class="pl-done"><i>${CK}</i>${rl.length > 2 ? `${plural(rl.length, 'run')}, ${fmtD1(rl.reduce((a, x) => a + x[1], 0))} in all` : rl.map(x => `${fmtD(x[1])} in ${fmtT(x[2])}`).join(', ')}</div>`;
   else if (isT && d.t !== 'R') ract = `<button class="btn c" data-act="trkopen">${TRK ? 'Back to your run' : 'Start run'}</button><button class="btn ghost" data-act="planrun" style="flex:0 0 auto">Log it</button>`;
   else if (past && d.t !== 'R') ract = '<div class="pl-done miss"><i>–</i>Not logged</div>';
   const runBox = `<div class="pl-it" style="--c:${d.t === 'R' ? '#9daba5' : '#ff8a5c'}"><span class="pl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-watch"/></svg></span><div><span class="pl-k">Run${r.k ? ' · ' + r.k : ''}</span><b>${r.title}</b><p>${r.p}</p>${d.adj ? `<p class="adj">${d.adj}</p>` : ''}</div>${ract ? `<div class="pl-act">${ract}</div>` : ''}</div>`;
@@ -1800,7 +1963,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.05-2';
+const BUILD = '2026.12.05-3';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -1856,7 +2019,6 @@ function rankUp(up, sn) {
 
 // ---------- share cards ----------
 let shareFile = null;
-function hexPath(c, cx, cy, r) { c.beginPath(); [[0, -1], [.866, -.5], [.866, .5], [0, 1], [-.866, .5], [-.866, -.5]].forEach(([x, y], i) => { const px = cx + x * r, py = cy + y * r; i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.closePath(); }
 async function drawCard(kind, d) {
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   try { await Promise.all(['800 80px "Barlow Semi Condensed"', '700 80px "Barlow Condensed"'].map(f => document.fonts.load(f))); } catch (e) {}
@@ -1873,9 +2035,8 @@ async function drawCard(kind, d) {
   if (kind === 'rank' || kind === 'badge') {
     center(kind === 'rank' ? 'R A N K   U P' : 'B A D G E   E A R N E D', 290, `800 40px ${HD}`, '#f2f5f3');
     if (kind === 'rank') {
-      c.save(); c.shadowColor = ac; c.shadowBlur = 80; hexPath(c, W / 2, 590, 230); c.fillStyle = ac; c.fill(); c.restore();
-      if (d.ssl) { hexPath(c, W / 2, 590, 262); c.strokeStyle = '#ff4f63'; c.lineWidth = 14; c.stroke(); }
-      center(d.code, 600, `700 ${d.code.length > 2 ? 150 : 190}px ${NUM}`, '#0c1311');
+      c.save(); c.globalAlpha = .55; const rg = c.createRadialGradient(W / 2, 590, 30, W / 2, 590, 330); rg.addColorStop(0, ac); rg.addColorStop(1, ac + '00'); c.fillStyle = rg; c.fillRect(W / 2 - 340, 250, 680, 680); c.restore();
+      drawEmblem(c, d.ri, W / 2, 590, 470);
     } else {
       c.save(); c.shadowColor = ac; c.shadowBlur = 80; c.beginPath(); c.arc(W / 2, 590, 220, 0, Math.PI * 2); c.fillStyle = ac; c.fill(); c.restore();
       c.beginPath(); c.arc(W / 2, 590, 178, 0, Math.PI * 2); c.fillStyle = '#0c1311cc'; c.fill();
@@ -1891,7 +2052,7 @@ async function drawCard(kind, d) {
     const st = d.stats || [], cols = 2, cw = (W - 144 - 24) / cols, ch = 168;
     st.slice(0, 6).forEach(([v, l], i) => { const x = 72 + (i % cols) * (cw + 24), y = 668 + Math.floor(i / cols) * (ch + 20); c.fillStyle = '#141d1a'; c.beginPath(); c.roundRect ? c.roundRect(x, y, cw, ch, 32) : c.rect(x, y, cw, ch); c.fill(); c.fillStyle = '#f2f5f3'; c.font = fit(String(v), cw - 60, 92, 700, NUM); c.fillText(String(v), x + 32, y + 72); c.fillStyle = '#9daba5'; c.font = `600 32px ${TX}`; c.fillText(l, x + 34, y + 132); });
   }
-  c.fillStyle = '#66766f'; c.font = `600 30px ${TX}`; c.textAlign = 'center'; c.fillText('Tracked with Ascend', W / 2, H - 62); c.textAlign = 'left';
+  c.fillStyle = '#66766f'; c.font = `600 30px ${TX}`; c.textAlign = 'center'; c.fillText((CARD.name.trim() ? CARD.name.trim() + ' · ' : '') + 'Tracked with Ascend', W / 2, H - 62); c.textAlign = 'left';
   return cv;
 }
 async function openShare(kind, d) {
@@ -1910,7 +2071,7 @@ async function openShare(kind, d) {
 async function doShare() { if (!shareFile) return; try { await navigator.share({files: [shareFile]}); } catch (e) {} }
 const dateLong = k => pDate(k).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 function shareRun(r) { const e = effOf(r[4]); openShare('run', {color: '#ff8a5c', date: dateLong(r[0]), kicker: r[3] + ' run', big: fmtD(r[1]), bigSub: r[5] ? (r[5].length > 46 ? r[5].slice(0, 44) + '…' : r[5]) : '', stats: [[fmtT(r[2]), 'Time'], [fmtPace(r[2] / r[1]).split(' ')[0], 'Pace per ' + PROF.dist], ...(e ? [[e[1], 'Effort']] : []), [plural(streakOf(daysLogged()), 'day'), 'Streak']], file: 'run'}); }
-function shareRank(up) { const r = RANKS[up.to]; openShare('rank', {color: r.c, code: r.code, ssl: r.code === 'SSL', title: r.n, sub: `${up.what} · ${up.kind}`, foot: 'Up from ' + RANKS[up.from].n, date: dateLong(dk(new Date())), file: 'rank up'}); }
+function shareRank(up) { const r = RANKS[up.to]; openShare('rank', {color: r.c, ri: up.to, title: r.n, sub: `${up.what} · ${up.kind}`, foot: 'Up from ' + RANKS[up.from].n, date: dateLong(dk(new Date())), file: 'rank up'}); }
 function shareBadge(b) { const [col, ic] = BGRP[b[2]], st = badgeState(b); openShare('badge', {color: col, icon: ic, title: b[1], sub: st.d, date: dateLong(dk(new Date())), file: 'badge'}); }
 function shareStats() { const c = calc(), tot = RUNS.reduce((a, r) => a + r[1], 0); openShare('stats', {color: '#9b5cff', date: dateLong(dk(new Date())), kicker: 'My training', big: 'Level ' + c.level, bigSub: fmt(c.total) + ' XP', stats: [[fmtD1(tot), 'Run in total'], [String(SESS.length), 'Workouts'], [M.size + ' / ' + SKILLS.length, 'Skills mastered'], [String(BADGES.filter(b => badgeState(b).on).length), 'Badges'], [String(bestStreak()), 'Best streak (days)'], [RANKS[overall().run].n, 'Running rank']], file: 'stats'}); }
 
@@ -1968,6 +2129,235 @@ function renderWAdd() {
 }
 const waList = list => list.length ? list.map(x => `<button class="li" data-wpick="${x.id}" style="--c:#5cb8ff"><span class="mini" aria-hidden="true">${x.n[0]}</span><span><b>${x.n}</b><small><em>${x.cat}</em>${x.eq}</small></span><span class="tag t2">Add</span></button>`).join('') : '<p class="empty">No exercises match.</p>';
 function wMod(fn, msg) { if (!ACTIVE) return; fn(); save(); renderWork(); if (msg) toast(msg); }
+
+// ---------- player card, titles, banners and the monthly Ascend Pass ----------
+const MON = k => pDate(k + '-15').toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+const monthBanner = mk => { const h = (parseInt(mk.slice(5), 10) * 31 + parseInt(mk.slice(0, 4), 10) * 7) % 360; return `radial-gradient(120% 140% at 100% 0%,hsla(${(h + 50) % 360},85%,55%,.45),transparent 55%),linear-gradient(135deg,hsl(${h},55%,24%),hsl(${(h + 40) % 360},60%,11%))`; };
+const BAN = {
+  slate: ['Slate', 'linear-gradient(135deg,#1f2d28,#111a17)', 'Starter banner'],
+  midnight: ['Midnight', 'radial-gradient(90% 120% at 90% 0%,#3a2a7a99,transparent 60%),linear-gradient(135deg,#15163a,#0a0d1f)', 'Reach level 5'],
+  stripes: ['Racing stripes', 'repeating-linear-gradient(115deg,#1b2433 0 22px,#232f42 22px 44px)', 'Ascend Pass tier 4'],
+  circuit: ['Circuit', 'radial-gradient(circle at 20% 30%,#5cb8ff33 0 2px,transparent 3px) 0 0/26px 26px,radial-gradient(circle at 70% 80%,#6fe0a033 0 2px,transparent 3px) 0 0/34px 34px,linear-gradient(135deg,#0f2230,#0b1418)', 'Ascend Pass tier 16'],
+  aurora: ['Aurora', 'linear-gradient(120deg,#0f3d3e,#3a1d63 55%,#0c2b4a)', 'Ascend Pass tier 22'],
+  inferno: ['Inferno', 'radial-gradient(120% 140% at 0% 100%,#ff5a1f88,transparent 60%),linear-gradient(135deg,#4a0f16,#160808)', 'Ascend Pass tier 28'],
+  ember: ['Ember', 'linear-gradient(135deg,#5a3320,#241510)', 'Reach Bronze in anything'],
+  steel: ['Steel', 'linear-gradient(135deg,#4d5866,#1d232b)', 'Reach Silver in anything'],
+  goldrush: ['Gold rush', 'radial-gradient(100% 120% at 100% 0%,#ffd34d66,transparent 60%),linear-gradient(135deg,#5a4210,#1f1706)', 'Reach Gold in anything'],
+  ice: ['Ice', 'radial-gradient(100% 120% at 0% 0%,#c4fbff55,transparent 60%),linear-gradient(135deg,#0f4a55,#0a1d22)', 'Reach Platinum in anything'],
+  diamond: ['Diamond', 'linear-gradient(135deg,#1c3d99,#0b1433)', 'Reach Diamond in anything'],
+  royal: ['Royal', 'radial-gradient(100% 120% at 100% 0%,#c79bff55,transparent 60%),linear-gradient(135deg,#3d1a7a,#140a2a)', 'Reach Champion in anything'],
+  crimson: ['Crimson', 'radial-gradient(100% 120% at 0% 0%,#ff4f6366,transparent 60%),linear-gradient(135deg,#6a0d1f,#1c0509)', 'Reach Grand Champion in anything'],
+  legend: ['Legend', 'radial-gradient(100% 140% at 50% 0%,#ffffff55,transparent 55%),repeating-conic-gradient(from 0deg at 50% 120%,#1a1c28 0 8deg,#22253a 8deg 16deg)', 'Reach SSL in anything'],
+  lanes: ['Track Lanes', 'repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.55) 46px 48px),linear-gradient(135deg,#b8402c,#6e2014)', 'Item Shop'],
+  topo: ['Topo Lines', 'repeating-radial-gradient(circle at 30% 130%,#1d3a2c 0 10px,#2a5a42 10px 12px)', 'Item Shop'],
+  synth: ['Night Drive', 'linear-gradient(180deg,transparent 58%,#ff3d9a40 58%),repeating-linear-gradient(90deg,#ff3d9a40 0 1px,transparent 1px 26px),radial-gradient(60% 50% at 50% 58%,#ffb35c88,transparent 70%),linear-gradient(180deg,#1a0b3d,#3b0b4a 58%,#0b0618)', 'Item Shop'],
+  chalk: ['Chalk Dust', 'radial-gradient(circle at 20% 40%,#ffffff24 0 30%,transparent 31%),radial-gradient(circle at 75% 70%,#ffffff18 0 25%,transparent 26%),linear-gradient(135deg,#2b2f33,#16191c)', 'Item Shop'],
+  carbon: ['Carbon Fiber', 'linear-gradient(45deg,#121417 25%,transparent 25% 75%,#121417 75%) 0 0/12px 12px,linear-gradient(45deg,#121417 25%,#24282d 25% 75%,#121417 75%) 6px 6px/12px 12px', 'Item Shop'],
+  stadium: ['Stadium Lights', 'radial-gradient(60% 90% at 12% 0%,#ffffffaa,transparent 60%),radial-gradient(60% 90% at 88% 0%,#ffffff88,transparent 60%),linear-gradient(180deg,#145a32,#0a1f12)', 'Item Shop'],
+  holo: ['Holo', 'linear-gradient(115deg,#ff7ad9,#7af0ff 25%,#b5ff7a 50%,#ffe57a 75%,#ff7ad9)', 'Item Shop', 1],
+  stars: ['Starfield', 'radial-gradient(circle at 10% 20%,#fff 0 1px,transparent 2px) 0 0/40px 40px,radial-gradient(circle at 60% 70%,#fff9 0 1px,transparent 2px) 0 0/27px 27px,radial-gradient(120% 100% at 80% 0%,#3a2a7a,transparent 60%),#070914', 'Item Shop'],
+  lava: ['Lava', 'radial-gradient(80% 120% at 20% 100%,#ff5a1f,transparent 60%),radial-gradient(60% 90% at 90% 10%,#ff2a4f99,transparent 60%),#1a0606', 'Item Shop', 1],
+  glacier: ['Glacier', 'linear-gradient(160deg,#dff6ff 0%,#7ec8e3 30%,#1d4f73 72%,#0b2236)', 'Item Shop'],
+  velocity: ['Velocity', 'repeating-linear-gradient(100deg,transparent 0 18px,#ffffff14 18px 20px,transparent 20px 34px),linear-gradient(120deg,#0d3b66,#12122e 50%,#5a0f3a)', 'Premium pass tier 2'],
+  podium: ['Podium', 'linear-gradient(90deg,#c98552 0 33%,#e8ecf2 33% 66%,#f4c84a 66%)', 'Premium pass tier 18'],
+  victory: ['Victory Lap', 'radial-gradient(70% 120% at 50% 110%,#ffd34d88,transparent 60%),repeating-linear-gradient(90deg,#b8402c 0 40px,#c94a35 40px 80px)', 'Premium pass tier 26']
+};
+const BRD = {none: ['No border', '', 0], gold: ['Gold Trim', 'linear-gradient(90deg,#fff0a8,#f0a020,#fff0a8,#f0a020)', 0], frost: ['Frost', 'linear-gradient(90deg,#ffffff,#9ee7ff,#ffffff,#9ee7ff)', 0], neon: ['Neon Pulse', 'linear-gradient(90deg,#3f7bff,#9b5cff,#ff3d5e,#3f7bff)', 1], inferno: ['Inferno', 'linear-gradient(90deg,#ff3d1f,#ffb35c,#ff3d5e,#ff3d1f)', 1], toxic: ['Toxic', 'linear-gradient(90deg,#b5ff4d,#2bffb1,#b5ff4d)', 1], prism: ['Prism', 'linear-gradient(90deg,#ff4f63,#ffd45c,#6fe0a0,#5cb8ff,#9b5cff,#ff4f63)', 1], velocity: ['Velocity', 'linear-gradient(90deg,#5cb8ff,#ffffff,#5cb8ff,#0d3b66)', 1], aurora: ['Aurora', 'linear-gradient(90deg,#2bffb1,#5cb8ff,#9b5cff,#2bffb1)', 1], supernova: ['Supernova', 'linear-gradient(90deg,#ffffff,#ffd45c,#ff4f63,#9b5cff,#ffffff)', 1]};
+const FXS = {classic: ['Classic', null], gold: ['Gold Rain', ['#fff0a8', '#ffd34d', '#f0a020', '#ffffff']], ice: ['Snowfall', ['#ffffff', '#c4fbff', '#9ee7ff'], 1], neon: ['Neon Burst', ['#3f7bff', '#9b5cff', '#ff3d9a', '#7af0ff']], fire: ['Firestorm', ['#ff3d1f', '#ff8a5c', '#ffd45c', '#ff3d5e']], spark: ['Spark', ['#ffffff', '#ffd45c', '#5cb8ff'], 1], supernova: ['Supernova', ['#ffffff', '#ff4f63', '#9b5cff', '#ffd34d']]};
+const RAR = [['Common', '#9daba5'], ['Rare', '#5cb8ff'], ['Epic', '#b9a6ff'], ['Legendary', '#ffb35c'], ['Mythic', '#ff4f63']];
+const PRICE = [300, 500, 800, 1200, 2000], PASSCOST = 1000;
+// the Item Shop pool: [id, rarity]
+const SHOP = [['bn:chalk', 0], ['bn:topo', 1], ['bn:carbon', 1], ['bn:glacier', 1], ['bn:lanes', 2], ['bn:stadium', 2], ['bn:lava', 2], ['bn:synth', 3], ['bn:stars', 3], ['bn:holo', 4],
+  ['br:gold', 1], ['br:frost', 1], ['br:neon', 2], ['br:toxic', 2], ['br:inferno', 3], ['br:prism', 4],
+  ['fx:gold', 1], ['fx:ice', 1], ['fx:neon', 2], ['fx:fire', 2],
+  ['av:lime', 0], ['av:ice', 0], ['av:magenta', 1], ['av:holo', 2],
+  ['ti:pacesetter', 0], ['ti:hillcrusher', 0], ['ti:milemuncher', 0], ['ti:kick', 1], ['ti:prhunter', 1], ['ti:barwizard', 1], ['ti:ironwill', 1], ['ti:builtdiff', 2], ['ti:xclegend', 3]];
+const RANKBAN = [['ember', 1], ['steel', 4], ['goldrush', 7], ['ice', 10], ['diamond', 13], ['royal', 16], ['crimson', 19], ['legend', 22]];
+const AVC = {mint: ['#6fe0a0', 'Starter'], coral: ['#ff8a5c', 'Starter'], lime: ['#b5ff4d', 'Item Shop'], ice: ['#c4fbff', 'Item Shop'], magenta: ['#ff4fd8', 'Item Shop'], holo: ['linear-gradient(135deg,#ff7ad9,#7af0ff,#b5ff7a)', 'Item Shop'], aurora: ['linear-gradient(135deg,#2bffb1,#5cb8ff,#9b5cff)', 'Premium pass tier 6'], obsidian: ['radial-gradient(circle at 35% 30%,#5a4a7a,#0b0a12)', 'Premium pass tier 16'], sky: ['#5cb8ff', 'Ascend Pass tier 2'], sun: ['#ffd45c', 'Ascend Pass tier 8'], rose: ['#ff6b81', 'Ascend Pass tier 14'], violet: ['#b9a6ff', 'Ascend Pass tier 20'], gold: ['linear-gradient(135deg,#fff0a8,#f0a020)', 'Ascend Pass tier 26'], legend: ['legend', 'Reach SSL in anything']};
+const maxRankAll = () => Math.max(0, maxBranch(), maxLiftRank(), ...RUNEV.map(evRank));
+const hasB = id => { const b = BADGES.find(x => x[0] === id); return !!b && badgeState(b).on; };
+const TITLES = [
+  ['rookie', 'Rookie', () => true, 'Everyone starts here'],
+  ['runner', 'Runner', () => RUNS.length >= 10, 'Log 10 runs'],
+  ['lifter', 'Lifter', () => SESS.length >= 10, 'Finish 10 workouts'],
+  ['racer', 'Racer', () => Object.keys(PRS).length >= 1, 'Add a race time'],
+  ['century', 'Century Club', () => hasB('d100'), 'Run 100 miles in total'],
+  ['roadwarrior', 'Road Warrior', () => hasB('d250'), 'Run 250 miles in total'],
+  ['ironlegs', 'Iron Legs', () => hasB('d500'), 'Run 500 miles in total'],
+  ['onfire', 'On Fire', () => hasB('st7'), 'Train 7 days in a row'],
+  ['unstoppable', 'Unstoppable', () => hasB('st30'), 'Train 30 days in a row'],
+  ['skillhunter', 'Skill Hunter', () => hasB('sk25'), 'Master 25 skills'],
+  ['skillmaster', 'Skill Master', () => hasB('sk50'), 'Master 50 skills'],
+  ['sweeper', 'Clean Sweeper', () => hasB('sw10'), 'Get 10 clean sweeps'],
+  ['diamondmind', 'Diamond Mind', () => maxRankAll() >= 13, 'Reach Diamond in anything'],
+  ['champion', 'Champion', () => maxRankAll() >= 16, 'Reach Champion in anything'],
+  ['grandchamp', 'Grand Champion', () => maxRankAll() >= 19, 'Reach Grand Champion in anything'],
+  ['ssl', 'Speed & Strength Legend', () => maxRankAll() >= 22, 'Reach SSL in anything'],
+  ['grinder', 'Grinder', () => UNL.includes('ti:grinder'), 'Ascend Pass tier 6'],
+  ['lockedin', 'Locked In', () => UNL.includes('ti:lockedin'), 'Ascend Pass tier 12'],
+  ['nodaysoff', 'No Days Off', () => UNL.includes('ti:nodaysoff'), 'Ascend Pass tier 18'],
+  ['elite', 'Season Elite', () => UNL.includes('ti:elite'), 'Ascend Pass tier 24'],
+  ['seasonlegend', 'Season Legend', () => UNL.includes('ti:seasonlegend'), 'Ascend Pass tier 30'],
+  ['passholder', 'Pass Holder', () => UNL.includes('ti:passholder'), 'Premium pass tier 4'],
+  ['apex', 'Apex', () => UNL.includes('ti:apex'), 'Premium pass tier 14'],
+  ['unbreakable', 'Unbreakable', () => UNL.includes('ti:unbreakable'), 'Premium pass tier 22'],
+  ['eliteathlete', 'Elite Athlete', () => UNL.includes('ti:eliteathlete'), 'Premium pass tier 28'],
+  ['pacesetter', 'Pace Setter', () => OWN.includes('ti:pacesetter'), 'Item Shop'],
+  ['hillcrusher', 'Hill Crusher', () => OWN.includes('ti:hillcrusher'), 'Item Shop'],
+  ['milemuncher', 'Mile Muncher', () => OWN.includes('ti:milemuncher'), 'Item Shop'],
+  ['kick', 'Kick Machine', () => OWN.includes('ti:kick'), 'Item Shop'],
+  ['prhunter', 'PR Hunter', () => OWN.includes('ti:prhunter'), 'Item Shop'],
+  ['barwizard', 'Bar Wizard', () => OWN.includes('ti:barwizard'), 'Item Shop'],
+  ['ironwill', 'Iron Will', () => OWN.includes('ti:ironwill'), 'Item Shop'],
+  ['builtdiff', 'Built Different', () => OWN.includes('ti:builtdiff'), 'Item Shop'],
+  ['xclegend', 'XC Legend', () => OWN.includes('ti:xclegend'), 'Item Shop']
+];
+const PTIER = 100, PMAX = 30;
+function passRewards(mk) { return {2: ['av:sky', 'Sky avatar'], 4: ['bn:stripes', 'Racing stripes banner'], 5: ['cr:50', '50 Credits'], 6: ['ti:grinder', 'Grinder title'], 8: ['av:sun', 'Sun avatar'], 10: ['bn:m' + mk, MON(mk) + ' banner'], 15: ['cr:50', '50 Credits'], 25: ['cr:50', '50 Credits'], 12: ['ti:lockedin', 'Locked In title'], 14: ['av:rose', 'Rose avatar'], 16: ['bn:circuit', 'Circuit banner'], 18: ['ti:nodaysoff', 'No Days Off title'], 20: ['av:violet', 'Violet avatar'], 22: ['bn:aurora', 'Aurora banner'], 24: ['ti:elite', 'Season Elite title'], 26: ['av:gold', 'Gold avatar'], 28: ['bn:inferno', 'Inferno banner'], 30: ['ti:seasonlegend', 'Season Legend title']}; }
+function premRewards(mk) { const r = {2: ['bn:velocity', 'Velocity banner'], 4: ['ti:passholder', 'Pass Holder title'], 6: ['av:aurora', 'Aurora avatar'], 8: ['fx:spark', 'Spark celebration'], 10: ['br:velocity', 'Velocity border'], 12: ['bn:p' + mk, MON(mk) + ' premium banner'], 14: ['ti:apex', 'Apex title'], 16: ['av:obsidian', 'Obsidian avatar'], 18: ['bn:podium', 'Podium banner'], 20: ['fx:supernova', 'Supernova celebration'], 22: ['ti:unbreakable', 'Unbreakable title'], 24: ['br:aurora', 'Aurora border'], 26: ['bn:victory', 'Victory Lap banner'], 28: ['ti:eliteathlete', 'Elite Athlete title'], 30: ['br:supernova', 'Supernova border']}; for (let k = 1; k <= PMAX; k += 2) r[k] = ['cr:70', '70 Credits']; return r; }
+const isPrem = mk => SPENT.some(x => x[0] === 'pass:' + mk);
+function passCredits() {
+  const ms = new Set(); [RUNS, SESS, CHD].forEach(a => a.forEach(x => ms.add(x[0].slice(0, 7)))); (BD || []).forEach(b => ms.add(b[1].slice(0, 7))); Object.keys(LOG).forEach(id => LOG[id].forEach(e => ms.add(e[0].slice(0, 7)))); Object.keys(LL).forEach(id => LL[id].forEach(e => ms.add(e[0].slice(0, 7))));
+  let x = 0; ms.forEach(mk => { const t = Math.min(PMAX, Math.floor(passXP(mk) / PTIER)); [5, 15, 25].forEach(k => { if (t >= k) x += 50; }); if (isPrem(mk)) for (let k = 1; k <= t; k += 2) x += 70; }); return x;
+}
+// Credits: earned by training, spent in the shop. MONETIZATION: in a native build, Credit packs and the Premium pass would be sold through in-app purchase and added to SPENT/OWN-style records here.
+function creditsEarned() { let x = 5 * RUNS.length + 5 * SESS.length; CHD.forEach(c => { x += c[1] === 'sweep' ? 25 : 10; }); x += 50 * (BD || []).length + 20 * (calc().level - 1) + passCredits(); return x; }
+const credits = () => creditsEarned() - SPENT.reduce((a, x) => a + x[1], 0);
+const COIN = cls => `<svg class="coin${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="url(#coinG)"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b77400" stroke-width="1.4"/><path d="M10 6.6v6.8" stroke="#b77400" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+function passXP(mk) {
+  let x = 0;
+  RUNS.forEach(r => { if (r[0].startsWith(mk)) x += Math.min(60, 20 + Math.round(5 * r[1] / 1609.34)); });
+  SESS.forEach(z => { if (z[0].startsWith(mk)) x += 30; });
+  CHD.forEach(z => { if (z[0].startsWith(mk)) x += z[1] === 'sweep' ? 40 : 15; });
+  (BD || []).forEach(z => { if (z[1].startsWith(mk)) x += 50; });
+  Object.keys(LOG).forEach(id => LOG[id].forEach(e => { if (e[0].startsWith(mk)) x += 10; }));
+  Object.keys(LL).forEach(id => LL[id].forEach(e => { if (e[0].startsWith(mk)) x += 5; }));
+  return x;
+}
+const curMonth = () => dk(new Date()).slice(0, 7);
+function passState() { const mk = curMonth(), x = passXP(mk), t = Math.min(PMAX, Math.floor(x / PTIER)); return {mk, x, t, into: t >= PMAX ? PTIER : x - t * PTIER}; }
+function syncPass(celebrate) {
+  const p = passState(), rw = passRewards(p.mk), pr = isPrem(p.mk) ? premRewards(p.mk) : {}, fresh = [];
+  [rw, pr].forEach(R => Object.keys(R).forEach(k => { const [id, lab] = R[k]; if (+k > p.t) return; if (id.startsWith('cr:')) { if (!UNL.includes(id + ':' + p.mk + ':' + k + (R === pr ? 'p' : ''))) { UNL.push(id + ':' + p.mk + ':' + k + (R === pr ? 'p' : '')); fresh.push(lab); } } else if (!UNL.includes(id)) { UNL.push(id); fresh.push(lab); } }));
+  const up = passSeen && passSeen.mk === p.mk && p.t > passSeen.t;
+  passSeen = {mk: p.mk, t: p.t};
+  return celebrate && (up || fresh.length) ? {t: p.t, fresh} : null;
+}
+const banOwned = id => id === 'slate' || UNL.includes('bn:' + id) || OWN.includes('bn:' + id) || (id === 'midnight' && calc().level >= 5) || RANKBAN.some(([b, r]) => b === id && maxRankAll() >= r);
+const banBg = id => /^m\d{4}-\d\d$/.test(id) ? monthBanner(id.slice(1)) : /^p\d{4}-\d\d$/.test(id) ? 'radial-gradient(circle at 20% 30%,#ffffffcc 0 1px,transparent 2px) 0 0/30px 30px,' + monthBanner(id.slice(1)).replace('.45)', '.75)') : (BAN[id] || BAN.slate)[1];
+const banName = id => /^m\d{4}-\d\d$/.test(id) ? MON(id.slice(1)) : /^p\d{4}-\d\d$/.test(id) ? MON(id.slice(1)) + ' Premium' : (BAN[id] || BAN.slate)[0];
+const brdOwned = id => id === 'none' || UNL.includes('br:' + id) || OWN.includes('br:' + id);
+const fxOwned = id => id === 'classic' || UNL.includes('fx:' + id) || OWN.includes('fx:' + id);
+const avOwned = id => id === 'mint' || id === 'coral' || (id === 'legend' ? maxRankAll() >= 22 : UNL.includes('av:' + id) || OWN.includes('av:' + id));
+const titleOwned = id => { const t = TITLES.find(x => x[0] === id); return !!t && t[2](); };
+function cardLook() {
+  const ban = banOwned(CARD.banner) ? CARD.banner : 'slate', av = avOwned(CARD.av) ? CARD.av : 'mint', ti = titleOwned(CARD.title) ? CARD.title : 'rookie';
+  const br = brdOwned(CARD.border) && BRD[CARD.border] ? CARD.border : 'none';
+  return {ban, av, ti, br, bg: banBg(ban), banim: !!(BAN[ban] && BAN[ban][3]), ac: av === 'legend' ? '' : AVC[av][0], tn: TITLES.find(x => x[0] === ti)[1]};
+}
+function renderCard() {
+  const els = ['#pcard', '#pcardPrev'].map(q => $(q)).filter(Boolean); if (!els.length) return;
+  const L = cardLook(), c = calc(), o = overall(), nm = CARD.name.trim();
+  const html = `<span class="pav${L.av === 'legend' ? ' leg' : ''}" style="--a:${L.ac}">${escH((nm || '?')[0].toUpperCase())}</span><span class="pnm${nm ? '' : ' empty'}">${nm ? escH(nm) : 'Your name'}</span><span class="plv">${c.level}<small>Level</small></span><span class="pti" style="--tc:${L.ti === 'ssl' ? '#ff8fa0' : '#ffd45c'}">${escH(L.tn)}</span>
+<span class="prk">${[['Skills', o.cal], ['Strength', o.gym], ['Running', o.run]].map(([n, ri]) => `<span class="pr-i">${rankBadge(ri, 30)}<span><b>${ri ? RANKS[ri].sh : 'Unranked'}</b><small>${n}</small></span></span>`).join('')}</span>`;
+  els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = html; });
+  const cp = $('#crN'); if (cp) cp.textContent = fmt(Math.max(0, credits()));
+  renderShopTeaser();
+}
+function renderPass() {
+  const el = $('#pass'); if (!el) return;
+  const p = passState(), rw = passRewards(p.mk), pr = premRewards(p.mk), prem = isPrem(p.mk), now = new Date(), left = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() - now.getDate();
+  $('#passsub').textContent = `${MON(p.mk).split(' ')[0]} · ${left === 0 ? 'last day' : plural(left, 'day') + ' left'}`;
+  const nextR = Object.keys(rw).map(Number).concat(prem ? Object.keys(pr).map(Number) : []).filter(k => k > p.t).sort((a, b) => a - b)[0];
+  const cell = (r, k, isP) => { const got = k <= p.t && (!isP || prem), cls = `ps-c${isP ? ' prem' : ''}${got ? ' got' : ''}${isP && !prem ? ' lk' : ''}`;
+    if (!r) return `<span class="${cls} dot"></span>`;
+    const [id, lab] = r;
+    if (id.startsWith('cr:')) return `<span class="${cls} cr" title="${lab}">${COIN('sm')}<b>${id.split(':')[1]}</b></span>`;
+    if (id.startsWith('bn:')) return `<span class="${cls} sw" style="--sw:${banBg(id.slice(3))}" title="${escH(lab)}"></span>`;
+    if (id.startsWith('av:')) return `<span class="${cls} av" style="--sw:${AVC[id.slice(3)][0]}" title="${escH(lab)}"></span>`;
+    if (id.startsWith('br:')) return `<span class="${cls}" title="${escH(lab)}" style="padding:8px"><span style="display:block;width:100%;height:100%;border-radius:8px;background:${BRD[id.slice(3)][1]}"></span></span>`;
+    if (id.startsWith('fx:')) return `<span class="${cls}" title="${escH(lab)}" style="background:radial-gradient(circle,${FXS[id.slice(3)][1].map((c, i) => c + ' ' + (i * 18) + '%').join(',')})"></span>`;
+    return `<span class="${cls}" title="${escH(lab)}">${escH(lab.replace(' title', ''))}</span>`; };
+  let cols = ''; for (let k = 1; k <= PMAX; k++) cols += `<span class="ps-k${k <= p.t ? ' got' : ''}">${k}</span>${cell(rw[k], k, false)}${cell(pr[k], k, true)}`;
+  const nl = nextR ? (rw[nextR] && rw[nextR][0] && nextR > p.t ? rw[nextR] : pr[nextR]) : null;
+  el.innerHTML = `<div class="ps-top"><span class="ps-n"><small>Tier</small><b>${p.t}</b></span><span class="ps-m"><b>${p.t >= PMAX ? 'Season complete!' : `${p.into} / ${PTIER} XP to tier ${p.t + 1}`}</b><small>${nl ? `Next reward at tier ${nextR}: ${nl[1]}` : 'Every reward unlocked this season'}</small><div class="ps-bar"><i style="width:${(p.t >= PMAX ? 100 : p.into / PTIER * 100).toFixed(1)}%"></i></div></span></div>
+<div class="ps-wrap"><div class="ps-lab"><span>Tier</span><span>Free</span><span style="color:#ffd45c">Premium</span></div><div class="ps-rows" id="pstrack">${cols}</div></div>
+${prem ? '<p class="ps-on">Premium active this month. Every tier pays out on both tracks.</p>' : `<div class="ps-up"><span><b>Upgrade to Premium</b><small>15 premium items plus 1,050 Credits back this month</small></span><button class="btn" data-buy="pass:${p.mk}">${COIN('sm')} ${fmt(PASSCOST)}</button></div>`}
+<p class="wnote" style="margin-top:8px">Pass XP: run +20 (+5 a mile), workout +30, challenge +15, clean sweep +40, badge +50, skill or lift log +10/+5. Rewards stay yours forever.</p>`;
+  requestAnimationFrame(() => { const tr = $('#pstrack'); if (tr) tr.scrollLeft = Math.max(0, (p.t - 2) * 68); });
+}
+function renderCardSheet() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#9b5cff'); const L = cardLook();
+  const live = cur === '@card' && sh.classList.contains('on') && $('#cname'), nmv = live ? $('#cname').value : CARD.name;
+  const bans = Object.keys(BAN).concat(UNL.filter(x => /^bn:[mp]\d{4}-\d\d$/.test(x)).map(x => x.slice(3)));
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">Locker</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<div class="pcard" id="pcardPrev" style="margin-top:4px" aria-hidden="true"></div>
+<div class="field" style="margin-top:14px"><label for="cname">Name</label><input class="inp" id="cname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(nmv)}"></div>
+<h3>Title</h3><div class="tis">${TITLES.map(([id, n, ok, how]) => ok() ? `<button class="opt" data-ctitle="${id}" aria-pressed="${L.ti === id}">${escH(n)}</button>` : `<button class="opt lock" data-clock="${escH(how)}">${escH(n)}</button>`).join('')}</div>
+<h3>Banner</h3><div class="cz-g">${bans.map(id => { const own = banOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cban="${id}"` : `data-clock="${escH(/^[mp]\d/.test(id) ? 'Ascend Pass in ' + banName(id) : BAN[id][2])}"`} aria-pressed="${L.ban === id}" style="background:${banBg(id)}">${escH(banName(id))}</button>`; }).join('')}</div>
+<h3>Card border</h3><div class="cz-g">${Object.keys(BRD).map(id => { const own = brdOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cbrd="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'br:' + id) ? 'Item Shop' : 'Premium pass')}"`} aria-pressed="${L.br === id}" style="background:#1b2622;${id === 'none' ? '' : `box-shadow:inset 0 0 0 3px transparent;background:linear-gradient(#1b2622,#1b2622) padding-box,${BRD[id][1]} border-box;border:3px solid transparent`}">${escH(BRD[id][0])}</button>`; }).join('')}</div>
+<h3>Celebration</h3><div class="cz-g">${Object.keys(FXS).map(id => { const own = fxOwned(id), f = FXS[id]; return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cfx="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'fx:' + id) ? 'Item Shop' : 'Premium pass')}"`} aria-pressed="${(fxOwned(CARD.fx) ? CARD.fx : 'classic') === id}" style="background:${f[1] ? 'radial-gradient(circle at 30% 40%,' + f[1][0] + ' 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,' + f[1][1] + ' 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,' + f[1][2] + ' 0 4px,transparent 5px),#1b2622' : 'radial-gradient(circle at 30% 40%,#6fe0a0 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#5cb8ff 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,#ffd34d 0 4px,transparent 5px),#1b2622'}">${escH(f[0])}</button>`; }).join('')}</div>
+<h3>Avatar</h3><div class="row">${Object.keys(AVC).map(id => { const own = avOwned(id); return `<button class="avc${own ? '' : ' lock'}${id === 'legend' ? ' pav leg' : ''}" ${own ? `data-cav="${id}"` : `data-clock="${escH(AVC[id][1])}"`} aria-pressed="${L.av === id}" aria-label="${id} avatar" style="--a:${AVC[id][0]};${id === 'legend' ? 'width:44px;height:44px;font-size:0' : ''}"></button>`; }).join('')}</div>
+<div class="row" style="margin-top:14px"><button class="btn c" data-act="shop" style="flex:1">Open the Item Shop</button></div>
+<p class="wnote" style="margin-top:12px">Unlock more in the Item Shop, on the Ascend Pass, with badges and by ranking up. Tap anything locked to see how.</p>`;
+  renderCard();
+}
+
+const itemName = id => { const [k, v] = [id.slice(0, 2), id.slice(3)]; return k === 'bn' ? banName(v) : k === 'br' ? (BRD[v] || [v])[0] : k === 'fx' ? (FXS[v] || [v])[0] : k === 'av' ? v[0].toUpperCase() + v.slice(1) + ' avatar' : k === 'ti' ? ((TITLES.find(t => t[0] === v) || [0, v])[1]) : id; };
+const itemKind = id => ({bn: 'Banner', br: 'Card border', fx: 'Celebration', av: 'Avatar', ti: 'Title'})[id.slice(0, 2)] || 'Item';
+const itemOwned = id => { const [k, v] = [id.slice(0, 2), id.slice(3)]; return k === 'bn' ? banOwned(v) : k === 'br' ? brdOwned(v) : k === 'fx' ? fxOwned(v) : k === 'av' ? avOwned(v) : k === 'ti' ? titleOwned(v) : false; };
+function itemPV(id) {
+  const [k, v] = [id.slice(0, 2), id.slice(3)];
+  if (k === 'bn') return `<div class="pv" style="background:${banBg(v)}"></div>`;
+  if (k === 'br') return `<div class="pv"><div class="mc" style="--brd:${BRD[v][1]}"></div></div>`;
+  if (k === 'fx') { const f = FXS[v]; return `<div class="pv"><div class="dots${f[2] ? ' rd' : ''}">${Array.from({length: 14}, (_, i) => `<i style="--d:${f[1][i % f[1].length]};--rt:${(i * 47) % 90 - 45}deg"></i>`).join('')}</div></div>`; }
+  if (k === 'av') return `<div class="pv"><span class="avb" style="--a:${AVC[v][0]}"></span></div>`;
+  return `<div class="pv" style="background:radial-gradient(80% 90% at 50% 0%,#ffd45c22,transparent 70%),#0f1714"><span class="ttl">${escH(itemName(id))}</span></div>`;
+};
+function shopToday() {
+  const k = dk(new Date()); let seed = hashK('shop' + k) || 1; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const pool = SHOP.slice(); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const feat = pool.filter(x => x[1] >= 3).slice(0, 2), daily = pool.filter(x => x[1] < 3).slice(0, 6);
+  return {feat, daily};
+}
+function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const min = Math.max(1, Math.round((m - n) / 60000)); return min >= 60 ? Math.floor(min / 60) + 'h ' + (min % 60) + 'm' : min + 'm'; }
+const shopTile = ([id, r], big) => { const own = itemOwned(id); return `<button class="shi${big ? ' big' : ''}" data-buy="${id}" style="--rc:${RAR[r][1]}">${itemPV(id)}<span class="rar">${RAR[r][0]} ${itemKind(id).toLowerCase()}</span><b>${escH(itemName(id))}</b><span class="pr">${own ? '<span class="own">Owned</span>' : `<span>${COIN('sm')}${fmt(PRICE[r])}</span>`}</span></button>`; };
+function renderShop() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#9b5cff'); const t = shopToday();
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">Item Shop</h2><span class="sh-cr" style="margin-left:auto">${COIN()}${fmt(Math.max(0, credits()))}</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close" style="margin-left:6px">${XI}</button></div>
+<p class="sh-sub"><span>New items every day</span><span>Refreshes in ${untilMidnight()}</span></p>
+<h3>Featured</h3><div class="shg">${t.feat.map(x => shopTile(x, true)).join('')}</div>
+<h3>Daily items</h3><div class="shg">${t.daily.map(x => shopTile(x)).join('')}</div>
+<h3>Earn Credits</h3><p class="none">Every Credit comes from training: run or workout +5, challenge +10, clean sweep +25, badge +50, every level +20, plus Credits on the Ascend Pass. Premium pays back more than it costs if you reach tier 29.</p>
+<h3>Credit packs <span>Coming with the App Store version</span></h3><div class="packs">${[[500, 'Starter'], [1100, 'Plus'], [2400, 'Mega']].map(([n, l]) => `<div><b>${COIN('sm')}${fmt(n)}</b><small>${l} pack</small></div>`).join('')}</div>
+<p class="wnote" style="margin-top:8px">No loot boxes, ever. You always see exactly what you get.</p>`;
+}
+function openBuy(id) {
+  buyId = id; const isPass = id.startsWith('pass:'), r = isPass ? 4 : (SHOP.find(x => x[0] === id) || [0, 0])[1], price = isPass ? PASSCOST : PRICE[r], bal = Math.max(0, credits()), own = isPass ? isPrem(id.slice(5)) : itemOwned(id);
+  closeSheet();
+  $('#modal').innerHTML = `<div class="mcard buy" style="--c:${RAR[r][1]}"><span class="rar" style="--rc:${RAR[r][1]}">${isPass ? 'Ascend Pass' : RAR[r][0] + ' ' + itemKind(id).toLowerCase()}</span><h3 style="margin-top:4px">${isPass ? MON(id.slice(5)) + ' Premium' : escH(itemName(id))}</h3>
+${isPass ? `<div class="pv" style="background:linear-gradient(135deg,#3b2a10,#2a1d4a)"><div style="text-align:center;padding:0 16px"><b style="font:800 22px var(--hd);color:#ffd45c">15 premium items</b><p class="msub" style="margin-top:4px">Banners, borders, a celebration, titles and avatars, plus 1,050 Credits back across the tiers. Rewards for tiers you already reached unlock right away.</p></div></div>` : itemPV(id).replace('class="pv"', 'class="pv"')}
+${own ? '<p class="msub">You already own this.</p>' : `<div class="bal"><span>Price</span><b>${fmt(price)} Credits</b></div><div class="bal"><span>Your Credits</span><b>${fmt(bal)}</b></div>${bal < price ? `<p class="msub" style="color:#ffd45c;margin-top:8px">You need ${fmt(price - bal)} more. Train, finish challenges and climb the pass to earn them.</p>` : ''}`}
+<div class="mbtns"><button class="btn ghost" data-act="mclose">${own || bal < price ? 'Close' : 'Cancel'}</button>${own ? (isPass ? '' : '<button class="btn" data-act="equip">Equip</button>') : `<button class="btn" data-act="buyok"${bal < price ? ' disabled' : ''}>${COIN('sm')} Buy for ${fmt(price)}</button>`}</div></div>`;
+  $('#modal').classList.add('on'); document.body.classList.add('lock');
+}
+function doBuy() {
+  const id = buyId, isPass = id.startsWith('pass:'), r = isPass ? 4 : (SHOP.find(x => x[0] === id) || [0, 0])[1], price = isPass ? PASSCOST : PRICE[r];
+  if (credits() < price) { toast('Not enough Credits yet.'); haptic('err'); return; }
+  const sn = snap(); SPENT.push([id, price, dk(new Date())]); if (!isPass) OWN.push(id);
+  closeModal(); change(); haptic('win');
+  if (isPass) { confetti(['#ffd45c', '#9b5cff', '#ff3d5e', '#ffffff'], true); toast('Premium unlocked! Rewards for your tiers are yours.', sn); }
+  else { equipItem(id, true); confetti(['#ffffff', RAR[r][1], '#ffd45c'], true); toast(`${itemName(id)} is yours and equipped.`, sn); }
+}
+function equipItem(id, quiet) { const [k, v] = [id.slice(0, 2), id.slice(3)]; if (!itemOwned(id)) return; if (k === 'bn') CARD.banner = v; else if (k === 'br') CARD.border = v; else if (k === 'fx') CARD.fx = v; else if (k === 'av') CARD.av = v; else if (k === 'ti') CARD.title = v; save(); renderCard(); if (!quiet) { toast(itemName(id) + ' equipped.'); haptic(); } }
+function renderShopTeaser() {
+  const el = $('#shopt'); if (!el) return; const t = shopToday(), f = t.feat[0];
+  el.innerHTML = `<span class="sw" style="--sw:${f[0].startsWith('bn:') ? banBg(f[0].slice(3)) : '#1b2622'}">${f[0].startsWith('bn:') ? '' : COIN()}</span><span><b>Item Shop</b><small>Featured: ${escH(itemName(f[0]))} · new items in ${untilMidnight()}</small></span><span class="go">Shop</span>`;
+}
+const fxColors = def => { const f = FXS[CARD.fx]; return f && f[1] && fxOwned(CARD.fx) ? f[1] : def; };
+const fxRound = () => { const f = FXS[CARD.fx]; return !!(f && f[2] && fxOwned(CARD.fx)); };
 
 // ---------- rest timer ----------
 let restT = 0, AC = null;
@@ -2498,7 +2888,7 @@ function renderOb() {
 <div class="ob-cta"><button class="btn" data-act="obdone">Start training</button></div>`;
 }
 function finishOb(prs) {
-  if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; sample = false; }
+  if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
   Object.assign(PRS, prs || {});
   M = obSet(); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
   ob = true; dirty = true; BD = null; checkBadges(); save(); renderAll();
@@ -2509,7 +2899,7 @@ function finishOb(prs) {
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
 const LS = 'calisthenics-skill-tree-v1';
 let ref = null, writing = false, again = false;
-const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL});
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT});
 function apply(d) {
   M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
   TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
@@ -2520,6 +2910,11 @@ function apply(d) {
   LL = {}; const ll = d.ll && typeof d.ll === 'object' ? d.ll : {};
   Object.keys(ll).forEach(id => { if (LI[id] && Array.isArray(ll[id])) { const l = ll[id].filter(e => Array.isArray(e) && okD(e[0]) && num(e[1]) && e[1] >= 0 && num(e[2]) && e[2] >= 1).map(e => [e[0], e[1], Math.round(e[2])]).slice(-200); if (l.length) LL[id] = l; } });
   RUNS = (Array.isArray(d.runs) ? d.runs : []).filter(r => Array.isArray(r) && okD(r[0]) && num(r[1]) && r[1] > 0 && num(r[2]) && r[2] > 0).map(r => [r[0], r[1], r[2], RTYPES.includes(r[3]) ? r[3] : 'Easy', num(r[4]) && r[4] >= 1 && r[4] <= 10 ? Math.round(r[4]) : 0, typeof r[5] === 'string' ? r[5].slice(0, 300) : '', typeof r[6] === 'string' ? r[6].slice(0, 40) : '']).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).slice(-600);
+  const cd = d.card && typeof d.card === 'object' ? d.card : {};
+  CARD = {name: typeof cd.name === 'string' ? cd.name.slice(0, 24) : '', title: typeof cd.title === 'string' ? cd.title : 'rookie', banner: typeof cd.banner === 'string' ? cd.banner : 'slate', av: typeof cd.av === 'string' ? cd.av : 'mint', border: typeof cd.border === 'string' ? cd.border : 'none', fx: typeof cd.fx === 'string' ? cd.fx : 'classic'};
+  OWN = Array.isArray(d.own) ? d.own.filter(x => typeof x === 'string').slice(0, 400) : [];
+  SPENT = Array.isArray(d.spent) ? d.spent.filter(x => Array.isArray(x) && typeof x[0] === 'string' && num(x[1]) && x[1] > 0).slice(0, 600) : [];
+  UNL = Array.isArray(d.unl) ? d.unl.filter(x => typeof x === 'string').slice(0, 400) : [];
   const gl = d.goal && typeof d.goal === 'object' ? d.goal : null;
   GOAL = gl && okD(gl.d) && num(gl.m) && gl.m > 0 ? {n: typeof gl.n === 'string' ? gl.n.slice(0, 40) : '', d: gl.d, m: gl.m, t: num(gl.t) && gl.t > 0 ? gl.t : 0} : null;
   SHOES = (Array.isArray(d.shoes) ? d.shoes : []).filter(x => x && typeof x.id === 'string' && typeof x.n === 'string').map(x => ({id: x.id.slice(0, 40), n: x.n.slice(0, 40), base: num(x.base) && x.base > 0 ? x.base : 0, ret: !!x.ret, def: !!x.def})).slice(0, 30);
@@ -2577,7 +2972,7 @@ function restoreCode(raw) {
 document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -2590,6 +2985,9 @@ document.addEventListener('click', e => {
   if (el.dataset.unit || el.dataset.dist || el.dataset.sex) { readProf(); if (el.dataset.unit) PROF.unit = el.dataset.unit; if (el.dataset.dist) PROF.dist = el.dataset.dist; if (el.dataset.sex) PROF.sex = el.dataset.sex; if ($('#ob').classList.contains('on')) renderOb(); else { save(); renderAll(); } return; }
   if (el.dataset.cat) { gCat = el.dataset.cat; renderGymLib(); return; }
   if (el.dataset.rtype) { runType = el.dataset.rtype; document.querySelectorAll('[data-rtype]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.rtype === runType))); return; }
+  if (el.dataset.ctitle || el.dataset.cban || el.dataset.cav || el.dataset.cbrd || el.dataset.cfx) { const x = el.dataset; if (x.ctitle) CARD.title = x.ctitle; if (x.cban) CARD.banner = x.cban; if (x.cav) CARD.av = x.cav; if (x.cbrd) CARD.border = x.cbrd; if (x.cfx) { CARD.fx = x.cfx; confetti(['#6fe0a0', '#5cb8ff', '#ffd34d', '#f2f5f3']); } save(); renderCardSheet(); renderCard(); haptic(); return; }
+  if (el.dataset.buy) { openBuy(el.dataset.buy); return; }
+  if (el.dataset.clock) { toast('Locked. ' + el.dataset.clock + '.'); haptic('err'); return; }
   if (el.dataset.wedit) { wEdit = +el.dataset.wedit; openSheet('@witem'); return; }
   if (el.dataset.wswap) { const it = ACTIVE && ACTIVE.items[wEdit], x = LI[el.dataset.wswap]; if (!it || !x) return; wMod(() => { ACTIVE.items[wEdit] = {k: 'lift', id: x.id, name: x.n, sets: it.sets, reps: it.reps, w: lastW(x.id), pct: 0, c: '#5cb8ff', done: []}; }, 'Swapped in ' + x.n + '.'); closeSheet(); haptic(); return; }
   if (el.dataset.wpick) { const x = LI[el.dataset.wpick]; if (!x || !ACTIVE) return; wMod(() => { ACTIVE.items.push({k: 'lift', id: x.id, name: x.n, sets: 3, reps: x.std ? '5' : '8–12', w: lastW(x.id), pct: 0, c: '#5cb8ff', done: []}); }, x.n + ' added.'); closeSheet(); haptic(); return; }
@@ -2663,6 +3061,10 @@ document.addEventListener('click', e => {
   else if (a === 'bkfile') saveBackupFile();
   else if (a === 'allruns') openSheet('@runs');
   else if (a === 'stats') openSheet('@stats');
+  else if (a === 'card') openSheet('@card');
+  else if (a === 'shop') { if ($('#modal').classList.contains('on')) closeModal(); openSheet('@shop'); }
+  else if (a === 'buyok') doBuy();
+  else if (a === 'equip') { equipItem(buyId); closeModal(); }
   else if (a === 'shstats') shareStats();
   else if (a === 'shgo') doShare();
   else if (a === 'shsave') { if (DLNS && shareFile) DLNS.save({filename: shareFile.name, data: shareFile}).then(() => toast('Image saved.')).catch(e => { if (!e || e.code !== 'declined') toast('Could not save the image here.'); }); }
@@ -2690,7 +3092,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.w !== undefined && ACTIVE) { const it = ACTIVE.items[+t.dataset.w]; if (it) { const v = parseFloat(t.value); it.w = v >= 0 ? fromU(v) : null; save(); } } });
-document.addEventListener('input', e => { const id = e.target.id; if (id === 'waq') { wAddQ = e.target.value; renderWAdd(); return; } if (id === 'wreps') { const it = ACTIVE && ACTIVE.items[wEdit], v = e.target.value.trim(); if (it && v) { it.reps = v.slice(0, 24); save(); renderWork(); } return; } if (id === 'pct') renderPres(); else if (id === 'pcdist') { const v = parseFloat(e.target.value); pcD = v > 0 ? v * DU() : 0; document.querySelectorAll('[data-pcd]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.pcd - pcD) < 1))); renderPres(); } else if (id === 'lw') { const p = $('#plates'); if (p) p.innerHTML = platesHTML(fromU(parseFloat(e.target.value) || 0)); } });
+document.addEventListener('input', e => { const id = e.target.id; if (id === 'cname') { CARD.name = e.target.value.slice(0, 24); save(); renderCard(); return; } if (id === 'waq') { wAddQ = e.target.value; renderWAdd(); return; } if (id === 'wreps') { const it = ACTIVE && ACTIVE.items[wEdit], v = e.target.value.trim(); if (it && v) { it.reps = v.slice(0, 24); save(); renderWork(); } return; } if (id === 'pct') renderPres(); else if (id === 'pcdist') { const v = parseFloat(e.target.value); pcD = v > 0 ? v * DU() : 0; document.querySelectorAll('[data-pcd]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.pcd - pcD) < 1))); renderPres(); } else if (id === 'lw') { const p = $('#plates'); if (p) p.innerHTML = platesHTML(fromU(parseFloat(e.target.value) || 0)); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkUpdate(); if (TRK && TRK.seg && $('#trk').classList.contains('on')) { lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { try { restoreCode(String(fr.result || '')); } catch (err) { toast('That file did not work. Pick an Ascend backup file.'); } }; fr.readAsText(e.target.files[0]); } });
 document.addEventListener('change', e => { if (e.target.id === 'pldist') { const v = parseFloat(e.target.value); PROF.goal = v > 0 ? v * DU() : 0; if (!sample) dirty = true; save(); renderHome(); renderRun(); const w = $('#plweek'); if (w) w.innerHTML = planWeekHTML(); } });
@@ -2729,6 +3131,7 @@ if (saved && Array.isArray(saved.m)) apply(saved); else loadSample();
 try {
 if (ACTIVE && ACTIVE.rest && ACTIVE.rest.end < Date.now()) ACTIVE.rest = null;
 if (BD === null && !sample) { checkBadges(); save(); }
+memo(() => syncPass(false));
 trkLoad();
 setTab(wide() ? 'tree' : 'home');
 renderAll();
