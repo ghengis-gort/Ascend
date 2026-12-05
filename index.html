@@ -1800,8 +1800,8 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.05-1';
-let updShown = false, updReady = false;
+const BUILD = '2026.12.05-2';
+let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
   try { const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== BUILD) { updShown = true; updReady = true; const u = $('#upd'); u.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => u.classList.add('on'))); setTimeout(() => u.classList.remove('on'), 15000); if (cur === '@set') renderSettings(); } } catch (e) {}
@@ -1821,6 +1821,7 @@ window.addEventListener('unhandledrejection', () => {});
 function backupFileName() { return 'Ascend backup ' + dk(new Date()) + '.txt'; }
 async function saveBackupFile() {
   const code = backupCode(), file = new File([code], backupFileName(), {type: 'text/plain'});
+  if (DLNS) { try { await DLNS.save({filename: backupFileName(), data: code}); LBK = dk(new Date()); save(); if (cur === '@set') renderSettings(); toast('Backup saved. Keep that file somewhere safe.'); } catch (e) { if (!e || e.code !== 'declined') toast('Could not save the file here. Copy the backup code instead.'); } return; }
   try {
     if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'Ascend backup'}); }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -1903,7 +1904,7 @@ async function openShare(kind, d) {
     const box = $('#shbox'); if (!box) return;
     box.innerHTML = `<img class="shimg" src="${url}" alt="Share card preview">`;
     const can = navigator.canShare && navigator.canShare({files: [shareFile]}), b = $('#shgo');
-    if (can) { b.disabled = false; } else { b.outerHTML = `<a class="btn c" href="${url}" download="${shareFile.name}">Download</a>`; $('#shmsg').textContent = 'Download it, or press and hold the picture to save it.'; }
+    if (can) { b.disabled = false; } else if (DLNS) { b.disabled = false; b.textContent = 'Save image'; b.dataset.act = 'shsave'; $('#shmsg').textContent = 'Save it, then post it from your photos.'; } else { b.outerHTML = `<a class="btn c" href="${url}" download="${shareFile.name}">Download</a>`; $('#shmsg').textContent = 'Download it, or press and hold the picture to save it.'; }
   } catch (e) { const box = $('#shbox'); if (box) box.innerHTML = '<p class="none">Could not make the card on this device.</p>'; }
 }
 async function doShare() { if (!shareFile) return; try { await navigator.share({files: [shareFile]}); } catch (e) {} }
@@ -2550,6 +2551,7 @@ async function connect() {
   if (!framed) return;
   for (let i = 0; i < 8 && !(window.claude && typeof window.claude.use === 'function'); i++) await sleep(400);
   if (!(window.claude && typeof window.claude.use === 'function')) return;
+  try { window.claude.use('downloads').then(x => { DLNS = x || null; }).catch(() => {}); } catch (e) {}
   try {
     const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
     if (!db || !user) return;
@@ -2663,6 +2665,7 @@ document.addEventListener('click', e => {
   else if (a === 'stats') openSheet('@stats');
   else if (a === 'shstats') shareStats();
   else if (a === 'shgo') doShare();
+  else if (a === 'shsave') { if (DLNS && shareFile) DLNS.save({filename: shareFile.name, data: shareFile}).then(() => toast('Image saved.')).catch(e => { if (!e || e.code !== 'declined') toast('Could not save the image here.'); }); }
   else if (a === 'shrank') { if (lastUp) { closeModal(); shareRank(lastUp); } }
   else if (a === 'shbadge') { const b = BADGES.find(x => x[0] === el.dataset.id); if (b) shareBadge(b); }
   else if (a === 'runshare') { const r = RUNS[runEdit]; if (r) shareRun(r); }
