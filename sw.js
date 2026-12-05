@@ -1,5 +1,5 @@
 // Ascend offline support: keeps the app working with no signal.
-const CACHE = 'ascend-v8';
+const CACHE = 'ascend-v9';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -43,4 +43,18 @@ self.addEventListener('fetch', e => {
       return hit || net;
     })));
   }
+});
+
+// Reminders: show the daily notification sent by the server.
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = {body: e.data ? e.data.text() : ''}; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Ascend', {body: d.body || '', icon: './icon-192.png', badge: './icon-192.png', tag: 'ascend-daily'}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    const w = list.find(c => 'focus' in c);
+    return w ? w.focus() : self.clients.openWindow('./');
+  }));
 });

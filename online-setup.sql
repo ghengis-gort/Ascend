@@ -1,4 +1,4 @@
--- Ascend online: friends and leaderboards.
+-- Ascend online: friends, leaderboards, accounts and reminders.
 -- One-time setup: open your Supabase project, go to SQL Editor, paste this whole file and press Run.
 -- Safe to run again later; it only creates what is missing and refreshes the functions.
 --
@@ -214,3 +214,233 @@ grant execute on function public.asc_friends(uuid, text) to anon, authenticated;
 grant execute on function public.asc_board(uuid, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.asc_hype(uuid, text, text) to anon, authenticated;
 grant execute on function public.asc_delete(uuid, text) to anon, authenticated;
+
+-- ============================================================
+-- Accounts: save all progress and sign in on a new phone.
+-- Passwords are stored as bcrypt hashes. Sign-ins get a random token, stored hashed.
+-- ============================================================
+create table if not exists public.accounts (
+  username text primary key,
+  pass_hash text not null,
+  data jsonb not null default '{}'::jsonb,
+  rev integer not null default 0,
+  fails integer not null default 0,
+  locked_until timestamptz,
+  data_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.acct_sessions (
+  token_hash text primary key,
+  username text not null references public.accounts(username) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.accounts enable row level security;
+alter table public.acct_sessions enable row level security;
+revoke all on public.accounts, public.acct_sessions from anon, authenticated;
+
+create or replace function public.asc_acct_auth(p_user text, p_token text) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select exists (select 1 from public.acct_sessions where username = lower(trim(coalesce(p_user, ''))) and token_hash = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex'));
+$$;
+
+create or replace function public.asc_acct_token(p_user text) returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare t text := encode(extensions.gen_random_bytes(24), 'hex');
+begin
+  insert into public.acct_sessions (token_hash, username) values (encode(extensions.digest(t, 'sha256'), 'hex'), p_user);
+  delete from public.acct_sessions where username = p_user and token_hash not in (select token_hash from public.acct_sessions where username = p_user order by created_at desc limit 8);
+  return t;
+end $$;
+
+create or replace function public.asc_acct_create(p_user text, p_pass text) returns jsonb
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare u text := lower(trim(coalesce(p_user, '')));
+begin
+  if u !~ '^[a-z0-9_]{3,20}$' then return jsonb_build_object('err', 'name'); end if;
+  if length(coalesce(p_pass, '')) < 8 or length(p_pass) > 200 then return jsonb_build_object('err', 'pass'); end if;
+  begin
+    insert into public.accounts (username, pass_hash) values (u, extensions.crypt(p_pass, extensions.gen_salt('bf', 10)));
+  exception when unique_violation then return jsonb_build_object('err', 'taken');
+  end;
+  return jsonb_build_object('ok', true, 'user', u, 'token', public.asc_acct_token(u), 'rev', 0);
+end $$;
+
+create or replace function public.asc_acct_login(p_user text, p_pass text) returns jsonb
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare u text := lower(trim(coalesce(p_user, ''))); a public.accounts;
+begin
+  select * into a from public.accounts where username = u for update;
+  if not found then perform extensions.crypt(coalesce(p_pass, ''), extensions.gen_salt('bf', 10)); return jsonb_build_object('err', 'wrong'); end if;
+  if a.locked_until is not null and a.locked_until > now() then
+    return jsonb_build_object('err', 'locked', 'mins', ceil(extract(epoch from (a.locked_until - now())) / 60));
+  end if;
+  if a.pass_hash <> extensions.crypt(coalesce(p_pass, ''), a.pass_hash) then
+    update public.accounts set fails = case when fails + 1 >= 5 then 0 else fails + 1 end,
+      locked_until = case when fails + 1 >= 5 then now() + interval '15 minutes' else null end where username = u;
+    return jsonb_build_object('err', 'wrong');
+  end if;
+  update public.accounts set fails = 0, locked_until = null where username = u;
+  return jsonb_build_object('ok', true, 'user', u, 'token', public.asc_acct_token(u), 'rev', a.rev, 'data', a.data, 'at', a.data_at);
+end $$;
+
+-- newer data from the account, if the account is ahead of p_rev
+create or replace function public.asc_acct_pull(p_user text, p_token text, p_rev integer) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare a public.accounts;
+begin
+  if not public.asc_acct_auth(p_user, p_token) then return jsonb_build_object('err', 'auth'); end if;
+  select * into a from public.accounts where username = lower(trim(p_user));
+  if a.rev > coalesce(p_rev, 0) then return jsonb_build_object('ok', true, 'rev', a.rev, 'at', a.data_at, 'data', a.data); end if;
+  return jsonb_build_object('ok', true, 'rev', a.rev, 'at', a.data_at);
+end $$;
+
+-- save progress; refuses with 'conflict' if another phone saved since p_base, unless p_force
+create or replace function public.asc_acct_push(p_user text, p_token text, p_data jsonb, p_base integer, p_force boolean) returns jsonb
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare a public.accounts;
+begin
+  if not public.asc_acct_auth(p_user, p_token) then return jsonb_build_object('err', 'auth'); end if;
+  if p_data is null or jsonb_typeof(p_data) <> 'object' or octet_length(p_data::text) > 4000000 then return jsonb_build_object('err', 'big'); end if;
+  select * into a from public.accounts where username = lower(trim(p_user)) for update;
+  if not coalesce(p_force, false) and a.rev <> coalesce(p_base, -1) then return jsonb_build_object('err', 'conflict', 'rev', a.rev, 'at', a.data_at); end if;
+  update public.accounts set data = p_data, rev = a.rev + 1, data_at = now() where username = a.username;
+  return jsonb_build_object('ok', true, 'rev', a.rev + 1);
+end $$;
+
+create or replace function public.asc_acct_logout(p_user text, p_token text) returns text
+language sql volatile security definer set search_path = public, extensions as $$
+  delete from public.acct_sessions where username = lower(trim(coalesce(p_user, ''))) and token_hash = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  select 'ok';
+$$;
+
+create or replace function public.asc_acct_delete(p_user text, p_pass text) returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare u text := lower(trim(coalesce(p_user, ''))); a public.accounts;
+begin
+  select * into a from public.accounts where username = u;
+  if not found or a.pass_hash <> extensions.crypt(coalesce(p_pass, ''), a.pass_hash) then return 'wrong'; end if;
+  delete from public.accounts where username = u;
+  return 'ok';
+end $$;
+
+revoke execute on function public.asc_acct_auth(text, text) from public, anon, authenticated;
+revoke execute on function public.asc_acct_token(text) from public, anon, authenticated;
+grant execute on function public.asc_acct_create(text, text) to anon, authenticated;
+grant execute on function public.asc_acct_login(text, text) to anon, authenticated;
+grant execute on function public.asc_acct_pull(text, text, integer) to anon, authenticated;
+grant execute on function public.asc_acct_push(text, text, jsonb, integer, boolean) to anon, authenticated;
+grant execute on function public.asc_acct_logout(text, text) to anon, authenticated;
+grant execute on function public.asc_acct_delete(text, text) to anon, authenticated;
+
+-- ============================================================
+-- Reminders: web push notifications.
+-- The ascend-push Edge Function sends them; this schedule calls it every hour.
+-- The VAPID keys are made by the function the first time it runs and kept in asc_config.
+-- ============================================================
+create table if not exists public.asc_config (k text primary key, v text not null);
+create table if not exists public.push_subs (
+  id uuid primary key,
+  secret_hash text not null,
+  endpoint text not null unique,
+  sub jsonb not null,
+  tz text not null default 'America/Chicago',
+  hour integer not null default 7,
+  plan jsonb not null default '{}'::jsonb,
+  streak integer not null default 0,
+  last_day text not null default '',
+  sent_day text not null default '',
+  updated_at timestamptz not null default now()
+);
+alter table public.asc_config enable row level security;
+alter table public.push_subs enable row level security;
+revoke all on public.asc_config, public.push_subs from anon, authenticated;
+insert into public.asc_config (k, v) values ('push_secret', encode(extensions.gen_random_bytes(24), 'hex')) on conflict (k) do nothing;
+
+-- public key for the app to subscribe with (null until the function has run once)
+create or replace function public.asc_push_key() returns text
+language sql stable security definer set search_path = public as $$ select v from public.asc_config where k = 'vapid_public'; $$;
+
+create or replace function public.asc_push_save(p_id uuid, p_secret text, p_sub jsonb, p_tz text, p_hour integer, p_plan jsonb, p_streak integer, p_last text) returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare tz text := coalesce(p_tz, 'America/Chicago'); ep text := p_sub ->> 'endpoint'; h text := encode(extensions.digest(coalesce(p_secret, ''), 'sha256'), 'hex');
+begin
+  if length(coalesce(p_secret, '')) < 20 then raise exception 'secret too short'; end if;
+  if ep is null or ep !~ '^https://' or length(ep) > 1000 or octet_length(p_sub::text) > 4000 then raise exception 'bad subscription'; end if;
+  begin perform now() at time zone tz; exception when others then tz := 'America/Chicago'; end;
+  if p_plan is null or jsonb_typeof(p_plan) <> 'object' or octet_length(p_plan::text) > 6000 then p_plan := '{}'::jsonb; end if;
+  if exists (select 1 from public.push_subs where id = p_id and secret_hash <> h) then raise exception 'not allowed'; end if;
+  delete from public.push_subs where endpoint = ep and id <> p_id;
+  p_hour := greatest(0, least(23, coalesce(p_hour, 7)));
+  insert into public.push_subs (id, secret_hash, endpoint, sub, tz, hour, plan, streak, last_day, sent_day)
+  values (p_id, h, ep, p_sub, tz, p_hour, p_plan, greatest(0, coalesce(p_streak, 0)), left(coalesce(p_last, ''), 10),
+    case when extract(hour from now() at time zone tz) >= p_hour then to_char(now() at time zone tz, 'YYYY-MM-DD') else '' end)
+  on conflict (id) do update set endpoint = excluded.endpoint, sub = excluded.sub, tz = excluded.tz, hour = excluded.hour, plan = excluded.plan, streak = excluded.streak, last_day = excluded.last_day, sent_day = excluded.sent_day, updated_at = now();
+  return 'ok';
+end $$;
+
+-- keep tomorrow's message current without subscribing again
+create or replace function public.asc_push_state(p_id uuid, p_secret text, p_plan jsonb, p_streak integer, p_last text) returns text
+language plpgsql volatile security definer set search_path = public, extensions as $$
+begin
+  if p_plan is null or jsonb_typeof(p_plan) <> 'object' or octet_length(p_plan::text) > 6000 then p_plan := '{}'::jsonb; end if;
+  update public.push_subs set plan = p_plan, streak = greatest(0, coalesce(p_streak, 0)), last_day = left(coalesce(p_last, ''), 10), updated_at = now()
+  where id = p_id and secret_hash = encode(extensions.digest(coalesce(p_secret, ''), 'sha256'), 'hex');
+  return case when found then 'ok' else 'gone' end;
+end $$;
+
+create or replace function public.asc_push_delete(p_id uuid, p_secret text) returns text
+language sql volatile security definer set search_path = public, extensions as $$
+  delete from public.push_subs where id = p_id and secret_hash = encode(extensions.digest(coalesce(p_secret, ''), 'sha256'), 'hex');
+  select 'ok';
+$$;
+
+-- for the Edge Function only (it passes the schedule's secret)
+create or replace function public.asc_push_vapid(p_cron text, p_pub text, p_priv text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_cron is distinct from (select v from public.asc_config where k = 'push_secret') then raise exception 'not allowed'; end if;
+  if p_pub is not null and p_priv is not null and not exists (select 1 from public.asc_config where k = 'vapid_private') then
+    insert into public.asc_config (k, v) values ('vapid_public', p_pub), ('vapid_private', p_priv) on conflict (k) do nothing;
+  end if;
+  return jsonb_build_object('pub', (select v from public.asc_config where k = 'vapid_public'), 'priv', (select v from public.asc_config where k = 'vapid_private'));
+end $$;
+
+-- who gets a reminder this hour, and what it says; marks them as sent for today
+create or replace function public.asc_push_due(p_cron text) returns table (endpoint text, sub jsonb, title text, body text)
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_cron is distinct from (select v from public.asc_config where k = 'push_secret') then raise exception 'not allowed'; end if;
+  return query
+  with due as (
+    select s.id, s.endpoint as ep, s.sub as sb, s.streak, s.last_day, to_char(now() at time zone s.tz, 'YYYY-MM-DD') as today, s.plan ->> to_char(now() at time zone s.tz, 'YYYY-MM-DD') as todo
+    from public.push_subs s
+    where extract(hour from now() at time zone s.tz) >= s.hour and s.sent_day <> to_char(now() at time zone s.tz, 'YYYY-MM-DD')
+  ), msg as (
+    select d.*, case when d.last_day = d.today then null
+      when d.streak > 1 then 'Keep your ' || d.streak || '-day streak'
+      when d.todo is not null then 'Today in Ascend' else null end as t,
+      case when d.last_day = d.today then null
+      when d.streak > 1 then coalesce('Today: ' || d.todo || '.', 'One workout or run keeps it alive.')
+      else d.todo end as b
+    from due d
+  ), mark as (
+    update public.push_subs p set sent_day = m.today from msg m where p.id = m.id returning p.id
+  )
+  select m.ep, m.sb, m.t, m.b from msg m where m.t is not null and m.b is not null;
+end $$;
+
+create or replace function public.asc_push_gone(p_cron text, p_endpoint text) returns text
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_cron is distinct from (select v from public.asc_config where k = 'push_secret') then raise exception 'not allowed'; end if;
+  delete from public.push_subs where endpoint = p_endpoint;
+  return 'ok';
+end $$;
+
+grant execute on function public.asc_push_key() to anon, authenticated;
+grant execute on function public.asc_push_save(uuid, text, jsonb, text, integer, jsonb, integer, text) to anon, authenticated;
+grant execute on function public.asc_push_state(uuid, text, jsonb, integer, text) to anon, authenticated;
+grant execute on function public.asc_push_delete(uuid, text) to anon, authenticated;
+grant execute on function public.asc_push_vapid(text, text, text) to anon, authenticated;
+grant execute on function public.asc_push_due(text) to anon, authenticated;
+grant execute on function public.asc_push_gone(text, text) to anon, authenticated;

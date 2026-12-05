@@ -285,6 +285,50 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .pl-how{min-height:34px;margin-top:4px;font-size:14px;color:var(--mute)}
 .gbtn{width:100%;margin:2px 0 14px;gap:9px}
 .gbtn svg{width:18px;height:18px;flex:none}
+.xstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.xstats b{display:block;font:800 22px var(--num);color:var(--ink)}
+.xstats small{color:var(--mute);font-size:12.5px}
+.xch{margin-top:12px}
+.xch small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.xch .sp-x{fill:var(--mute);font-size:9px}
+.xch .xb{fill:#ff8a5c}
+.yoy{display:grid;gap:6px;margin-top:12px}
+.yo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card2);text-align:left;color:inherit;width:100%}
+.yo b{display:block;font-size:15px}.yo small{color:var(--mute);font-size:13px}
+.yo i{font-style:normal;font-weight:800;font-size:13.5px;white-space:nowrap}
+.yo i.up{color:#6fe0a0}.yo i.dn{color:#ff8a8a}
+.li .mt{text-align:right;display:grid;gap:2px;justify-items:end}
+.li .mt b{font:800 16px var(--num)}
+.li .mt i{font-style:normal;font-size:11.5px;font-weight:800;color:#ff8a5c;text-transform:uppercase;letter-spacing:.05em}
+.mini.medal.p1{background:#ffd45c;color:#3a2a00}.mini.medal.p2{background:#d6dde6;color:#222}.mini.medal.p3{background:#d99a5c;color:#2a1600}
+.xempty b{font-size:17px}
+.splits{display:grid;gap:7px}
+.spl{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.spl span{color:var(--mute)}
+.spl i{height:10px;border-radius:6px;background:color-mix(in srgb,#ff8a5c 55%,var(--card2))}
+.spl i.f{background:#ff8a5c}
+.spl b{font:700 15px var(--num)}
+.lab2{font-weight:500;color:var(--mute);font-size:12.5px;margin-left:4px}
+.painask{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--card2);color:var(--mute);font-size:15px}
+.painask b{color:#ff8a8a;font-size:14px}
+.painbox{margin-top:10px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#ff6b81 9%,var(--card2));border:1px solid color-mix(in srgb,#ff6b81 30%,transparent)}
+.painbox>b{display:block;font-size:15px;margin-bottom:6px}
+.pa-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0}
+.pa-row b{display:block;font-size:15px}.pa-row small{color:var(--mute);font-size:13px}
+.pa-row .opt{min-height:38px;padding:0 12px;font-size:13.5px}
+.pa-warn{margin-top:8px;font-size:13.5px;line-height:1.4;color:#ffb4b4}
+.pa-tip{margin-top:6px;font-size:13.5px;color:var(--mute)}
+.bodyw{margin-top:10px;padding:8px 0;border-radius:16px;background:var(--card2)}
+.body{display:block;width:100%;max-width:340px;margin:0 auto}
+.bfig{fill:none;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.bfig circle,.bfig .tor{fill:color-mix(in srgb,var(--ink) 22%,transparent);stroke:none}
+.bf-t{fill:var(--mute);font-size:11px;font-weight:700}
+.bspot{fill:color-mix(in srgb,#ff6b81 30%,transparent);stroke:#ff6b81;stroke-width:1.5;cursor:pointer}
+.bspot.on{fill:#ff6b81;stroke:#fff;stroke-width:2}
+.pa-sel{text-align:center;margin-top:8px;font-weight:800;font-size:16px}
+.pa-lv{display:grid;gap:6px}
+.pa-lv .opt{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;text-align:left}
+.pa-lv .opt small{color:var(--mute);font-size:13px;font-weight:500}
 .ok{color:var(--brand);font-weight:600}
 textarea{width:100%;margin-top:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:16px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
 
@@ -947,6 +991,8 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <p class="bsub" id="rsub"></p>
   <div class="card" id="rweek"></div>
   <div class="row"><button class="btn c" data-act="trkopen" style="--c:#ff8a5c;flex:1">Start a run</button><button class="btn ghost" data-act="logrun">Log a run</button></div>
+  <h2 class="sec">Cross country season <span id="xsub"></span></h2>
+  <div id="xseason"></div>
   <h2 class="sec">Race times</h2>
   <div class="list" id="revents"></div>
   <h2 class="sec">Training paces</h2>
@@ -1380,6 +1426,7 @@ let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, re
 let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
 let obStep = 0, PICK = new Set(), obFrom = 'start';
 const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0};
+let MEETS = [], PAIN = [];
 let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign({}, PDEF);
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
 const PLDEF = {days: 6, long: 5, focus: 'base', gear: 'gym'};
@@ -1413,6 +1460,8 @@ function loadSample() {
   GOAL = {n: 'District meet', d: dk(dayOff(23)), m: 5000, t: 1140}; CARD = {name: 'Alex', title: 'century', banner: 'synth', av: 'sky', border: 'neon', fx: 'neon'}; UNL = ['bn:stripes', 'av:sky', 'ti:grinder', 'bn:aurora']; OWN = ['bn:synth', 'br:neon', 'fx:neon']; SPENT = [];
   SHOES = [{id: 'sx1', n: 'Daily trainers', base: 140 * 1609.34, ret: false, def: true}, {id: 'sx2', n: 'Spikes', base: 30 * 1609.34, ret: false, def: false}];
   SESS = [[dk(dayOff(-9)), 'push', 18], [dk(dayOff(-5)), 'pull', 17], [dk(dayOff(-2)), 'skills', 14]]; ACTIVE = null;
+  MEETS = [[-440, 'Season Opener', 'Lake Park', 5000, 1262, 34, 120, [392, 795, 1210]], [-412, 'Bulldog Invitational', 'Bulldog Park', 5000, 1238, 22, 150, []], [-385, 'District', 'Lake Park', 5000, 1221, 15, 90, [383, 779, 1170]], [-90, 'Season Opener', 'Lake Park', 5000, 1214, 18, 118, [378, 771, 1163]], [-69, 'Bulldog Invitational', 'Bulldog Park', 5000, 1199, 12, 160, [372, 760, 1150]], [-48, 'Tiger Classic', 'Tiger Creek', 4828.03, 1102, 9, 95, [358, 731]], [-27, 'District', 'Lake Park', 5000, 1185, 6, 92, [365, 748, 1136]]].map(([o, n, c, m, t, pl, fl, sp], i) => ({id: 'smt' + i, d: dk(dayOff(o)), n, c, m, t, pl, fl, sp, note: ''}));
+  PAIN = [];
   sample = true;
 }
 
@@ -2086,8 +2135,9 @@ function renderSettings() {
 <section class="set"><h3>Put Ascend on your phone</h3>${inst}</section>
 <section class="set"><h3>Your profile</h3><p class="none">Used for strength ranks, units and your running goal.</p>${profHTML(false)}<div class="row" style="margin-top:12px"><button class="btn" data-act="profsave">Save profile</button></div></section>
 <section class="set"><h3>Backup</h3><p class="none">A backup holds all your skills, runs, lifts and badges. Use it to move to a new phone or to stay safe if you delete the app.</p>${backupMeta()}<div class="row" style="margin-top:10px"><button class="btn" data-act="bkfile">Save backup file</button><button class="btn ghost" data-act="copycode">Copy backup code</button></div><input type="file" id="bkin" accept=".txt,.json,text/plain,application/json" hidden><textarea id="code" rows="3" placeholder="Paste a backup code here" aria-label="Backup code"></textarea><div class="row"><button class="btn ghost" data-act="restore">Restore from code</button><button class="btn ghost" data-act="bkload">Restore from file</button></div></section>
+${acctSetHTML()}${pushSetHTML()}
 <section class="set"><h3>Your tree</h3><div class="row"><button class="btn ghost" data-act="setup">Redo quick setup</button>${sample ? '' : `<button class="btn ghost danger" data-act="reset">${resetArm ? 'Tap again to erase everything' : 'Reset progress'}</button>`}</div></section>
-${updReady ? '<section class="set"><h3>Update ready</h3><p class="none">A newer version of Ascend is waiting.</p><div class="row"><button class="btn c" data-act="update">Update now</button></div></section>' : ''}<section class="set"><h3>About</h3><p class="none">Ascend 5.1: ${SKILLS.length} calisthenics skills, ${LIFTS.length} ranked lifts, ${ALLEX.length} gym exercises, ${RUNEV.length} race distances and ${guideList().length} how-to guides. ${storageMsg()}</p></section>`;
+${updReady ? '<section class="set"><h3>Update ready</h3><p class="none">A newer version of Ascend is waiting.</p><div class="row"><button class="btn c" data-act="update">Update now</button></div></section>' : ''}<section class="set"><h3>About</h3><p class="none">Ascend 6.0: ${SKILLS.length} calisthenics skills, ${LIFTS.length} ranked lifts, ${ALLEX.length} gym exercises, ${RUNEV.length} race distances and ${guideList().length} how-to guides. ${storageMsg()}</p></section>`;
 }
 function openSheet(id) {
   if (!id.startsWith('@') && !SK[id]) return;
@@ -2199,7 +2249,7 @@ function setTab(t) {
   if (t === 'run') renderRun();
   window.scrollTo(0, 0); $('#topbar').classList.remove('on');
 }
-function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@card') renderCardSheet(); else if (cur === '@shop') renderShop(); else if (cur === '@friend') renderFriendSheet(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else if (cur === '@how') renderHowSheet(); else if (cur === '@guides') renderGuides(); else renderSheet(); }
+function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@card') renderCardSheet(); else if (cur === '@shop') renderShop(); else if (cur === '@friend') renderFriendSheet(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else if (cur === '@how') renderHowSheet(); else if (cur === '@meet') renderMeetSheet(); else if (cur === '@acct') renderAcctSheet(); else if (cur === '@acctc') renderAcctConf(); else if (cur === '@acctdel') renderAcctDel(); else if (cur === '@pain') renderPainSheet(); else if (cur.startsWith('@course:')) renderCourseSheet(cur.slice(8)); else if (cur.startsWith('@season:')) renderSeasonSheet(+cur.slice(8)); else if (cur === '@guides') renderGuides(); else renderSheet(); }
 function renderAll() { memo(() => { renderHome(); renderTreeHead(); drawTree(true); renderPaths(); renderWork(); renderGym(); renderRun(); renderCur(); }); }
 
 // units, strength and running maths
@@ -2325,6 +2375,7 @@ function planDay(k) {
   if (d.t === 'Q' && hard && !runsOn(k).length) { const e = days.find(x => x.t === 'E'); d.t = 'E'; d.m = e ? e.m : d.m; d.adj = 'You ran hard yesterday, so today is easy instead of a workout.'; }
   const rd = rdyOf(k);
   if (rd && rdyPct(rd) < 34 && !runsOn(k).length) { if (d.t === 'Q' || d.t === 'P') { const e = days.find(x => x.t === 'E'); d.t = 'E'; d.m = e ? e.m : d.m; d.adj = 'Readiness is low today, so this is an easy run. Hard days work best when you are recovered.'; } else if (d.t === 'L') { d.m = Math.round(d.m * .75 / DU() * 2) / 2 * DU(); d.adj = 'Readiness is low, so the long run is a bit shorter today.'; } if (['runner', 'bwrunner', 'legs', 'push', 'pull'].includes(d.w)) d.w = 'mobility'; }
+  painAdjust(d, k);
   return d;
 }
 function runKind(d) { if (d.t === 'X') return 'Race'; if (d.t === 'P') return 'Intervals'; return d.t === 'Q' ? (['tempo', 'cruise', 'progress'].includes(d.wo) ? 'Tempo' : 'Intervals') : d.t === 'L' ? 'Long' : 'Easy'; }
@@ -2373,7 +2424,7 @@ function renderPlan() {
   const foot = `<div class="pl-foot"><span>${wt.src === 'default' ? 'Using ' + fmtD(wt.m) + ' a week. Set yours' : `<b>${Math.round(done / DU() * 10) / 10} ${PROF.dist}</b> of ${fmtD(wt.m)} this week`}</span><button data-act="plan">Edit plan</button></div>`;
   const G = goalOn(), gdays = G ? daysTo(G.d) : -1;
   const gbar = G && gdays >= 0 ? `<button class="gbar" data-act="plan"><span class="gd">${gdays === 0 ? '!' : gdays}<small>${gdays === 0 ? 'Today' : gdays === 1 ? 'day' : 'days'}</small></span><span><b>${gdays === 0 ? 'Race day' : 'Until ' + (G.n ? escH(G.n) : 'your race')}</b><small>${distName(G.m)}${G.t ? ` · goal ${fmtT(G.t)} (${fmtPace(G.t / G.m)})` : ''}${gdays > 0 ? ' · ' + pDate(G.d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : ''}</small></span></button>` : '';
-  $('#plan').innerHTML = gbar + (isT ? rdyHTML() : '') + strip + head + runBox + workBox + foot;
+  $('#plan').innerHTML = gbar + (isT ? rdyHTML() + painHTML() : '') + strip + head + runBox + workBox + foot;
 }
 function planWeekHTML() {
   const tk = dk(new Date());
@@ -2419,7 +2470,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.05-8';
+const BUILD = '2026.12.05-9';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -3088,6 +3139,169 @@ function lastAct() {
 }
 function ago(ts) { const s0 = (Date.now() - new Date(ts).getTime()) / 1000; if (!(s0 >= 0)) return ''; if (s0 < 90) return 'just now'; if (s0 < 3600) return Math.round(s0 / 60) + 'm ago'; if (s0 < 86400) return Math.round(s0 / 3600) + 'h ago'; return Math.round(s0 / 86400) + 'd ago'; }
 function queueSync(ms) { if (!ONL || !onlineReady() || sample) return; clearTimeout(syncT); syncT = setTimeout(syncOnline, ms == null ? 3000 : ms); }
+// ---------- account: save progress and sign in on a new phone ----------
+const AKEY = 'ascend-acct';
+let ACC = (() => { try { const a = JSON.parse(localStorage.getItem(AKEY) || 'null'); return a && typeof a.u === 'string' && typeof a.tok === 'string' ? a : null; } catch (e) { return null; } })();
+let acctT = 0, acctBusy = false, acctMode = 'create', acctConf = null, acctWait = false;
+const accSave = () => { try { if (ACC) localStorage.setItem(AKEY, JSON.stringify(ACC)); else localStorage.removeItem(AKEY); } catch (e) {} };
+const acctOK = () => !framed && onlineReady();
+function acctQueue() { if (!ACC || sample) return; ACC.dirty = true; accSave(); clearTimeout(acctT); acctT = setTimeout(acctPush, 4000); }
+async function acctPush(force) {
+  if (!ACC || !acctOK()) return;
+  if (acctBusy) { clearTimeout(acctT); acctT = setTimeout(acctPush, 2000); return; }
+  acctBusy = true;
+  try {
+    const r = await rpc('asc_acct_push', {p_user: ACC.u, p_token: ACC.tok, p_data: data(), p_base: ACC.rev, p_force: !!force});
+    if (r && r.ok) { ACC.rev = r.rev; ACC.dirty = false; ACC.at = Date.now(); accSave(); }
+    else if (r && r.err === 'conflict') { acctConf = r; if (cur !== '@acctc') { if (cur) closeSheet(); openSheet('@acctc'); } }
+    else if (r && r.err === 'auth') { ACC = null; accSave(); toast('You were signed out of your account. Sign in again in Settings.'); }
+    else if (r && r.err === 'big') toast('Your progress is too big to save to your account.');
+  } catch (e) {}
+  acctBusy = false; if (cur === '@set') renderSettings();
+}
+async function acctPull() {
+  if (!ACC || !acctOK() || acctBusy) return;
+  try {
+    const r = await rpc('asc_acct_pull', {p_user: ACC.u, p_token: ACC.tok, p_rev: ACC.rev});
+    if (r && r.err === 'auth') { ACC = null; accSave(); return; }
+    if (!r || !r.ok) return;
+    if (r.data && r.rev > ACC.rev) {
+      if (!ACC.dirty) { acctApply(r.data, r.rev); toast('Updated with your latest progress from your account.'); }
+      else { acctConf = r; if (cur) closeSheet(); openSheet('@acctc'); }
+    } else if (ACC.dirty) acctPush();
+  } catch (e) {}
+}
+function acctApply(d, rev) {
+  apply(d); ob = true; lsSet(data());
+  ACC.rev = rev; ACC.dirty = false; ACC.at = Date.now(); accSave();
+  closeOb(); renderAll(); if (ONL) setTimeout(syncOnline, 1500);
+}
+async function acctSubmit() {
+  if (acctWait) return;
+  const u = ($('#au').value || '').trim().toLowerCase(), p = $('#ap').value || '';
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) { toast('Usernames are 3 to 20 letters, numbers or underscores.'); haptic('err'); return; }
+  if (p.length < 8) { toast('Passwords need at least 8 characters.'); haptic('err'); return; }
+  if (acctMode === 'create' && p !== ($('#ap2').value || '')) { toast("Those passwords don't match."); haptic('err'); return; }
+  acctWait = true; const b = $('[data-act=acctsub]'); if (b) b.textContent = acctMode === 'create' ? 'Making your account…' : 'Signing in…';
+  try {
+    const r = await rpc(acctMode === 'create' ? 'asc_acct_create' : 'asc_acct_login', {p_user: u, p_pass: p});
+    if (!r || r.err) {
+      const e = r ? r.err : '';
+      toast(e === 'taken' ? 'That username is taken. Try another.' : e === 'wrong' ? "That username and password don't match." : e === 'locked' ? `Too many tries. Wait ${r.mins} min and try again.` : e === 'name' ? 'Usernames are 3 to 20 letters, numbers or underscores.' : e === 'pass' ? 'Passwords need at least 8 characters.' : 'Something went wrong. Try again.');
+      haptic('err');
+    } else {
+      ACC = {u: r.user, tok: r.token, rev: r.rev, dirty: false, at: 0};
+      if (acctMode === 'login' && r.data && Array.isArray(r.data.m)) { acctApply(r.data, r.rev); closeSheet(); toast(`Signed in as ${r.user}. Your progress is here.`); }
+      else { accSave(); closeSheet(); if (sample) { toast(`Signed in as ${r.user}. Set up your tree and it saves automatically.`); } else { await acctPush(true); toast(acctMode === 'create' ? 'Account made. Your progress is saved and keeps saving.' : `Signed in as ${r.user}.`); } }
+      haptic('win');
+    }
+  } catch (e) { toast("Couldn't reach the server. Check your connection and try again."); }
+  acctWait = false; const b2 = $('[data-act=acctsub]'); if (b2) b2.textContent = acctMode === 'create' ? 'Create account' : 'Sign in';
+}
+async function acctOut() {
+  if (!ACC) return; const a = ACC;
+  if (a.dirty) await acctPush();
+  try { await rpc('asc_acct_logout', {p_user: a.u, p_token: a.tok}); } catch (e) {}
+  ACC = null; accSave(); renderSettings(); toast('Signed out. Your progress stays on this phone.');
+}
+async function acctDelete() {
+  const p = ($('#apd').value || ''); if (!ACC || !p) { toast('Enter your password.'); return; }
+  try { const r = await rpc('asc_acct_delete', {p_user: ACC.u, p_pass: p}); if (r !== 'ok') { toast("That password isn't right."); haptic('err'); return; } } catch (e) { toast("Couldn't reach the server."); return; }
+  ACC = null; accSave(); closeSheet(); toast('Account deleted. Your progress is still on this phone.');
+}
+async function acctResolve(keepPhone) {
+  if (!ACC) return;
+  if (keepPhone) { closeSheet(); await acctPush(true); toast('Saved this phone to your account.'); return; }
+  try { const r = await rpc('asc_acct_pull', {p_user: ACC.u, p_token: ACC.tok, p_rev: -1}); if (r && r.ok && r.data) { acctApply(r.data, r.rev); closeSheet(); toast('Loaded your progress from your account.'); } } catch (e) { toast("Couldn't reach the server."); }
+}
+const agoT = t => { if (!t) return 'not yet'; const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
+function acctSetHTML() {
+  if (framed) return '<section class="set"><h3>Account</h3><p class="none">Accounts work in the Ascend app on your phone.</p></section>';
+  if (!onlineReady()) return '';
+  if (!ACC) return `<section class="set"><h3>Account</h3><p class="none">Save everything to an account so you can sign in on a new phone and never lose progress.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="acctnew">Create account</button><button class="btn ghost" data-act="acctlogin">Sign in</button></div></section>`;
+  return `<section class="set"><h3>Account</h3><p class="none">Signed in as <b style="color:var(--ink)">${escH(ACC.u)}</b>. ${ACC.dirty ? 'Saving your latest changes.' : 'Last saved ' + agoT(ACC.at) + '.'} Everything saves automatically.</p><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="acctsave">Save now</button><button class="btn ghost" data-act="acctout">Sign out</button></div><button class="lnk" data-act="acctdel" style="margin-top:8px;color:var(--mute)">Delete account</button></section>`;
+}
+function renderAcctSheet() {
+  const sh = $('#sheet'), c = acctMode === 'create'; sh.style.setProperty('--c', '#6fe0a0');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">${c ? 'Create account' : 'Sign in'}</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<p class="none">${c ? "Pick a username and a password you don't use anywhere else. Your progress saves to your account from now on." : 'Signing in puts the progress saved in your account on this phone.'}</p>
+<form id="acctf" onsubmit="return false"><div class="field" style="margin-top:12px"><label for="au">Username</label><input class="inp" id="au" type="text" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="lucas_runs"></div>
+<div class="field"><label for="ap">Password</label><input class="inp" id="ap" type="password" maxlength="200" autocomplete="${c ? 'new-password' : 'current-password'}" placeholder="At least 8 characters"></div>
+${c ? '<div class="field"><label for="ap2">Password again</label><input class="inp" id="ap2" type="password" maxlength="200" autocomplete="new-password"></div>' : ''}
+<button class="btn c" data-act="acctsub" style="width:100%;margin-top:6px">${c ? 'Create account' : 'Sign in'}</button></form>
+<button class="lnk" data-act="acctswitch" style="margin-top:12px">${c ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
+}
+function renderAcctConf() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#ffd45c');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">Two versions of your progress</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<p class="none">Your account was saved from another phone${acctConf && acctConf.at ? ' at ' + new Date(acctConf.at).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''}, and this phone has changes too. Pick the one to keep. The other one is replaced.</p>
+<div class="row" style="margin-top:14px;flex-direction:column"><button class="btn" data-act="acctkeep">Keep this phone's progress</button><button class="btn ghost" data-act="acctuse">Use the account's progress</button></div>`;
+}
+function renderAcctDel() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#ff6b81');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">Delete account</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<p class="none">This deletes the progress saved in your account. What's on this phone stays.</p>
+<div class="field" style="margin-top:12px"><label for="apd">Password</label><input class="inp" id="apd" type="password" autocomplete="current-password"></div>
+<button class="btn danger" data-act="acctdelgo" style="width:100%">Delete my account</button>`;
+}
+
+// ---------- reminders: push notifications ----------
+const PKEY = 'ascend-push';
+let PSH = (() => { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); return p && typeof p.id === 'string' && typeof p.sec === 'string' ? p : null; } catch (e) { return null; } })();
+let pushT = 0, pushWait = false;
+const pshSave = () => { try { if (PSH) localStorage.setItem(PKEY, JSON.stringify(PSH)); else localStorage.removeItem(PKEY); } catch (e) {} };
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '='.repeat((4 - s.length % 4) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const unEsc = t => String(t).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+function pushPlan() {
+  const out = {}, P = paces();
+  for (let i = 0; i < 8; i++) {
+    const k = dk(dayOff(i));
+    try { const d = i === 0 ? planDay(k) : planWeek(weekKey(k)).find(x => x.k === k); if (!d) continue; const run = d.t === 'R' ? '' : unEsc(runPlan(d, P).title), wo = d.w ? wTitle(d.w) : ''; const t = [run, wo].filter(Boolean).join(' and '); if (t) out[k] = t.slice(0, 120); } catch (e) {}
+  }
+  return out;
+}
+function pushStateArgs() { const z = daysLogged(), tk = dk(new Date()), last = [...z].filter(k => k <= tk).sort().pop() || ''; return {p_plan: pushPlan(), p_streak: streakOf(z), p_last: last}; }
+function pushQueue() { if (!PSH || !PSH.on || sample) return; clearTimeout(pushT); pushT = setTimeout(pushState, 8000); }
+async function pushState() { if (!PSH || !PSH.on || !onlineReady()) return; try { const r = await rpc('asc_push_state', Object.assign({p_id: PSH.id, p_secret: PSH.sec}, pushStateArgs())); if (r === 'gone') { PSH.on = false; pshSave(); } } catch (e) {} }
+async function pushOn() {
+  if (pushWait) return;
+  if (!pushOK()) { toast(isIOS && !standalone() ? 'Add Ascend to your Home Screen first, then turn on reminders from the app.' : "This browser can't show reminders."); return; }
+  pushWait = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Notifications are off for Ascend. Turn them on in your phone Settings under Notifications, then try again.'); pushWait = false; return; }
+    const key = await rpc('asc_push_key', {});
+    if (!key) { toast("Reminders aren't switched on for the server yet."); pushWait = false; return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(key)});
+    PSH = PSH || {id: uuid4(), sec: rndSecret(), hour: 7}; PSH.on = true;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago';
+    await rpc('asc_push_save', Object.assign({p_id: PSH.id, p_secret: PSH.sec, p_sub: sub.toJSON(), p_tz: tz, p_hour: PSH.hour}, pushStateArgs()));
+    pshSave(); haptic('win'); toast(`Reminders on. You'll get one around ${hourName(PSH.hour)} on days you haven't trained yet.`);
+  } catch (e) { toast("Couldn't turn on reminders. Check your connection and try again."); }
+  pushWait = false; if (cur === '@set') renderSettings();
+}
+async function pushOff() {
+  if (!PSH) return;
+  try { const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) {}
+  try { await rpc('asc_push_delete', {p_id: PSH.id, p_secret: PSH.sec}); } catch (e) {}
+  PSH.on = false; pshSave(); renderSettings(); toast('Reminders off.');
+}
+async function pushHour(h) { if (!PSH) return; PSH.hour = h; pshSave(); if (PSH.on) { PSH.on = false; await pushOn(); } }
+const hourName = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+function pushSetHTML() {
+  if (framed || !onlineReady()) return '';
+  const on = PSH && PSH.on, h = PSH ? PSH.hour : 7;
+  const how = !pushOK() ? (isIOS && !standalone() ? '<p class="none" style="margin-top:6px">On iPhone, reminders work once Ascend is on your Home Screen. Open it from there to turn them on.</p>' : '<p class="none" style="margin-top:6px">This browser can\'t show reminders.</p>') : '';
+  return `<section class="set"><h3>Reminders</h3><p class="none">A daily nudge with today's run and workout, plus a heads-up before your streak breaks. No reminder on days you've already trained.</p>${how}
+<div class="field" style="margin-top:10px"><label for="phour">Time</label><select class="inp" id="phour">${[5, 6, 7, 8, 9, 12, 15, 16, 17, 18, 19, 20].map(x => `<option value="${x}"${x === h ? ' selected' : ''}>${hourName(x)}</option>`).join('')}</select></div>
+<div class="row"><button class="btn${on ? ' ghost' : ''}" data-act="${on ? 'pushoff' : 'pushon'}"${!pushOK() ? ' disabled' : ''}>${on ? 'Turn off reminders' : 'Turn on reminders'}</button></div></section>`;
+}
 async function syncOnline() {
   if (!ONL || !onlineReady() || sample || syncing) return; syncing = true;
   try {
@@ -3453,6 +3667,7 @@ function doLiftLog() {
 
 // run tab
 function renderRun() {
+  renderSeason();
   const o = overall(), P = paces();
   $('#rrank').innerHTML = `${rankBadge(o.run, 34)}<span class="rk-n" style="--rc:${RANKS[o.run].c};font-size:18px">${RANKS[o.run].n}</span>`;
   $('#rsub').textContent = o.runN ? `Your running rank is the average of your ${plural(o.runN, 'race time')}.` : 'Add a race time to get your running rank and training paces.';
@@ -3527,6 +3742,192 @@ function renderRunsSheet() {
 <div class="list" style="margin-top:6px">${html || '<p class="empty">No runs yet.</p>'}</div>`;
 }
 const shoeDist = id => { const x = SHOES.find(z => z.id === id); return (x ? x.base : 0) + RUNS.filter(r => r[6] === id).reduce((a, r) => a + r[1], 0); };
+// ---------- cross country season ----------
+const XDIST = [['5K', 5000], ['2 mi', 3218.69], ['3 mi', 4828.03], ['4K', 4000], ['6K', 6000], ['8K', 8000], ['10K', 10000]];
+const MILE = 1609.34;
+let meetEd = '', meetDist = 5000;
+const mYear = m => +m.d.slice(0, 4);
+const xName = m => { const x = XDIST.find(z => Math.abs(z[1] - m) < 5); return x ? x[0] : fmtD(m); };
+const cKey = c => String(c || '').trim().toLowerCase();
+const marks = m => { const a = []; for (let i = 1; i * MILE < m - 150; i++) a.push(i); return a; };
+function seasonYear() { const now = new Date(), y = now.getFullYear(); return MEETS.some(m => mYear(m) === y) || now.getMonth() >= 6 ? y : y - 1; }
+// best on a course for a year and distance
+function courseBest(c, y, dist) { let b = null; MEETS.forEach(m => { if (cKey(m.c) === cKey(c) && (!y || mYear(m) === y) && Math.abs(m.m - dist) < 5 && (!b || m.t < b.t)) b = m; }); return b; }
+function isCoursePR(m) { const b = courseBest(m.c, 0, m.m); return b && b.id === m.id && MEETS.filter(x => cKey(x.c) === cKey(m.c) && Math.abs(x.m - m.m) < 5).length > 1; }
+function splitsOf(m) {
+  const sp = (m.sp || []).filter(x => x > 0), out = []; let prev = 0;
+  sp.forEach((s, i) => { if (s > prev) { out.push({n: 'Mile ' + (i + 1), t: s - prev, d: MILE}); prev = s; } });
+  if (sp.length && m.t > prev) { const rest = m.m - sp.length * MILE; if (rest > 50) out.push({n: 'Last ' + (PROF.dist === 'mi' ? (rest / MILE).toFixed(2) + ' mi' : Math.round(rest) + ' m'), t: m.t - prev, d: rest}); }
+  return out;
+}
+function splitNote(m) {
+  const s = splitsOf(m).filter(x => x.d === MILE); if (s.length < 2) return '';
+  const f = s[0].t, l = s[s.length - 1].t, diff = Math.round(l - f);
+  if (Math.abs(diff) <= Math.max(4, f * .02)) return 'Even pacing. That is how the best races are run.';
+  if (diff > 0) { const slow = s.reduce((a, x) => x.t > a.t ? x : a, s[0]); return `Positive split: your last full mile was ${diff} s slower than your first. Next time, start a little more controlled and save it for ${slow.n.toLowerCase()}.`; }
+  return `Negative split: you finished ${-diff} s faster than you started. Great racing.`;
+}
+function timeChart(list) {
+  const pts = list.slice(-12), W = 320, H = 110, pad = 14, top = 16, bot = 20;
+  const v = pts.map(m => Math.abs(m.m - 5000) < 5 ? m.t : riegel(m.t, m.m, 5000)), lo = Math.min(...v), hi = Math.max(...v), span = Math.max(20, hi - lo);
+  const x = i => pts.length < 2 ? W / 2 : pad + i * (W - 2 * pad) / (pts.length - 1), y = t => top + (H - top - bot) * ((t - lo + span * .15) / (span * 1.3));
+  const line = pts.map((m, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v[i]).toFixed(1)).join(' '), bi = v.indexOf(lo);
+  return `<div class="spark xch" style="--c:#ff8a5c"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="5K times this season, best ${fmtT(lo)}">${pts.length > 1 ? `<path d="${line}" class="sp-line"/>` : ''}${pts.map((m, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v[i]).toFixed(1)}" r="${i === bi ? 6 : 4.5}" class="sp-pt${i === bi ? ' xb' : ''}"/>`).join('')}<text x="${x(bi).toFixed(1)}" y="${(y(lo) - 10).toFixed(1)}" text-anchor="middle" class="sp-t">${fmtT(pts[bi].t)}${Math.abs(pts[bi].m - 5000) < 5 ? '' : ' (' + xName(pts[bi].m) + ')'}</text>${pts.map((m, i) => `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="sp-x">${pDate(m.d).toLocaleDateString('en-US', {month: 'numeric', day: 'numeric'})}</text>`).join('')}</svg><small>${pts.some(m => Math.abs(m.m - 5000) >= 5) ? '5K times, other distances converted to 5K' : '5K times'}. Higher is faster.</small></div>`;
+}
+function meetRow(m) {
+  const pr = isCoursePR(m);
+  return `<button class="li" data-meet="${m.id}" style="--c:#ff8a5c"><span class="mini${m.pl && m.pl <= 3 ? ' medal p' + m.pl : ''}" aria-hidden="true">${m.pl ? m.pl : '·'}</span><span><b>${escH(m.n || m.c || 'Meet')}</b><small><em>${xName(m.m)}</em>${shortDate(m.d)}${m.c && m.n ? ', ' + escH(m.c) : ''}${m.pl ? `, ${ordinal(m.pl)}${m.fl ? ' of ' + m.fl : ''}` : ''}</small></span><span class="mt"><b>${fmtT(m.t)}</b>${pr ? '<i>Course PR</i>' : ''}</span></button>`;
+}
+const fmtGap = s => { s = Math.round(s); return s < 60 ? s + ' s' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+function renderSeason() {
+  const el = $('#xseason'); if (!el) return;
+  const Y = seasonYear(), cur = MEETS.filter(m => mYear(m) === Y).sort((a, b) => a.d < b.d ? -1 : 1), last = MEETS.filter(m => mYear(m) === Y - 1);
+  $('#xsub').textContent = cur.length ? Y + ' season' : '';
+  if (!MEETS.length) { el.innerHTML = `<div class="card xempty"><b>Track your cross country season</b><p class="none">Log each meet with your place, time and mile splits. Ascend keeps your PR on every course and compares you with last year on the same course.</p><button class="btn c" data-act="meetadd" style="--c:#ff8a5c;width:100%;margin-top:10px">Add a meet</button></div>`; return; }
+  const b5 = cur.filter(m => Math.abs(m.m - 5000) < 5).reduce((a, m) => !a || m.t < a.t ? m : a, null);
+  const places = cur.filter(m => m.pl), avgPl = places.length ? Math.round(places.reduce((a, m) => a + m.pl, 0) / places.length) : 0;
+  // same course, this year vs last year
+  const yoy = [];
+  [...new Set(cur.map(m => cKey(m.c)).filter(Boolean))].forEach(c => { cur.filter(m => cKey(m.c) === c).forEach(m => { const a = courseBest(m.c, Y, m.m), b = courseBest(m.c, Y - 1, m.m); if (a && b && a.id === m.id) yoy.push({c: m.c, a, b, d: b.t - a.t}); }); });
+  el.innerHTML = `<div class="card xs">
+<div class="xstats"><div><b>${cur.length}</b><small>${cur.length === 1 ? 'meet' : 'meets'}</small></div><div><b>${b5 ? fmtT(b5.t) : '–'}</b><small>season best 5K</small></div><div><b>${avgPl ? ordinal(avgPl) : '–'}</b><small>average place</small></div></div>
+${cur.length ? timeChart(cur) : `<p class="none" style="margin-top:8px">No meets yet this season.${last.length ? ` Last season: ${plural(last.length, 'meet')}.` : ''}</p>`}
+${yoy.length ? `<div class="yoy">${yoy.map(z => `<button class="yo" data-course="${escH(z.c)}"><span><b>${escH(z.c)}</b><small>${fmtT(z.a.t)} this year, ${fmtT(z.b.t)} last year</small></span><i class="${z.d >= 0 ? 'up' : 'dn'}">${z.d >= 0 ? fmtGap(z.d) + ' faster' : fmtGap(-z.d) + ' slower'}</i></button>`).join('')}</div>` : ''}
+<button class="btn c" data-act="meetadd" style="--c:#ff8a5c;width:100%;margin-top:12px">Add a meet</button></div>
+<div class="list" style="margin-top:10px">${cur.slice().reverse().map(meetRow).join('')}</div>
+${seasonsList(Y)}`;
+}
+function seasonsList(Y) {
+  const ys = [...new Set(MEETS.map(mYear))].filter(y => y !== Y).sort((a, b) => b - a);
+  const cs = {}; MEETS.forEach(m => { if (m.c) { const k = cKey(m.c); cs[k] = cs[k] || {n: m.c, k: 0}; cs[k].k++; } });
+  const cl = Object.values(cs).sort((a, b) => b.k - a.k);
+  return (cl.length ? `<p class="wnote" style="margin-top:10px">Courses: ${cl.map(c => `<button class="lnk" data-course="${escH(c.n)}">${escH(c.n)}</button>`).join(', ')}</p>` : '') + (ys.length ? `<p class="wnote">Past seasons: ${ys.map(y => `<button class="lnk" data-season="${y}">${y}</button>`).join(', ')}</p>` : '');
+}
+function renderSeasonSheet(y) {
+  const sh = $('#sheet'), L = MEETS.filter(m => mYear(m) === y).sort((a, b) => a.d < b.d ? -1 : 1); sh.style.setProperty('--c', '#ff8a5c');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sh-top"><h2 class="sh-name" id="sh-name">${y} season</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+${L.length ? timeChart(L) : ''}<div class="list" style="margin-top:10px">${L.slice().reverse().map(meetRow).join('') || '<p class="none">No meets.</p>'}</div>`;
+}
+function renderCourseSheet(c) {
+  const sh = $('#sheet'), L = MEETS.filter(m => cKey(m.c) === cKey(c)).sort((a, b) => a.d < b.d ? -1 : 1); sh.style.setProperty('--c', '#ff8a5c');
+  const ds = [...new Set(L.map(m => Math.round(m.m)))];
+  const rows = ds.map(dist => { const best = courseBest(c, 0, dist), ys = [...new Set(L.filter(m => Math.abs(m.m - dist) < 5).map(mYear))].sort((a, b) => b - a); return `<div class="std"><span>Course PR, ${xName(dist)}</span><b>${fmtT(best.t)}</b></div><p class="none" style="margin-top:4px">${shortDate(best.d)}, ${best.d.slice(0, 4)}${best.pl ? ', ' + ordinal(best.pl) + ' place' : ''}</p>${ys.length > 1 ? `<div class="yoy">${ys.map((y, i) => { const b = courseBest(c, y, dist), p = ys[i + 1] ? courseBest(c, ys[i + 1], dist) : null; return `<div class="yo"><span><b>${y}</b><small>Best ${fmtT(b.t)}</small></span>${p ? `<i class="${p.t >= b.t ? 'up' : 'dn'}">${p.t >= b.t ? fmtGap(p.t - b.t) + ' faster' : fmtGap(b.t - p.t) + ' slower'}</i>` : ''}</div>`; }).join('')}</div>` : ''}`; }).join('');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="sh-top"><span class="tag">Course</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div><h2 class="sh-name" id="sh-name">${escH(L[0] ? L[0].c : c)}</h2>
+${rows}<h3>Every race here</h3><div class="list">${L.slice().reverse().map(meetRow).join('')}</div>`;
+}
+function renderMeetSheet() {
+  const m = MEETS.find(z => z.id === meetEd), sh = $('#sheet'), tk = dk(new Date()); sh.style.setProperty('--c', '#ff8a5c');
+  const courses = [...new Set(MEETS.map(z => z.c).filter(Boolean))], sp = splitsOf(m || {}), note = m ? splitNote(m) : '';
+  const fast = sp.length > 1 ? Math.min(...sp.map(x => x.t / x.d)) : 0, slow = sp.length > 1 ? Math.max(...sp.map(x => x.t / x.d)) : 0;
+  const view = m ? `<div class="std"><span>${xName(m.m)}</span><b>${fmtT(m.t)}</b></div><p class="none" style="margin-top:4px">${fmtPace(m.t / m.m)}${m.pl ? `, ${ordinal(m.pl)} place${m.fl ? ' of ' + m.fl : ''}` : ''}${isCoursePR(m) ? ', <b style="color:var(--c)">course PR</b>' : ''}</p>
+${sp.length ? `<h3>Splits</h3><div class="splits">${sp.map(x => { const p = x.t / x.d, w = slow > fast ? 55 + 45 * (slow - p) / (slow - fast) : 100; return `<div class="spl"><span>${x.n}</span><i style="width:${w.toFixed(0)}%"${p === fast && sp.length > 1 ? ' class="f"' : ''}></i><b>${fmtGap(x.t)}</b></div>`; }).join('')}</div>${note ? `<p class="hw-note">${note}</p>` : ''}` : ''}
+${m.c ? `<button class="lnk" data-course="${escH(m.c)}" style="margin-top:8px">Every race on ${escH(m.c)} ›</button>` : ''}<h3>Edit</h3>` : '';
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">${m ? escH(m.n || m.c || 'Meet') : 'Add a meet'}</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+${view}
+<div class="field"><label for="mn">Meet name</label><input class="inp" id="mn" type="text" maxlength="50" placeholder="District meet" value="${m ? escH(m.n) : ''}"></div>
+<div class="frow"><div class="field"><label for="md">Date</label><input class="inp" id="md" type="date" max="${tk}" value="${m ? m.d : tk}"></div><div class="field"><label for="mc">Course</label><input class="inp" id="mc" type="text" maxlength="40" list="mcl" placeholder="Course or park" value="${m ? escH(m.c) : ''}"><datalist id="mcl">${courses.map(c => `<option value="${escH(c)}"></option>`).join('')}</datalist></div></div>
+<div class="field"><label>Distance</label><div class="opts">${XDIST.map(([n, v]) => `<button class="opt" data-mdist="${v}" aria-pressed="${Math.abs(v - meetDist) < 5}">${n}</button>`).join('')}</div></div>
+<div class="frow"><div class="field"><label for="mt">Time</label><input class="inp" id="mt" type="text" inputmode="decimal" data-time placeholder="17:45" value="${m ? fmtT(m.t) : ''}"></div><div class="field"><label for="mp">Place</label><input class="inp" id="mp" type="number" inputmode="numeric" min="1" max="2000" placeholder="12" value="${m && m.pl ? m.pl : ''}"></div><div class="field"><label for="mf">Runners</label><input class="inp" id="mf" type="number" inputmode="numeric" min="1" max="5000" placeholder="140" value="${m && m.fl ? m.fl : ''}"></div></div>
+<div id="msplits">${msplitsHTML(m)}</div>
+<div class="field"><label for="mnote">Notes</label><input class="inp" id="mnote" type="text" maxlength="200" placeholder="Muddy, went out too fast" value="${m && m.note ? escH(m.note) : ''}"></div>
+<div class="row" style="margin-top:12px"><button class="btn c" data-act="meetsave">${m ? 'Save' : 'Add meet'}</button>${m ? '<button class="btn ghost danger" data-act="meetdel">Delete</button>' : ''}</div>`;
+}
+function msplitsHTML(m) {
+  const mk = marks(meetDist), keep = i => { const e = $('#ms' + i); return e ? e.value : m && m.sp && m.sp[i - 1] ? fmtT(m.sp[i - 1]) : ''; };
+  return mk.length ? `<div class="field"><label>Mile splits <span class="lab2">clock time at each mile marker, optional</span></label><div class="frow">${mk.map(i => `<div class="field" style="margin:0"><input class="inp" id="ms${i}" type="text" inputmode="decimal" data-time aria-label="Time at mile ${i}" placeholder="Mile ${i}" value="${escH(keep(i))}"></div>`).join('')}</div></div>` : '';
+}
+function setMeetDist(v) { meetDist = v; document.querySelectorAll('[data-mdist]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.mdist - v) < 5))); const el = $('#msplits'); if (el) el.innerHTML = msplitsHTML(MEETS.find(z => z.id === meetEd)); }
+function openMeet(id) { const m = MEETS.find(z => z.id === id); meetEd = m ? id : ''; meetDist = m ? m.m : (MEETS.length ? MEETS[MEETS.length - 1].m : 5000); if (cur) closeSheet(); openSheet('@meet'); }
+function saveMeet() {
+  const tk = dk(new Date()), n = ($('#mn').value || '').trim().slice(0, 50), c = ($('#mc').value || '').trim().slice(0, 40), dv = $('#md').value, t = parseT($('#mt').value);
+  const pl = parseInt($('#mp').value, 10), fl = parseInt($('#mf').value, 10), note = ($('#mnote').value || '').trim().slice(0, 200);
+  if (!(t > 0)) { toast('Enter your finishing time.'); haptic('err'); return; }
+  if (!n && !c) { toast('Add the meet name or the course.'); haptic('err'); return; }
+  const d = isDK(dv) && dv <= tk ? dv : tk, sp = marks(meetDist).map(i => { const e = $('#ms' + i); const v = e ? parseT(e.value) : 0; return v > 0 && v < t ? v : 0; });
+  while (sp.length && !sp[sp.length - 1]) sp.pop();
+  if (sp.some((v, i) => v && sp.slice(0, i).some(w => w && w >= v))) { toast('Splits should go up each mile. Use the clock time at each marker.'); haptic('err'); return; }
+  const sn = snap(); let m = MEETS.find(z => z.id === meetEd); const isNew = !m;
+  if (!m) { m = {id: 'mt' + Date.now().toString(36)}; MEETS.push(m); }
+  Object.assign(m, {d, n, c, m: meetDist, t, pl: pl > 0 ? pl : 0, fl: fl > 0 && (!pl || fl >= pl) ? fl : 0, sp, note});
+  MEETS.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0); if (MEETS.length > 300) MEETS = MEETS.slice(-300);
+  let msg = isNew ? 'Meet saved.' : 'Meet updated.', up = null;
+  if (isNew && !RUNS.some(r => r[0] === d && r[3] === 'Race' && Math.abs(r[1] - meetDist) / meetDist < .05)) { RUNS.push([d, Math.round(meetDist), t, 'Race', 0, (n || c).slice(0, 300), defShoe(), '']); RUNS.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); msg += ' Added to your runs too.'; }
+  const ev = RUNEV.find(e => Math.abs(e.m - meetDist) / e.m < .02);
+  if (ev && (!PRS[ev.id] || t < PRS[ev.id])) { const b = evRank(ev); PRS[ev.id] = t; const a = evRank(ev); msg = `New ${ev.n} best: ${fmtT(t)}!`; if (a > b) up = {from: b, to: a, what: ev.n, kind: 'Race time'}; }
+  else if (c && isCoursePR(m)) msg = `Course PR on ${c}: ${fmtT(t)}!`;
+  meetEd = m.id; closeSheet(); change(); haptic('win');
+  if (up) rankUp(up, sn); else toast(msg, sn);
+}
+function deleteMeet() { const i = MEETS.findIndex(z => z.id === meetEd); if (i < 0) return; const sn = snap(); MEETS.splice(i, 1); meetEd = ''; closeSheet(); change(); toast('Meet deleted. Its run is still in your runs.', sn); }
+// ---------- pain check-in ----------
+// areas: id, name, view (f front, b back), x, y in the figure (person's right is on the viewer's left in front view)
+const PAREAS = [['shoulder', 'Shoulder', 'f', 39, 50, 1], ['wrist', 'Wrist', 'f', 27, 116, 1], ['hip', 'Hip', 'f', 47, 108, 0], ['quad', 'Quad', 'f', 48, 136, 0], ['knee', 'Knee', 'f', 47, 164, 0], ['shin', 'Shin', 'f', 46, 190, 0], ['ankle', 'Ankle', 'f', 45, 212, 0], ['foot', 'Foot or arch', 'f', 41, 229, 0],
+  ['back', 'Lower back', 'b', 60, 98, 0], ['ham', 'Hamstring', 'b', 48, 140, 0], ['itb', 'IT band, outer knee', 'b', 40, 158, 0], ['calf', 'Calf', 'b', 47, 186, 0], ['achilles', 'Achilles', 'b', 46, 210, 0], ['heel', 'Heel', 'b', 44, 229, 0], ['elbow', 'Elbow', 'b', 32, 84, 1]];
+const PLEV = [['Mild', 'I can run normally'], ['Moderate', 'It changes how I run'], ['Sharp', 'Makes me limp or stop']];
+let painSel = '', painLv = 0;
+const pArea = id => PAREAS.find(a => a[0] === id.replace(/-[lr]$/, ''));
+const pName = id => { const a = pArea(id); if (!a) return id; const s = /-l$/.test(id) ? 'Left ' : /-r$/.test(id) ? 'Right ' : ''; return s + (s ? a[1].toLowerCase() : a[1]); };
+const pUpper = id => { const a = pArea(id); return !!(a && a[5]); };
+function painActive() {
+  const tk = dk(new Date()), from = dk(new Date(Date.now() - 10 * 864e5)), by = {};
+  PAIN.forEach(e => { (by[e[1]] = by[e[1]] || []).push(e); });
+  const out = [];
+  Object.keys(by).forEach(id => {
+    const l = by[id].sort((a, b) => a[0] < b[0] ? -1 : 1), last = l[l.length - 1];
+    if (!last[2] || last[0] < from) return;
+    let i = l.length - 1; while (i > 0 && l[i - 1][2] > 0) i--;
+    const since = l[i][0], days = Math.round((pDate(tk) - pDate(since)) / 864e5) + 1, recent = l.filter(e => e[2] > 0 && e[0] >= dk(new Date(Date.now() - 6 * 864e5))).length;
+    out.push({id, lv: last[2], since, days, recent, today: last[0] === tk});
+  });
+  return out.sort((a, b) => b.lv - a.lv);
+}
+// how today's plan changes for pain; returns true if changed
+function painAdjust(d, k) {
+  if (k !== dk(new Date())) return;
+  const pa = painActive(); if (!pa.length) return;
+  const legs = pa.filter(p => !pUpper(p.id)), arms = pa.filter(p => pUpper(p.id)), ran = runsOn(k).length > 0;
+  if (legs.length && !ran) {
+    const sharp = legs.find(p => p.lv === 3), worse = legs.find(p => p.lv === 2 || p.recent >= 3), w = sharp || worse, nm = w ? pName(w.id).toLowerCase() : '';
+    if (d.t === 'X' || d.t === 'K') { if (sharp) d.adj = `You logged sharp ${nm} pain. Talk to your coach or athletic trainer before you race.`; }
+    else if (sharp && d.t !== 'R') { d.t = 'R'; d.adj = `Sharp ${nm} pain, so no run today. Rest, and if it's still sharp, swollen or making you limp, get it checked by your athletic trainer or a doctor.`; }
+    else if (worse && d.t !== 'R') { const e = d.t === 'Q' || d.t === 'P' || d.t === 'L' || d.t === 'S'; if (e) d.t = 'E'; d.m = Math.max(1609, Math.round(d.m * .7 / DU() * 2) / 2 * DU()); d.adj = `Your ${nm} has been bothering you, so today is ${e ? 'an easy run instead of a hard or long one, and ' : ''}shorter. Stop if the pain gets worse while you run.`; }
+    if ((sharp || worse) && ['runner', 'bwrunner', 'legs'].includes(d.w)) d.w = 'mobility';
+  }
+  if (arms.some(p => p.lv >= 2 || p.recent >= 3) && ['push', 'pull', 'skills', 'full', 'upper'].includes(d.w)) { d.w = legs.length ? 'mobility' : 'core'; d.adj = (d.adj ? d.adj + ' ' : '') + `Your ${pName(arms[0].id).toLowerCase()} needs a break, so today's workout skips upper-body work.`; }
+}
+function painHTML() {
+  const pa = painActive();
+  if (!pa.length) return `<button class="painask" data-act="pain"><span>Anything hurting?</span><b>Check in</b></button>`;
+  const warn = pa.some(p => p.lv === 3 || p.days >= 7);
+  return `<div class="painbox"><b>Pain check-in</b>${pa.map(p => `<div class="pa-row"><span><b>${pName(p.id)}</b><small>${PLEV[p.lv - 1][0]}, ${p.days === 1 ? 'since today' : plural(p.days, 'day')}${p.today ? '' : '. Still hurting?'}</small></span><button class="opt" data-painok="${p.id}">Better</button><button class="opt" data-painsame="${p.id}">${p.today ? 'Change' : 'Still hurts'}</button></div>`).join('')}${warn ? '<p class="pa-warn">Pain that is sharp, causes swelling or limping, or lasts a week or more is a reason to see your athletic trainer or a doctor.</p>' : '<p class="pa-tip">Your plan eases off while something hurts. Tap Better when it\'s gone.</p>'}<button class="lnk" data-act="pain" style="margin-top:4px">Something else hurts</button></div>`;
+}
+function bodySVG() {
+  const fig = (ox, v) => { const spots = PAREAS.filter(a => a[2] === v).flatMap(a => a[0] === 'back' ? [[a, '', a[3]]] : [[a, v === 'f' ? '-r' : '-l', a[3]], [a, v === 'f' ? '-l' : '-r', 120 - a[3]]]);
+    return `<g transform="translate(${ox} 0)"><g class="bfig"><circle cx="60" cy="20" r="12"/><path d="M60 32V42"/><path class="tor" d="M42 46Q60 40 78 46L74 108Q60 114 46 108Z"/><path d="M41 50L32 84L27 116"/><path d="M79 50L88 84L93 116"/><path d="M52 108L48 164L46 214L41 226"/><path d="M68 108L72 164L74 214L79 226"/></g><text x="60" y="246" text-anchor="middle" class="bf-t">${v === 'f' ? 'Front' : 'Back'}</text>${spots.map(([a, s, x]) => { const id = a[0] + s; return `<circle class="bspot${painSel === id ? ' on' : ''}" cx="${x}" cy="${a[4]}" r="6.5" data-parea="${id}" role="button" tabindex="0" aria-label="${pName(id)}"/>`; }).join('')}</g>`; };
+  return `<svg class="body" viewBox="0 0 250 252">${fig(0, 'f')}${fig(130, 'b')}</svg>`;
+}
+function renderPainSheet() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#ff6b81');
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><h2 class="sh-name" id="sh-name">What hurts?</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
+<p class="none">Tap the spot. Your plan eases off while it heals.</p>
+<div class="bodyw">${bodySVG()}</div>
+<p class="pa-sel">${painSel ? pName(painSel) : 'Nothing picked yet'}</p>
+<div class="field"><label for="psel">Or pick from a list</label><select class="inp" id="psel"><option value="">Choose a spot</option>${PAREAS.flatMap(a => a[0] === 'back' ? [a[0]] : [a[0] + '-l', a[0] + '-r']).map(id => `<option value="${id}"${painSel === id ? ' selected' : ''}>${pName(id)}</option>`).join('')}</select></div>
+<div class="field"><label>How bad is it?</label><div class="pa-lv">${PLEV.map((l, i) => `<button class="opt" data-plv="${i + 1}" aria-pressed="${painLv === i + 1}"><b>${l[0]}</b><small>${l[1]}</small></button>`).join('')}</div></div>
+<button class="btn c" data-act="painsave" style="width:100%;margin-top:12px">Save check-in</button>
+<p class="none" style="margin-top:12px;font-size:13.5px">Ascend isn't a doctor. Sharp pain, swelling, numbness or pain that lasts a week or more needs a real check from your athletic trainer or a doctor.</p>`;
+}
+function savePain() {
+  if (!painSel) { toast('Tap the spot that hurts.'); haptic('err'); return; }
+  if (!painLv) { toast('Pick how bad it is.'); haptic('err'); return; }
+  const tk = dk(new Date()), sn = snap(); PAIN = PAIN.filter(e => !(e[0] === tk && e[1] === painSel)); PAIN.push([tk, painSel, painLv]); PAIN = PAIN.slice(-300);
+  const nm = pName(painSel); painSel = ''; const lv = painLv; painLv = 0; closeSheet(); change(); haptic();
+  toast(lv === 3 ? `${nm} saved. No hard running until it settles, and get sharp pain checked.` : `${nm} saved. Today's plan is adjusted.`, sn);
+}
+function painBetter(id) { const tk = dk(new Date()), sn = snap(); PAIN = PAIN.filter(e => !(e[0] === tk && e[1] === id)); PAIN.push([tk, id, 0]); change(); haptic('win'); toast(`Glad your ${pName(id).toLowerCase()} feels better.`, sn); }
 function renderShoes() {
   const el = $('#rshoes'); if (!el) return; const lim = 400 * 1609.34, act = SHOES.filter(x => !x.ret), old = SHOES.filter(x => x.ret);
   $('#shsub').textContent = act.length ? 'Replace around 300 to 500 mi' : '';
@@ -3602,7 +4003,7 @@ function renderOb() {
   if (obStep === 0) {
     el.innerHTML = `<div class="ob-body"><div class="ob-hero"><svg class="ob-logo" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><h1 class="ob-name">Ascend</h1><p class="ob-tag">Every calisthenics skill, mapped. Rank up in six branches from your first push-up to the full planche.</p>
 <ul class="ob-feat"><li style="--c:#6fe0a0"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} calisthenics skills, every gym lift and your race times, all ranked</li><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-watch"/></svg></i>A run and a workout planned for every day, tapered into your races</li><li style="--c:#5cb8ff"><i><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></i>GPS run tracker, rest timer, daily challenges and badges</li><li style="--c:#ffd34d"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>Climb from Bronze I to Speed &amp; Strength Legend</li></ul></div></div>
-<div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button></div>`;
+<div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button>${onlineReady() && !framed ? '<button class="lnk" data-act="obacct" style="margin-top:6px">I already have an account</button>' : ''}</div>`;
     return;
   }
   if (obStep <= 6) {
@@ -3634,7 +4035,7 @@ function renderOb() {
 <div class="ob-cta"><button class="btn" data-act="obdone">Start training</button></div>`;
 }
 function finishOb(prs) {
-  if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
+  if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; MEETS = []; PAIN = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
   Object.assign(PRS, prs || {});
   M = obSet(); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
   ob = true; dirty = true; BD = null; checkBadges(); save(); renderAll();
@@ -3645,7 +4046,7 @@ function finishOb(prs) {
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
 const LS = 'calisthenics-skill-tree-v1';
 let ref = null, writing = false, again = false;
-const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL});
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN});
 function apply(d) {
   M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
   TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
@@ -3660,6 +4061,8 @@ function apply(d) {
   CARD = {name: typeof cd.name === 'string' ? cd.name.slice(0, 24) : '', title: typeof cd.title === 'string' ? cd.title : 'rookie', banner: typeof cd.banner === 'string' ? cd.banner : 'slate', av: typeof cd.av === 'string' ? cd.av : 'mint', border: typeof cd.border === 'string' ? cd.border : 'none', fx: typeof cd.fx === 'string' ? cd.fx : 'classic'};
   const on = d.onl && typeof d.onl === 'object' ? d.onl : null;
   ONL = on && typeof on.id === 'string' && /^[0-9a-f-]{36}$/i.test(on.id) && typeof on.sec === 'string' && on.sec.length >= 20 ? {id: on.id, sec: on.sec, code: typeof on.code === 'string' ? on.code.slice(0, 8) : '', global: !!on.global, hs: num(on.hs) ? on.hs : 0} : null;
+  MEETS = (Array.isArray(d.meets) ? d.meets : []).filter(x => x && typeof x.id === 'string' && okD(x.d) && num(x.m) && x.m > 0 && num(x.t) && x.t > 0).map(x => ({id: x.id.slice(0, 40), d: x.d, n: typeof x.n === 'string' ? x.n.slice(0, 50) : '', c: typeof x.c === 'string' ? x.c.slice(0, 40) : '', m: x.m, t: x.t, pl: num(x.pl) && x.pl > 0 ? Math.round(x.pl) : 0, fl: num(x.fl) && x.fl > 0 ? Math.round(x.fl) : 0, sp: Array.isArray(x.sp) ? x.sp.filter(num).slice(0, 8) : [], note: typeof x.note === 'string' ? x.note.slice(0, 200) : ''})).slice(-300);
+  PAIN = (Array.isArray(d.pain) ? d.pain : []).filter(x => Array.isArray(x) && okD(x[0]) && typeof x[1] === 'string' && pArea(x[1]) && [0, 1, 2, 3].includes(x[2])).slice(-300);
   RDY = (Array.isArray(d.rdy) ? d.rdy : []).filter(x => Array.isArray(x) && okD(x[0]) && [1, 2, 3].every(i => [0, 1, 2].includes(x[i]))).slice(-120);
   OWN = Array.isArray(d.own) ? d.own.filter(x => typeof x === 'string').slice(0, 400) : [];
   SPENT = Array.isArray(d.spent) ? d.spent.filter(x => Array.isArray(x) && typeof x[0] === 'string' && num(x[1]) && x[1] > 0).slice(0, 600) : [];
@@ -3682,7 +4085,7 @@ function apply(d) {
 }
 function lsGet() { try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 function lsSet(d) { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {} }
-function save() { if (sample) return; lsSet(data()); if (ref) push(); }
+function save() { if (sample) return; lsSet(data()); if (ref) push(); acctQueue(); pushQueue(); }
 async function push() {
   if (writing) { again = true; return; }
   writing = true;
@@ -3721,7 +4124,7 @@ function restoreCode(raw) {
 document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -3730,6 +4133,30 @@ document.addEventListener('click', e => {
   if (el.dataset.hcat) { hCat = el.dataset.hcat; renderGuideList(); return; }
   if (el.dataset.act === 'howback') { howBack(); return; }
   if (el.dataset.act === 'guides') { openSheet('@guides'); return; }
+  if (el.dataset.meet) { openMeet(el.dataset.meet); return; }
+  if (el.dataset.course) { if (cur) closeSheet(); openSheet('@course:' + el.dataset.course); return; }
+  if (el.dataset.season) { if (cur) closeSheet(); openSheet('@season:' + el.dataset.season); return; }
+  if (el.dataset.mdist) { setMeetDist(+el.dataset.mdist); return; }
+  if (el.dataset.parea) { painSel = el.dataset.parea; renderPainSheet(); haptic(); return; }
+  if (el.dataset.plv) { painLv = +el.dataset.plv; document.querySelectorAll('[data-plv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.plv === painLv))); return; }
+  if (el.dataset.painok) { painBetter(el.dataset.painok); return; }
+  if (el.dataset.painsame) { const p = painActive().find(x => x.id === el.dataset.painsame); painSel = el.dataset.painsame; painLv = p ? p.lv : 0; openSheet('@pain'); return; }
+  if (el.dataset.act === 'meetadd') { openMeet(''); return; }
+  if (el.dataset.act === 'meetsave') { saveMeet(); return; }
+  if (el.dataset.act === 'meetdel') { deleteMeet(); return; }
+  if (el.dataset.act === 'acctnew' || el.dataset.act === 'acctlogin' || el.dataset.act === 'obacct') { acctMode = el.dataset.act === 'acctnew' ? 'create' : 'login'; if (el.dataset.act === 'obacct') closeOb(); else if (cur) closeSheet(); openSheet('@acct'); setTimeout(() => { const u = $('#au'); if (u) u.focus(); }, 350); return; }
+  if (el.dataset.act === 'acctswitch') { acctMode = acctMode === 'create' ? 'login' : 'create'; renderAcctSheet(); return; }
+  if (el.dataset.act === 'acctsub') { acctSubmit(); return; }
+  if (el.dataset.act === 'acctsave') { clearTimeout(acctT); acctPush().then(() => toast(ACC && !ACC.dirty ? 'Saved to your account.' : "Couldn't save right now. It will try again.")); return; }
+  if (el.dataset.act === 'acctout') { acctOut(); return; }
+  if (el.dataset.act === 'acctdel') { closeSheet(); openSheet('@acctdel'); return; }
+  if (el.dataset.act === 'acctdelgo') { acctDelete(); return; }
+  if (el.dataset.act === 'acctkeep') { acctResolve(true); return; }
+  if (el.dataset.act === 'acctuse') { acctResolve(false); return; }
+  if (el.dataset.act === 'pushon') { pushOn(); return; }
+  if (el.dataset.act === 'pushoff') { pushOff(); return; }
+  if (el.dataset.act === 'pain') { painSel = ''; painLv = 0; openSheet('@pain'); return; }
+  if (el.dataset.act === 'painsave') { savePain(); return; }
   if (el.dataset.wt) { const t = el.dataset.wt === 'gym' ? nextGym() : el.dataset.wt; if (ACTIVE && ACTIVE.type !== t) { toast('Finish or discard the workout in progress first.'); if (tab !== 'work') setTab('work'); return; } workType = t; if (tab !== 'work') setTab('work'); else renderWork(); return; }
   if (el.dataset.set) { const [i, j] = el.dataset.set.split(':').map(Number), it = ACTIVE && ACTIVE.items[i]; if (!it) return; it.done = it.done || []; it.done[j] = !it.done[j]; el.setAttribute('aria-pressed', String(!!it.done[j])); haptic(); audio(); const left = ACTIVE.items.some(x => x.k !== 'note' && x.k !== 'run' && Array.from({length: x.sets}, (_, q) => !(x.done && x.done[q])).some(Boolean)); if (it.done[j] && left) startRest(restFor(it)); else if (!left && ACTIVE.rest) { ACTIVE.rest = null; tickRest(); } save(); return; }
   if (el.dataset.lift) { openSheet('@lift:' + el.dataset.lift); return; }
@@ -3867,10 +4294,10 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.w !== undefined && ACTIVE) { const it = ACTIVE.items[+t.dataset.w]; if (it) { const v = parseFloat(t.value); it.w = v >= 0 ? fromU(v) : null; save(); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'fcode') { e.preventDefault(); addFriend(); } });
 document.addEventListener('input', e => { const id = e.target.id; if (id === 'fcode') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== e.target.value) e.target.value = v; return; } if (id === 'cname') { CARD.name = e.target.value.slice(0, 24); save(); renderCard(); return; } if (id === 'waq') { wAddQ = e.target.value; renderWAdd(); return; } if (id === 'wreps') { const it = ACTIVE && ACTIVE.items[wEdit], v = e.target.value.trim(); if (it && v) { it.reps = v.slice(0, 24); save(); renderWork(); } return; } if (id === 'pct') renderPres(); else if (id === 'pcdist') { const v = parseFloat(e.target.value); pcD = v > 0 ? v * DU() : 0; document.querySelectorAll('[data-pcd]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.pcd - pcD) < 1))); renderPres(); } else if (id === 'lw') { const p = $('#plates'); if (p) p.innerHTML = platesHTML(fromU(parseFloat(e.target.value) || 0)); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { checkUpdate(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && TRK.seg && $('#trk').classList.contains('on')) { lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC && ACC.dirty) { clearTimeout(acctT); acctPush(); } if (document.visibilityState === 'visible') { checkUpdate(); acctPull(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && TRK.seg && $('#trk').classList.contains('on')) { lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { try { restoreCode(String(fr.result || '')); } catch (err) { toast('That file did not work. Pick an Ascend backup file.'); } }; fr.readAsText(e.target.files[0]); } });
 document.addEventListener('change', e => { if (e.target.id === 'pldist') { const v = parseFloat(e.target.value); PROF.goal = v > 0 ? v * DU() : 0; if (!sample) dirty = true; save(); renderHome(); renderRun(); const w = $('#plweek'); if (w) w.innerHTML = planWeekHTML(); } });
-document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } });
+document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } else if (e.target.id === 'phour') { pushHour(+e.target.value); } else if (e.target.id === 'psel') { painSel = e.target.value; const lv = painLv; renderPainSheet(); painLv = lv; } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if (cur) closeSheet(); return; }
   const t = e.target;
@@ -3913,6 +4340,8 @@ if (!ob) openOb(0, 'start');
 else if (TRK) trkOpen();
 window.__booted = true;
 if (ONL) setTimeout(syncOnline, 2500);
+if (ACC) setTimeout(acctPull, 1500);
+if (PSH && PSH.on) setTimeout(pushState, 5000);
 } catch (err) { crashScreen(err); }
 if (!framed) { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {} setTimeout(checkUpdate, 2500); setInterval(checkUpdate, 30 * 60 * 1000); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lastTreeW = 0; lastRadarW = 0; drawTree(); drawRadar(); });
