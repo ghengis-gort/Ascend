@@ -307,6 +307,7 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .banner.bkr{grid-template-columns:1fr}
 .bkr-b{display:flex;gap:8px;flex-wrap:wrap}
 .bkr-b .btn{flex:1;min-height:44px}
+.banner.fin{margin:4px 0 14px;border-color:rgba(255,138,92,.45);background:linear-gradient(135deg,rgba(255,138,92,.14),rgba(255,212,92,.06)),var(--card)}
 .emp p{color:var(--mute);font-size:15px;line-height:1.45;margin:0}
 .emp b{display:block;font-size:16px;margin-bottom:4px}
 .emp .btn{margin-top:10px}
@@ -739,7 +740,19 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 .trk-sm{min-height:56px;padding:0 20px;border-radius:28px;background:var(--card2);border:1px solid var(--line2);font-weight:700;font-size:16px;transition:transform .12s}
 .trk-sm.fin{background:#6fe0a0;color:#0c1311;border:0}
 .trk-sm.del{color:#ff8f8f}
-.trk-note{color:var(--mute);font-size:14px;text-align:center;line-height:1.45}
+.trk-note{color:var(--mute);font-size:14px;text-align:center;line-height:1.45;display:grid;gap:6px}
+.trk-note b{color:var(--ink)}
+.trk-lock{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;background:rgba(255,212,92,.12);border:1px solid rgba(255,212,92,.45);color:#ffd45c;font-weight:700;font-size:15px;line-height:1.35;text-align:center}
+.trk-gapn{color:#ffd45c;font-size:14px;font-weight:600;text-align:center;line-height:1.4;margin-top:-4px}
+.rgo{display:grid;gap:8px;margin-top:12px}
+.rgo .btn.tall{min-height:68px;font-size:18px}
+.rgo-n{color:var(--mute);font-size:13.5px;line-height:1.45;padding:0 2px}
+.gpsw{background:rgba(255,212,92,.09);border:1px solid rgba(255,212,92,.42);border-radius:16px;padding:12px 14px;display:grid;gap:6px;margin-top:12px}
+.gpsw>b{color:#ffd45c;font-size:16px}
+.gpsw p{font-size:14.5px;line-height:1.45}
+.gpsw .btn{justify-self:start;margin-top:4px}
+.inp.warn{border-color:rgba(255,212,92,.75)}
+.fhint{color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:10px}
 .trk-sp{display:grid;gap:6px}
 .trk-sp div{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600}
 .trk-sp b{font:700 20px var(--num)}
@@ -942,6 +955,7 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
     <button class="ibtn" data-act="stats" aria-label="Your stats" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
     <button class="ibtn" data-act="settings" aria-label="Settings" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
   </div>
+  <div id="hfin"></div>
   <button class="pcard" id="pcard" data-act="card" aria-label="Your player card and locker"></button>
   <h2 class="sec">Your ranks <span id="rksub"></span></h2>
   <div class="card brk-c" id="ranks" style="margin-top:0"></div>
@@ -1020,7 +1034,7 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <div class="bhead"><h1 class="big" id="rtt" style="color:var(--ink)">Run</h1><span id="rrank" style="display:inline-flex;align-items:center;gap:8px"></span></div>
   <p class="bsub" id="rsub"></p>
   <div class="card" id="rweek"></div>
-  <div class="row"><button class="btn c" data-act="trkopen" style="--c:#ff8a5c;flex:1">Start a run</button><button class="btn ghost" data-act="logrun">Log a run</button></div>
+  <div class="rgo" id="rgo"></div>
   <h2 class="sec">Cross country season <span id="xsub"></span></h2>
   <div id="xseason"></div>
   <h2 class="sec">Race times</h2>
@@ -1057,10 +1071,11 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 <p class="trk-plan" id="trkPlan" hidden></p>
 <div><div class="trk-time" id="trkTime">0:00</div><p class="trk-st" id="trkSt">Ready</p></div>
 <div class="trk-stats"><div><b id="trkDist">0.00</b><small id="trkDu">Miles</small></div><div><b id="trkPace">–</b><small>Pace now</small></div><div><b id="trkAvg">–</b><small>Avg pace</small></div></div>
+<p class="trk-gapn" id="trkGapN" role="status" hidden></p>
 <div class="tseg" id="trkSeg" hidden></div>
 <div class="trk-flash" id="trkFlash" aria-live="polite"></div>
 <div class="trk-btns" id="trkBtns"></div>
-<p class="trk-note" id="trkNote"></p>
+<div class="trk-note" id="trkNote"></div>
 <div class="trk-sp" id="trkSplits"></div>
 </div></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-name"></aside>
@@ -1600,6 +1615,7 @@ function renderHome() {
   const bkDue = !sample && !BKR && !LBK && !ACC && syncState !== 'cloud' && SINCE && (pDate(dk(new Date())) - pDate(SINCE)) / 864e5 >= 7;
   $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>'
     : bkDue ? `<div class="banner bkr"><div><b>Back up your progress</b><p>Everything you've logged lives only on this phone. Export a backup file${onlineReady() && !framed ? ', or create an account so it saves online' : ''}.</p></div><div class="bkr-b"><button class="btn" data-act="bkrgo">Back up now</button><button class="btn ghost" data-act="bkrno">Not now</button></div></div>` : '';
+  $('#hfin').innerHTML = !sample && TRK && TRK.fin ? `<div class="banner bkr fin"><div><b>Your run isn't saved yet</b><p>${finSum()}. Save it so it counts toward your week and streak.</p></div><div class="bkr-b"><button class="btn" data-act="trkopen">Save run</button><button class="btn ghost" data-act="findel">${finDelL()}</button></div></div>` : '';
   const z = daysLogged(), st = streakOf(z), wk = [];
   for (let i = -6; i <= 0; i++) { const d = dayOff(i); wk.push({on: z.has(dk(d)), td: i === 0, lab: 'SMTWTFS'[d.getDay()]}); }
   const n = wk.filter(d => d.on).length;
@@ -2182,7 +2198,7 @@ function closeSheet() { if (cur === '@run') runEdit = -1; cur = null; HSTK = [];
 
 // actions
 const snap = () => JSON.parse(JSON.stringify({rdy: RDY, own: OWN, spent: SPENT, card: CARD, unl: UNL, goal: GOAL, shoes: SHOES, chd: CHD, bd: BD, plan: PLAN, m: [...M], tr: [...TR], logs: LOG, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF}));
-function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; LL = x.ll || {}; RUNS = x.runs || []; PRS = x.prs || {}; SESS = x.sess || []; ACTIVE = x.act || null; PROF = x.prof || PROF; PLAN = x.plan || PLAN; CHD = x.chd || CHD; BD = x.bd || BD; SHOES = x.shoes || SHOES; GOAL = x.goal === undefined ? GOAL : x.goal; CARD = x.card || CARD; UNL = x.unl || UNL; OWN = x.own || OWN; SPENT = x.spent || SPENT; RDY = x.rdy || RDY; change(); }
+function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; LL = x.ll || {}; RUNS = x.runs || []; PRS = x.prs || {}; SESS = x.sess || []; ACTIVE = x.act || null; PROF = x.prof || PROF; PLAN = x.plan || PLAN; CHD = x.chd || CHD; BD = x.bd || BD; SHOES = x.shoes || SHOES; GOAL = x.goal === undefined ? GOAL : x.goal; CARD = x.card || CARD; UNL = x.unl || UNL; OWN = x.own || OWN; SPENT = x.spent || SPENT; RDY = x.rdy || RDY; if (x.trk && !TRK) { TRK = x.trk; trkSave(); } change(); }
 let lastSweep = false;
 function change() {
   LVC.t = 0; if (!sample) dirty = true;
@@ -2439,7 +2455,7 @@ function renderPlan() {
   const r = runPlan(d, P), rl = runsOn(k), RHK = {R: '', X: 'race', K: 'shakeout', P: 'prep', L: 'long', C: 'recovery', S: 'strides'}, rhk = d.t === 'Q' ? (HOWR[d.wo] ? d.wo : 'tempo') : d.t in RHK ? RHK[d.t] : 'easy';
   let ract = '';
   if (rl.length) ract = `<div class="pl-done"><i>${CK}</i>${rl.length > 2 ? `${plural(rl.length, 'run')}, ${fmtD1(rl.reduce((a, x) => a + x[1], 0))} in all` : rl.map(x => `${fmtD(x[1])} in ${fmtT(x[2])}`).join(', ')}</div>`;
-  else if (isT && d.t !== 'R') ract = `<button class="btn c" data-act="trkopen">${TRK ? 'Back to your run' : 'Start run'}</button><button class="btn ghost" data-act="planrun" style="flex:0 0 auto">Log it</button>`;
+  else if (isT && d.t !== 'R') ract = TRK ? `<button class="btn c" data-act="trkopen">${TRK.fin ? 'Save your run' : 'Back to your run'}</button>` : '<button class="btn c" data-act="planrun">Log run</button><button class="btn ghost" data-act="trkopen" style="flex:0 0 auto">Track live</button>';
   else if (past && d.t !== 'R') ract = '<div class="pl-done miss"><i>–</i>Not logged</div>';
   const runBox = `<div class="pl-it" style="--c:${d.t === 'R' ? '#9daba5' : '#ff8a5c'}"><span class="pl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-watch"/></svg></span><div><span class="pl-k">Run${r.k ? ' · ' + r.k : ''}</span><b>${r.title}</b><p>${r.p}</p>${d.adj ? `<p class="adj">${d.adj}</p>` : ''}${rhk ? `<button class="lnk pl-how" data-how="r:${rhk}">How to run it</button>` : ''}</div>${ract ? `<div class="pl-act">${ract}</div>` : ''}</div>`;
   // workout
@@ -2501,7 +2517,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.06-4';
+const BUILD = '2026.12.06-5';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -2940,16 +2956,20 @@ function tickRest() {
 
 // ---------- live run tracker ----------
 const TK = 'ascend-trk';
-let TRK = null, trkWatch = null, trkLock = null, trkT = 0, trkDel = false, flashT = 0, runRoute = '';
+let TRK = null, trkWatch = null, trkLock = null, trkT = 0, trkDel = false, flashT = 0, runRoute = '', lockSt = '', lockBusy = false, lockRe = 0, unhT = 0, finDel = false, finDelT = 0, runFromTrk = false, runPreD = '';
+// a gap is 20+ seconds of running with no usable GPS fix (signal lost, screen locked, app in the background)
+const GAPMS = 20000, GPSL = {ok: 'GPS ready', weak: 'Weak GPS', wait: 'Finding GPS', off: 'No GPS', denied: 'GPS blocked'};
 function trkSave() { try { if (TRK) localStorage.setItem(TK, JSON.stringify(TRK)); else localStorage.removeItem(TK); } catch (e) {} }
-function trkLoad() { try { const t = JSON.parse(localStorage.getItem(TK) || 'null'); if (t && typeof t.acc === 'number' && typeof t.m === 'number') TRK = Object.assign({sp: [], rc: [], gps: 'wait'}, t); } catch (e) {} }
+function trkLoad() { try { const t = JSON.parse(localStorage.getItem(TK) || 'null'); if (t && typeof t.acc === 'number' && typeof t.m === 'number') { TRK = Object.assign({sp: [], rc: [], gps: 'wait'}, t); const f = TRK.fin; if (f && !(typeof f.m === 'number' && typeof f.t === 'number' && isDK(f.d))) TRK.fin = null; } } catch (e) {} }
 const trkMs = () => TRK ? TRK.acc + (TRK.seg ? Date.now() - TRK.seg : 0) : 0;
 function hav(a, b) { const R = 6371000, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r, x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); }
 function trkOpen() {
+  if (TRK && TRK.fin) { openFin(); return; }
   if (!TRK) { const d0 = planDay(dk(new Date())); TRK = {acc: 0, seg: null, m: 0, last: null, sp: [], rc: [], gps: 'wait', go: false, rt: [], gw: d0.t === 'Q' && GW[d0.wo] ? d0.wo : d0.t === 'P' ? 'prep' : '', gi: 0, g0: 0, gm: 0, pd: ['R', 'X'].includes(d0.t) ? 0 : d0.m, ez: ['E', 'L', 'C', 'S', 'K'].includes(d0.t)}; }
   trkDel = false;
   $('#trk').classList.add('on'); document.body.classList.add('lock');
-  gpsStart(); if (TRK.seg) lockOn(); renderTrk(); trkTick();
+  if (lockSt !== 'no') lockSt = '';
+  trkUnhide(); gpsStart(); lockOn(); renderTrk(); trkTick();
 }
 function trkClose() { gpsStop(); lockOff(); clearTimeout(trkT); $('#trk').classList.remove('on'); if (!cur && !$('#modal').classList.contains('on') && !$('#ob').classList.contains('on')) document.body.classList.remove('lock'); }
 function gpsStart() {
@@ -2958,8 +2978,74 @@ function gpsStart() {
   try { trkWatch = navigator.geolocation.watchPosition(onPos, er => { if (!TRK) return; TRK.gps = er && er.code === 1 ? 'denied' : TRK.gps === 'ok' ? 'weak' : 'off'; renderTrk(); }, {enableHighAccuracy: true, maximumAge: 0, timeout: 30000}); } catch (e) { TRK.gps = 'off'; }
 }
 function gpsStop() { if (trkWatch !== null) { try { navigator.geolocation.clearWatch(trkWatch); } catch (e) {} trkWatch = null; } }
-async function lockOn() { try { if ('wakeLock' in navigator && !trkLock && document.visibilityState === 'visible') { trkLock = await navigator.wakeLock.request('screen'); trkLock.addEventListener('release', () => { trkLock = null; }); } } catch (e) {} }
-function lockOff() { try { if (trkLock) trkLock.release(); } catch (e) {} trkLock = null; }
+const trkOn = () => $('#trk').classList.contains('on');
+// keep the screen awake while the tracker is open; ask again if the phone drops it
+async function lockOn() {
+  if (!('wakeLock' in navigator)) { lockSt = 'no'; trkNote(); return; }
+  if (trkLock || lockBusy || document.visibilityState !== 'visible' || !trkOn()) return;
+  lockBusy = true;
+  try { const s = await navigator.wakeLock.request('screen'); if (trkOn() && !trkLock) { trkLock = s; lockSt = 'on'; s.addEventListener('release', lockLost); } else s.release().catch(() => {}); }
+  catch (e) { lockSt = 'err'; }
+  lockBusy = false; trkNote();
+}
+function lockLost() { trkLock = null; if (!TRK || !trkOn()) return; lockSt = 'err'; if (document.visibilityState === 'visible' && Date.now() - lockRe > 5000) { lockRe = Date.now(); setTimeout(lockOn, 800); } trkNote(); }
+function lockOff() { const s = trkLock; trkLock = null; if (s) { try { s.removeEventListener('release', lockLost); s.release().catch(() => {}); } catch (e) {} } }
+// time the screen was off or Ascend was in the background while running
+function trkUnhide() {
+  if (!TRK || !TRK.hid) return; const s = (Date.now() - TRK.hid) / 1000; TRK.hid = 0;
+  if (TRK.seg && s >= 10) { TRK.gh = (TRK.gh || 0) + s; unhT = Date.now(); trkFlash(`Screen was off for ${clock(s)}`); }
+  trkSave();
+}
+// close an open gap when the run is paused or finished
+function gapClose() { if (!TRK || TRK.lu == null) return; const g = TRK.acc - TRK.lu; if (g >= GAPMS && hasGPS()) { TRK.gn = (TRK.gn || 0) + 1; TRK.gs = (TRK.gs || 0) + g / 1000; } TRK.lu = null; }
+function gapInfo() {
+  const n = TRK.gn || 0, s = Math.round(TRK.gs || 0), j = TRK.gj || 0, hs = Math.round(TRK.gh || 0), T = TRK.acc / 1000, mm = TRK.m - (TRK.gc || 0), Tm = T - s;
+  let est = 0; if (n && Tm >= 60 && mm >= 200) { const e = mm + mm / Tm * s; if (e - TRK.m >= 80) est = Math.round(e); }
+  return {n, s, j, h: hs, est, w: n > 0 || j >= 3};
+}
+const setH = (el, x) => { if (el && el._h !== x) { el._h = x; el.innerHTML = x; } };
+function trkNote() {
+  const el = $('#trkNote'); if (!TRK || !el) return;
+  const g = TRK.gps, started = TRK.acc > 0 || TRK.seg;
+  if (g === 'denied' || g === 'off') { setH(el, `<p>${g === 'denied' ? 'Location is blocked, so this works as a stopwatch. Allow location for Ascend in your phone settings to track distance, or add it when you finish.' : 'GPS is not available here, so this works as a stopwatch. Add your distance when you finish.'}</p>`); return; }
+  const lock = lockSt === 'err' ? '<button class="trk-lock" data-act="trklock">Your screen may lock and stop GPS. Tap here to keep it on.</button>'
+    : `<p>${lockSt === 'no' ? '<b>Your phone may lock itself and stop GPS.</b> Turn off Auto-Lock in Settings for your run, and keep Ascend open.'
+      : lockSt === 'on' ? "<b>Your screen will stay on.</b> Don't lock your phone or switch apps: GPS stops when Ascend isn't on screen."
+      : '<b>Keep your screen on and Ascend open.</b> GPS stops if your phone locks or you switch apps.'}</p>`;
+  setH(el, (!started && TRK.gw ? `<p>Guided ${GW[TRK.gw]}: the coach calls out every rep, recovery and pace.</p>` : '') + lock + (!started ? `<p>You get a split every ${PROF.dist === 'km' ? 'kilometer' : 'mile'}.</p>` : ''));
+}
+// GPS pill and the "no GPS" line, checked every tick so a silent GPS shows up
+function trkLive() {
+  if (!TRK) return;
+  const lost = TRK.seg && TRK.lu != null && hasGPS() ? trkMs() - TRK.lu : 0, st = lost > 10000, g = TRK.gps;
+  const pl = $('#trkGps'), cls = 'trk-gps ' + (st ? 'wait' : g), lab = st && g === 'ok' ? 'GPS lost' : GPSL[g] || '';
+  if (pl.className !== cls || pl.textContent !== lab) { pl.className = cls; pl.innerHTML = '<i></i>' + lab; }
+  const gl = $('#trkGapN'), c = clock(lost / 1000);
+  const txt = st ? (g === 'wait' ? `Still finding GPS (${c}). Distance starts when it connects.` : `No GPS for ${c}. Keep going, and fix the distance when you finish if it's short.`)
+    : (TRK.acc > 0 || TRK.seg) && TRK.gs >= 1 ? `GPS missed ${clock(TRK.gs)} so far. You can fix the distance when you finish.` : '';
+  if (gl.textContent !== txt) gl.textContent = txt; gl.hidden = !txt;
+}
+// a finished live run stays here until it is saved or discarded
+function openFin() { const f = TRK && TRK.fin; if (!f) return; runPre = f.m; runPreT = f.t; runRoute = f.rt || ''; runPreD = f.d; if (f.ty) runType = f.ty; openRunForm(null, true); }
+const finSum = () => { const f = TRK.fin, ago = f.d === dk(new Date()) ? '' : f.d === dk(dayOff(-1)) ? ', yesterday' : ', ' + shortDate(f.d); return (f.m ? `${fmtD(f.m)} in ${clock(f.t)}` : `${clock(f.t)} of running`) + ago; };
+const finWarn = () => !!(TRK && TRK.fin && TRK.fin.m && TRK.fin.g && TRK.fin.g.w);
+const finDelL = () => finDel ? 'Tap again to discard' : 'Discard run';
+function finWarnHTML() {
+  const f = TRK && TRK.fin; if (!f) return '';
+  if (!f.m) return '<p class="fhint">Add the distance you ran. The time is from your live run.</p>';
+  if (!finWarn()) return '<p class="fhint">Distance and time are from your live run. Change them if your watch says otherwise.</p>';
+  const g = f.g, bits = [];
+  if (g.n) bits.push(g.n === 1 ? `GPS lost you for ${clock(g.s)}.` : `GPS lost you ${g.n} times, ${clock(g.s)} in total.`);
+  if (g.h >= 10) bits.push(`Your screen was off or Ascend was closed for ${clock(g.h)}.`);
+  if (g.j >= 3) bits.push(`${g.j} GPS jumps were left out.`);
+  return `<div class="gpsw" role="note"><b>Check your distance</b><p>${bits.join(' ')}</p><p>GPS measured <b>${fmtD(f.m)}</b>. If you know the real distance, change it below.</p>${g.est ? `<button class="btn ghost sm" data-act="gpsfill" data-m="${g.est}">Fill gaps at your pace: ${fmtD(g.est)}</button>` : ''}</div>`;
+}
+function renderRgo() {
+  const el = $('#rgo'); if (!el) return;
+  el.innerHTML = TRK && TRK.fin ? `<button class="btn c tall" data-act="trkopen" style="--c:#ff8a5c">Save your run<small>${finSum()}, not saved yet</small></button><button class="btn ghost danger" data-act="findel">${finDelL()}</button>`
+    : TRK ? '<button class="btn c tall" data-act="trkopen" style="--c:#ff8a5c">Back to your run<small>Your live run is still going</small></button>'
+    : '<button class="btn c tall" data-act="logrun" style="--c:#ff8a5c">Log a run<small>Distance, time, date and shoes</small></button><button class="btn ghost" data-act="trkopen">Track a run live</button><p class="rgo-n">Live tracking uses GPS. Keep Ascend open with the screen on: if your phone locks, GPS stops and the distance comes up short.</p>';
+}
 function onPos(p) {
   if (!TRK) return;
   const c = p.coords, pt = [c.latitude, c.longitude], t = p.timestamp || Date.now(), was = TRK.gps;
@@ -2967,10 +3053,14 @@ function onPos(p) {
   if (!TRK.seg) { TRK.last = null; if (was !== TRK.gps) renderTrk(); return; }
   if (c.accuracy > 40) { if (was !== TRK.gps) renderTrk(); return; }
   const ms = TRK.acc + Math.max(0, Math.min(Date.now(), t) - TRK.seg);
+  const gap = TRK.lu != null && ms - TRK.lu >= GAPMS ? ms - TRK.lu : 0;
+  if (TRK.lu == null || ms > TRK.lu) TRK.lu = ms;
+  if (gap) { TRK.gn = (TRK.gn || 0) + 1; TRK.gs = (TRK.gs || 0) + gap / 1000; if (Date.now() - unhT > 5000) trkFlash(`GPS back after ${clock(gap / 1000)}`); trkSave(); trkLive(); }
   if (!TRK.last) { TRK.last = [pt[0], pt[1], t, ms]; (TRK.rt = TRK.rt || []).push([+pt[0].toFixed(5), +pt[1].toFixed(5)]); trkSave(); return; }
   const d = hav(TRK.last, pt), dt = Math.max(.001, (t - TRK.last[2]) / 1000);
   if (d < 3) return;
-  if (d / dt > 12) { TRK.last = [pt[0], pt[1], t, ms]; return; }
+  if (d / dt > 12) { if (d >= 25) TRK.gj = (TRK.gj || 0) + 1; TRK.last = [pt[0], pt[1], t, ms]; return; }
+  if (gap) TRK.gc = (TRK.gc || 0) + d;
   const m0 = TRK.m, ms0 = TRK.last[3] == null ? ms : TRK.last[3];
   TRK.m += d; TRK.last = [pt[0], pt[1], t, ms];
   { const rt = TRK.rt = TRK.rt || [], lp = rt[rt.length - 1]; if (!lp || hav(lp, pt) >= 12) { rt.push([+pt[0].toFixed(5), +pt[1].toFixed(5)]); if (rt.length > 1500) TRK.rt = rt.filter((_, i) => i % 2 === 0); } }
@@ -2993,16 +3083,14 @@ function trkNums() {
   const np = nowPace(); $('#trkPace').textContent = np ? clock(np * u) : '–';
   $('#trkAvg').textContent = TRK.m > 50 ? clock(ms / 1000 / TRK.m * u) : '–';
 }
-function trkTick() { clearTimeout(trkT); if (!TRK || !$('#trk').classList.contains('on')) return; checkSeg(); trkNums(); renderSeg(); trkT = setTimeout(trkTick, 500); }
+function trkTick() { clearTimeout(trkT); if (!TRK || !$('#trk').classList.contains('on')) return; checkSeg(); trkNums(); renderSeg(); trkLive(); trkT = setTimeout(trkTick, 500); }
 function renderSplits() {
   const sp = TRK.sp.map((v, i) => v - (i ? TRK.sp[i - 1] : 0)), best = Math.min(...sp), nm = PROF.dist === 'km' ? 'Km' : 'Mile';
   $('#trkSplits').innerHTML = sp.length ? sp.map((v, i) => `<div class="${sp.length > 1 && v === best ? 'fast' : ''}"><span>${nm} ${i + 1}</span><b>${clock(v / 1000)}</b></div>`).join('') : '';
 }
 function renderTrk() {
   if (!TRK) return;
-  const started = TRK.acc > 0 || TRK.seg, run = !!TRK.seg, g = TRK.gps;
-  $('#trkGps').className = 'trk-gps ' + g;
-  $('#trkGps').innerHTML = '<i></i>' + {ok: 'GPS ready', weak: 'Weak GPS', wait: 'Finding GPS', off: 'No GPS', denied: 'GPS blocked'}[g];
+  const started = TRK.acc > 0 || TRK.seg, run = !!TRK.seg;
   $('#trkDu').textContent = PROF.dist === 'km' ? 'Kilometers' : 'Miles';
   $('#trkSt').textContent = run ? 'Running' : started ? 'Paused' : 'Ready';
   const tk = dk(new Date()), d = planDay(tk), pl = $('#trkPlan');
@@ -3011,10 +3099,7 @@ function renderTrk() {
   const vo = $('#trkVo'); vo.setAttribute('aria-pressed', String(voiceOn())); vo.textContent = voiceOn() ? 'Voice on' : 'Voice off';
   const gw = $('#trkGw'); gw.hidden = !!started; if (!started) gw.innerHTML = [['', 'Free run']].concat(Object.keys(GW).map(k => [k, GW[k]])).map(([k, n]) => `<button class="opt" data-tgw="${k}" aria-pressed="${(TRK.gw || '') === k}">${n}</button>`).join('');
   renderSeg();
-  $('#trkNote').textContent = g === 'denied' ? 'Location is blocked, so this works as a stopwatch. Allow location for Ascend in your phone settings to track distance, or add it when you finish.'
-    : g === 'off' ? 'GPS is not available here, so this works as a stopwatch. Add your distance when you finish.'
-    : !started ? (TRK.gw ? `Guided ${GW[TRK.gw]}: the coach calls out every rep, recovery and pace. ` : '') + 'Keep Ascend open while you run. Your screen stays on and every ' + (PROF.dist === 'km' ? 'kilometer' : 'mile') + ' gets a split.' : '';
-  renderSplits(); trkNums();
+  trkNote(); trkLive(); renderSplits(); trkNums();
 }
 
 // ---------- voice coach, guided workouts and routes ----------
@@ -3478,7 +3563,7 @@ function renderChal() {
   const k = dk(new Date()), cs = chalFor(k), n = cs.filter(c => c.done).length, sw = CHD.some(x => x[0] === k && x[1] === 'sweep');
   $('#chal').innerHTML = `<div class="ch-sw"><b>${n} of 3</b><span class="bar"><i style="width:${(n / 3 * 100).toFixed(0)}%"></i></span><span>${sw ? 'Clean sweep! +30 XP' : 'All 3: +30 XP'}</span></div>` + cs.map(c => {
     const col = c.id === 'run' ? '#ff8a5c' : c.id === 'work' ? wColor(c.w) : '#ffd45c';
-    const attr = c.man ? `data-chal="${c.id}" aria-pressed="${c.done}"` : c.done ? 'disabled' : c.id === 'run' ? 'data-act="trkopen"' : `data-pw="${c.w}"`;
+    const attr = c.man ? `data-chal="${c.id}" aria-pressed="${c.done}"` : c.done ? 'disabled' : c.id === 'run' ? (TRK ? 'data-act="trkopen"' : 'data-act="planrun"') : `data-pw="${c.w}"`;
     const hk = c.man ? CHG[c.id.slice(2)] : '';
     return `<div class="chw"><button class="ch${c.done ? ' done' : ''}" ${attr} style="--c:${col}"><span class="ch-c">${c.done ? CK : ''}</span><span><b>${c.n}</b><small>${c.s}</small></span><span class="xp">${c.man ? '+15' : c.done ? '' : 'Go ›'}</span></button>${hk ? `<button class="ch-how" data-how="k:${hk}" aria-label="How to do ${c.n}">How</button>` : ''}</div>`;
   }).join('');
@@ -3725,7 +3810,7 @@ function doLiftLog() {
 
 // run tab
 function renderRun() {
-  renderSeason();
+  renderSeason(); renderRgo();
   const o = overall(), P = paces();
   $('#rrank').innerHTML = `${rankBadge(o.run, 34)}<span class="rk-n" style="--rc:${RANKS[o.run].c};font-size:18px">${RANKS[o.run].n}</span>`;
   $('#rsub').textContent = o.runN ? `Your running rank is the average of your ${plural(o.runN, 'race time')}.` : 'Add a race time to get your running rank and training paces.';
@@ -3748,7 +3833,9 @@ const EFF = [[2, 'Easy', '#6fd3ff'], [4, 'Steady', '#6fe0a0'], [6, 'Moderate', '
 const effOf = v => v ? EFF.reduce((a, e) => Math.abs(e[0] - v) < Math.abs(a[0] - v) ? e : a, EFF[0]) : null;
 const isDK = k => typeof k === 'string' && /^\d{4}-\d\d-\d\d$/.test(k);
 const defShoe = () => { const a = SHOES.filter(x => !x.ret); return (a.find(x => x.def) || a[a.length - 1] || {}).id || ''; };
-function openRunForm(ix) {
+function openRunForm(ix, fromTrk) {
+  runFromTrk = ix == null && !!fromTrk && !!(TRK && TRK.fin); finDel = false;
+  if (!runFromTrk) { runPreD = ''; if (ix == null) runRoute = ''; }
   if (ix != null && RUNS[ix]) { const r = RUNS[ix]; runEdit = ix; runType = r[3]; runEff = r[4] || 0; runShoe = r[6] || ''; }
   else { runEdit = -1; runEff = 0; runShoe = defShoe(); }
   runFresh = true; openSheet('@run');
@@ -3761,14 +3848,14 @@ function renderRunForm() {
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">${ed ? 'Edit run' : 'Log a run'}</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 ${(ed && ed[7]) || (!ed && runRoute) ? `<div class="rtv">${routeSVG(ed ? ed[7] : runRoute, 340, 200).replace('<svg ', '<svg style="width:100%;height:auto;display:block" ')}</div>` : ''}
-<div class="frow"><div class="field"><label for="rd">Distance (${PROF.dist})</label><input class="inp" id="rd" type="number" inputmode="decimal" min="0" step="any" placeholder="3.1" value="${vD !== null ? vD : ed ? Math.round(ed[1] / DU() * 100) / 100 : runPre ? Math.round(runPre / DU() * 100) / 100 : ''}"></div><div class="field"><label for="rtm">Time</label><input class="inp" id="rtm" type="text" inputmode="decimal" data-time placeholder="25:30" autocomplete="off" value="${vT !== null ? vT : ed ? clock(ed[2]) : runPreT ? clock(runPreT) : ''}"></div></div>
-<div class="field"><label for="rdate">Date</label><input class="inp" id="rdate" type="date" max="${tk}" value="${vDate !== null ? vDate : ed ? ed[0] : tk}"></div>
+${!ed && runFromTrk ? finWarnHTML() : ''}<div class="frow"><div class="field"><label for="rd">Distance (${PROF.dist})</label><input class="inp${!ed && runFromTrk && finWarn() ? ' warn' : ''}" id="rd" type="number" inputmode="decimal" min="0" step="any" placeholder="3.1" value="${vD !== null ? vD : ed ? Math.round(ed[1] / DU() * 100) / 100 : runPre ? Math.round(runPre / DU() * 100) / 100 : ''}"></div><div class="field"><label for="rtm">Time</label><input class="inp" id="rtm" type="text" inputmode="decimal" data-time placeholder="25:30" autocomplete="off" value="${vT !== null ? vT : ed ? clock(ed[2]) : runPreT ? clock(runPreT) : ''}"></div></div>
+<div class="field"><label for="rdate">Date</label><input class="inp" id="rdate" type="date" max="${tk}" value="${vDate !== null ? vDate : ed ? ed[0] : runPreD && runPreD <= tk ? runPreD : tk}"></div>
 <div class="field"><label>Type</label><div class="opts">${RTYPES.map(t => `<button class="opt" data-rtype="${t}" aria-pressed="${runType === t}">${t}</button>`).join('')}</div></div>
 <div class="field"><label>How hard did it feel?</label><div class="opts">${EFF.map(([v, n]) => `<button class="opt" data-reff="${v}" aria-pressed="${runEff === v}">${n}</button>`).join('')}</div></div>
 ${shoes.length ? `<div class="field"><label>Shoes</label><div class="opts">${shoes.map(x => `<button class="opt" data-rshoe="${x.id}" aria-pressed="${runShoe === x.id}">${escH(x.n)}</button>`).join('')}<button class="opt" data-rshoe="-" aria-pressed="${!runShoe}">None</button></div></div>` : ''}
 <div class="field"><label for="rnote">Notes</label><textarea class="inp" id="rnote" rows="2" maxlength="300" placeholder="Route, weather, how your legs felt">${escH(vN !== null ? vN : ed ? ed[5] || '' : '')}</textarea></div>
 ${ed ? '' : '<p class="none" style="margin-top:4px">Log a race at an exact distance like a mile or 5K and it updates your best time automatically.</p>'}
-<div class="row" style="margin-top:12px"><button class="btn c" data-act="runsave">${ed ? 'Save changes' : 'Save run'}</button>${ed ? `<button class="btn ghost" data-act="runshare">Share</button><button class="btn ghost danger" data-act="rundel">Delete</button>` : ''}</div>`
+<div class="row" style="margin-top:12px"><button class="btn c" data-act="runsave">${ed ? 'Save changes' : 'Save run'}</button>${ed ? `<button class="btn ghost" data-act="runshare">Share</button><button class="btn ghost danger" data-act="rundel">Delete</button>` : runFromTrk ? `<button class="btn ghost danger" data-act="findel">${finDelL()}</button>` : ''}</div>`
   runFresh = false;
 }
 function doRunSave() {
@@ -3779,7 +3866,8 @@ function doRunSave() {
   if (editing) RUNS[runEdit] = row; else RUNS.push(row);
   RUNS.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0); RUNS = RUNS.slice(-600);
   { let k = 0; for (let i = RUNS.length - 1; i >= 0; i--) if (RUNS[i][7]) { k++; if (k > 40) RUNS[i][7] = ''; } }
-  runPre = 0; runPreT = 0; runEdit = -1; runRoute = '';
+  if (!editing && runFromTrk && TRK && TRK.fin) { sn.trk = JSON.parse(JSON.stringify(TRK)); TRK = null; trkSave(); }
+  runPre = 0; runPreT = 0; runEdit = -1; runRoute = ''; runPreD = ''; runFromTrk = false;
   let msg = editing ? 'Run updated.' : `Run saved. ${fmtPace(t / m)}.`, up = null;
   if (runType === 'Race') { const ev = RUNEV.find(e => Math.abs(e.m - m) / e.m < .02); if (ev && (!PRS[ev.id] || t < PRS[ev.id])) { const b = evRank(ev); PRS[ev.id] = t; const a = evRank(ev); msg = `New ${ev.n} best: ${fmtT(t)}!`; if (a > b) up = {from: b, to: a, what: ev.n, kind: 'Race time'}; } }
   closeSheet(); change(); haptic('win');
@@ -4242,6 +4330,7 @@ function restoreCode(raw) { if (!startImport(raw)) throw new Error('bad backup')
 // events
 document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
+  if (TRK && !trkLock && lockSt !== 'no' && trkOn()) lockOn();
   if (e.target === $('#modal')) { closeModal(); return; }
   const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
@@ -4342,13 +4431,26 @@ document.addEventListener('click', e => {
   else if (a === 'goaldel') { const sn = snap(); GOAL = null; change(); toast('Goal race removed.', sn); }
   else if (a === 'trkopen') { if (cur) closeSheet(); trkOpen(); }
   else if (a === 'trkcancel') { TRK = null; trkSave(); trkClose(); renderHome(); }
-  else if (a === 'trkgo') { audio(); const first = !(TRK.acc > 0); TRK.seg = Date.now(); TRK.last = null; TRK.go = true; trkDel = false; if (first && TRK.gw) { TRK.gi = 0; TRK.g0 = 0; TRK.gm = 0; TRK.gdone = false; } trkSave(); lockOn(); haptic(); renderTrk(); trkTick(); renderHome();
+  else if (a === 'trkgo') { audio(); const first = !(TRK.acc > 0); TRK.seg = Date.now(); TRK.last = null; TRK.go = true; TRK.lu = TRK.acc; TRK.hid = 0; trkDel = false; if (first && TRK.gw) { TRK.gi = 0; TRK.g0 = 0; TRK.gm = 0; TRK.gdone = false; } trkSave(); lockOn(); haptic(); renderTrk(); trkTick(); renderHome();
     if (first && TRK.gw) { say(`Let's go. ${GW[TRK.gw]}.`); setTimeout(() => { if (TRK && TRK.gw) announceSeg(guideSegs(TRK.gw)[0]); }, 1600); } else if (first) { const d0 = planDay(dk(new Date())); say(`Let's go.${TRK.pd ? ' Today is ' + runPlan(d0, paces()).title.replace(/<[^>]+>/g, '').replace(' mi ', ' miles ').replace(' km ', ' kilometers ') + '.' : ''}`); } else say('Resumed.'); }
-  else if (a === 'trkpause') { TRK.acc += Date.now() - TRK.seg; TRK.seg = null; TRK.last = null; trkSave(); haptic(); renderTrk(); say('Paused.'); }
+  else if (a === 'trkpause') { TRK.acc += Date.now() - TRK.seg; TRK.seg = null; TRK.last = null; gapClose(); trkSave(); haptic(); renderTrk(); say('Paused.'); }
   else if (a === 'tnext') nextSeg();
   else if (a === 'trkvoice') { try { localStorage.setItem(VKEY, voiceOn() ? '0' : '1'); } catch (e) {} renderTrk(); if (voiceOn()) say('Voice coach on.'); else { try { speechSynthesis.cancel(); } catch (e) {} } }
   else if (a === 'trkdel') { if (!trkDel) { trkDel = true; renderTrk(); setTimeout(() => { if (trkDel) { trkDel = false; if (TRK) renderTrk(); } }, 3000); } else { TRK = null; trkSave(); trkClose(); renderHome(); toast('Run discarded.'); } }
-  else if (a === 'trkfin') { const m = TRK.m, ms = trkMs(), gpsOk = TRK.gps !== 'off' && TRK.gps !== 'denied' && m > 30; runRoute = gpsOk && TRK.rt && TRK.rt.length > 4 ? encodeRoute(TRK.rt) : ''; say('Run finished. Great work.'); TRK = null; trkSave(); trkClose(); const d = planDay(dk(new Date())); runType = d.t === 'R' ? 'Easy' : runKind(d); runPre = gpsOk ? m : 0; runPreT = Math.round(ms / 1000); renderHome(); openRunForm(); toast(gpsOk ? 'Nice run! Check the numbers and save it.' : 'Nice run! Add your distance and save it.'); }
+  else if (a === 'trkfin') {
+    if (TRK.seg) { TRK.acc += Date.now() - TRK.seg; TRK.seg = null; gapClose(); }
+    const m = TRK.m, gpsOk = TRK.gps !== 'off' && TRK.gps !== 'denied' && m > 30, d = planDay(dk(new Date()));
+    TRK.fin = {m: gpsOk ? Math.round(m) : 0, t: Math.round(TRK.acc / 1000), rt: gpsOk && TRK.rt && TRK.rt.length > 4 ? encodeRoute(TRK.rt) : '', d: dk(new Date()), ty: d.t === 'R' ? 'Easy' : runKind(d), g: gpsOk ? gapInfo() : null};
+    TRK.rt = []; TRK.rc = []; TRK.last = null; TRK.hid = 0;
+    say('Run finished. Great work.'); trkSave(); trkClose(); renderHome(); renderRun(); openFin();
+    toast(!gpsOk ? 'Nice run! Add your distance and save it.' : TRK.fin.g.w ? 'Nice run! GPS missed part of it, so check the distance.' : 'Nice run! Check the numbers and save it.'); }
+  else if (a === 'trklock') { lockOn(); haptic(); }
+  else if (a === 'findel') {
+    if (!(TRK && TRK.fin)) return;
+    const lab = () => document.querySelectorAll('[data-act="findel"]').forEach(b => { b.textContent = finDelL(); });
+    if (!finDel) { finDel = true; lab(); haptic(); clearTimeout(finDelT); finDelT = setTimeout(() => { finDel = false; lab(); }, 3000); }
+    else { finDel = false; clearTimeout(finDelT); TRK = null; trkSave(); runFromTrk = false; runPre = 0; runPreT = 0; runRoute = ''; runPreD = ''; if (cur === '@run') closeSheet(); renderHome(); renderRun(); haptic(); toast('Run discarded.'); } }
+  else if (a === 'gpsfill') { const inp = $('#rd'); if (inp) { inp.value = Math.round(+el.dataset.m / DU() * 100) / 100; inp.classList.remove('warn'); } el.disabled = true; el.textContent = 'Gaps filled. Check it, then save.'; haptic(); }
   else if (a === 'rminus') { if (ACTIVE && ACTIVE.rest) { ACTIVE.rest.end = Math.max(Date.now() + 1000, ACTIVE.rest.end - 15000); save(); tickRest(); } }
   else if (a === 'rplus') { if (ACTIVE && ACTIVE.rest) { ACTIVE.rest.end += 15000; ACTIVE.rest.dur = Math.max(ACTIVE.rest.dur, (ACTIVE.rest.end - Date.now()) / 1000); save(); tickRest(); } }
   else if (a === 'rskip') { if (ACTIVE) { ACTIVE.rest = null; save(); } tickRest(); }
@@ -4419,7 +4521,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.w !== undefined && ACTIVE) { const it = ACTIVE.items[+t.dataset.w]; if (it) { const v = parseFloat(t.value); it.w = v >= 0 ? fromU(v) : null; save(); } } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'fcode') { e.preventDefault(); addFriend(); } });
 document.addEventListener('input', e => { const id = e.target.id; if (id === 'fcode') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== e.target.value) e.target.value = v; return; } if (id === 'cname') { CARD.name = e.target.value.slice(0, 24); save(); renderCard(); return; } if (id === 'waq') { wAddQ = e.target.value; renderWAdd(); return; } if (id === 'wreps') { const it = ACTIVE && ACTIVE.items[wEdit], v = e.target.value.trim(); if (it && v) { it.reps = v.slice(0, 24); save(); renderWork(); } return; } if (id === 'pct') renderPres(); else if (id === 'pcdist') { const v = parseFloat(e.target.value); pcD = v > 0 ? v * DU() : 0; document.querySelectorAll('[data-pcd]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.pcd - pcD) < 1))); renderPres(); } else if (id === 'lw') { const p = $('#plates'); if (p) p.innerHTML = platesHTML(fromU(parseFloat(e.target.value) || 0)); } });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC && ACC.dirty) { clearTimeout(acctT); acctPush(); } if (document.visibilityState === 'visible') { checkUpdate(); acctPull(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && TRK.seg && $('#trk').classList.contains('on')) { lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && TRK && TRK.seg && !TRK.fin) { TRK.hid = Date.now(); trkSave(); } if (document.visibilityState === 'hidden' && ACC && ACC.dirty) { clearTimeout(acctT); acctPush(); } if (document.visibilityState === 'visible') { checkUpdate(); acctPull(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && $('#trk').classList.contains('on')) { trkUnhide(); lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { startImport(String(fr.result || ''), 'file'); }; fr.readAsText(e.target.files[0]); } });
 document.addEventListener('change', e => { if (e.target.id === 'pldist') { const v = parseFloat(e.target.value); PROF.goal = v > 0 ? v * DU() : 0; if (!sample) dirty = true; save(); renderHome(); renderRun(); const w = $('#plweek'); if (w) w.innerHTML = planWeekHTML(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } else if (e.target.id === 'phour') { pushHour(+e.target.value); } else if (e.target.id === 'psel') { painSel = e.target.value; const lv = painLv; renderPainSheet(); painLv = lv; } });
@@ -4461,7 +4563,7 @@ trkLoad();
 setTab(wide() ? 'tree' : 'home');
 renderAll();
 if (!ob) openOb(0, 'start');
-else if (TRK) trkOpen();
+else if (TRK && !TRK.fin) trkOpen();
 window.__booted = true;
 if (ONL) setTimeout(syncOnline, 2500);
 if (ACC) setTimeout(acctPull, 1500);
