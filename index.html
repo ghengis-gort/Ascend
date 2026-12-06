@@ -285,6 +285,9 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .pl-how{min-height:34px;margin-top:4px;font-size:14px;color:var(--mute)}
 .gbtn{width:100%;margin:2px 0 14px;gap:9px}
 .btn.sm{min-height:44px;padding:0 16px;font-size:15px;width:auto}
+.banner.bkr{grid-template-columns:1fr}
+.bkr-b{display:flex;gap:8px;flex-wrap:wrap}
+.bkr-b .btn{flex:1;min-height:44px}
 .emp p{color:var(--mute);font-size:15px;line-height:1.45;margin:0}
 .emp b{display:block;font-size:16px;margin-bottom:4px}
 .emp .btn{margin-top:10px}
@@ -1439,7 +1442,7 @@ let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, re
 let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
 let obStep = 0, PICK = new Set(), obFrom = 'start';
 const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0};
-let MEETS = [], PAIN = [];
+let MEETS = [], PAIN = [], SINCE = '', BKR = false;
 let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign({}, PDEF);
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
 const PLDEF = {days: 6, long: 5, focus: 'base', gear: 'gym'};
@@ -1581,7 +1584,9 @@ function levelRing(p, L, size) {
 // home
 function renderHome() {
   const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2, p = (c.total - lo) / (hi - lo);
-  $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>' : '';
+  const bkDue = !sample && !BKR && !LBK && !ACC && syncState !== 'cloud' && SINCE && (pDate(dk(new Date())) - pDate(SINCE)) / 864e5 >= 7;
+  $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>'
+    : bkDue ? `<div class="banner bkr"><div><b>Back up your progress</b><p>Everything you've logged lives only on this phone. Export a backup file${onlineReady() && !framed ? ', or create an account so it saves online' : ''}.</p></div><div class="bkr-b"><button class="btn" data-act="bkrgo">Back up now</button><button class="btn ghost" data-act="bkrno">Not now</button></div></div>` : '';
   $('#lvl').innerHTML = `${levelRing(p, L)}<div><div class="lv-xp">${fmt(c.total)}<small>XP</small></div>${c.total ? `<p class="lv-sub">${fmt(hi - c.total)} XP to level ${L + 1}</p><p class="lv-sub">${M.size} of ${SKILLS.length} skills mastered</p>` : `<p class="lv-sub">Master your first skill to start earning XP.</p><button class="btn ghost sm" data-tab="tree" style="margin-top:8px">Find a skill</button>`}</div>`;
   const z = daysLogged(), st = streakOf(z), wk = [];
   for (let i = -6; i <= 0; i++) { const d = dayOff(i); wk.push({on: z.has(dk(d)), td: i === 0, lab: 'SMTWTFS'[d.getDay()]}); }
@@ -2150,7 +2155,7 @@ function renderSettings() {
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Settings</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <section class="set"><h3>Put Ascend on your phone</h3>${inst}</section>
 <section class="set"><h3>Your profile</h3><p class="none">Used for strength ranks, units and your running goal.</p>${profHTML(false)}<div class="row" style="margin-top:12px"><button class="btn" data-act="profsave">Save profile</button></div></section>
-<section class="set"><h3>Backup</h3><p class="none">A backup holds all your skills, runs, lifts and badges. Use it to move to a new phone or to stay safe if you delete the app.</p>${backupMeta()}<div class="row" style="margin-top:10px"><button class="btn" data-act="bkfile">Save backup file</button><button class="btn ghost" data-act="copycode">Copy backup code</button></div><input type="file" id="bkin" accept=".txt,.json,text/plain,application/json" hidden><textarea id="code" rows="3" placeholder="Paste a backup code here" aria-label="Backup code"></textarea><div class="row"><button class="btn ghost" data-act="restore">Restore from code</button><button class="btn ghost" data-act="bkload">Restore from file</button></div></section>
+<section class="set" id="setdata"><h3>Your data</h3><p class="none">Export saves everything (skills, runs, lifts, meets, badges and settings) as one file. Import loads that file on this phone or a new one.</p>${backupMeta()}<div class="row" style="margin-top:10px"><button class="btn" data-act="bkfile">Export data</button><button class="btn ghost" data-act="bkload">Import data</button></div><input type="file" id="bkin" accept=".json,application/json,.txt,text/plain" hidden><p class="none" style="margin-top:14px">Or move it with a backup code you can paste in a message:</p><div class="row" style="margin-top:8px"><button class="btn ghost" data-act="copycode">Copy backup code</button><button class="btn ghost" data-act="restore">Restore from code</button></div><textarea id="code" rows="3" placeholder="Paste a backup code here" aria-label="Backup code"></textarea></section>
 ${acctSetHTML()}${pushSetHTML()}
 <section class="set"><h3>Your tree</h3><div class="row"><button class="btn ghost" data-act="setup">Redo quick setup</button>${sample ? '' : `<button class="btn ghost danger" data-act="reset">${resetArm ? 'Tap again to erase everything' : 'Reset progress'}</button>`}</div></section>
 ${updReady ? '<section class="set"><h3>Update ready</h3><p class="none">A newer version of Ascend is waiting.</p><div class="row"><button class="btn c" data-act="update">Update now</button></div></section>' : ''}<section class="set"><h3>About</h3><p class="none">Ascend 6.0: ${SKILLS.length} calisthenics skills, ${LIFTS.length} ranked lifts, ${ALLEX.length} gym exercises, ${RUNEV.length} race distances and ${guideList().length} how-to guides. ${storageMsg()}</p></section>`;
@@ -2265,7 +2270,7 @@ function setTab(t) {
   if (t === 'run') renderRun();
   window.scrollTo(0, 0); $('#topbar').classList.remove('on');
 }
-function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@card') renderCardSheet(); else if (cur === '@shop') renderShop(); else if (cur === '@friend') renderFriendSheet(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else if (cur === '@how') renderHowSheet(); else if (cur === '@meet') renderMeetSheet(); else if (cur === '@acct') renderAcctSheet(); else if (cur === '@acctc') renderAcctConf(); else if (cur === '@acctdel') renderAcctDel(); else if (cur === '@pain') renderPainSheet(); else if (cur.startsWith('@course:')) renderCourseSheet(cur.slice(8)); else if (cur.startsWith('@season:')) renderSeasonSheet(+cur.slice(8)); else if (cur === '@guides') renderGuides(); else renderSheet(); }
+function renderCur() { if (!cur) return; if (cur === '@set') renderSettings(); else if (cur === '@plan') renderPlanSheet(); else if (cur === '@runs') renderRunsSheet(); else if (cur === '@stats') renderStats(); else if (cur === '@card') renderCardSheet(); else if (cur === '@shop') renderShop(); else if (cur === '@friend') renderFriendSheet(); else if (cur === '@witem') renderWItem(); else if (cur === '@wadd') renderWAdd(); else if (cur === '@shoe') renderShoeSheet(); else if (cur.startsWith('@badge:')) renderBadgeSheet(cur.slice(7)); else if (cur === '@run') renderRunForm(); else if (cur.startsWith('@lift:')) renderLiftSheet(cur.slice(6)); else if (cur.startsWith('@ev:')) renderEvSheet(cur.slice(4)); else if (cur === '@how') renderHowSheet(); else if (cur === '@meet') renderMeetSheet(); else if (cur === '@acct') renderAcctSheet(); else if (cur === '@import') renderImportSheet(); else if (cur === '@acctc') renderAcctConf(); else if (cur === '@acctdel') renderAcctDel(); else if (cur === '@pain') renderPainSheet(); else if (cur.startsWith('@course:')) renderCourseSheet(cur.slice(8)); else if (cur.startsWith('@season:')) renderSeasonSheet(+cur.slice(8)); else if (cur === '@guides') renderGuides(); else renderSheet(); }
 function renderAll() { memo(() => { renderHome(); renderTreeHead(); drawTree(true); renderPaths(); renderWork(); renderGym(); renderRun(); renderCur(); }); }
 
 // units, strength and running maths
@@ -2486,7 +2491,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.06-1';
+const BUILD = '2026.12.06-2';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -2504,21 +2509,23 @@ function crashScreen(err) {
 let lastErrT = 0;
 window.addEventListener('error', e => { const ours = e && e.error && (!e.filename || e.filename.split('#')[0] === location.href.split('#')[0]); if (!ours) return; if (!window.__booted) { crashScreen(e.error); return; } if (Date.now() - lastErrT > 4000) { lastErrT = Date.now(); try { toast('Something went wrong there. Your data is safe, so try that again.'); } catch (x) {} } });
 window.addEventListener('unhandledrejection', () => {});
-function backupFileName() { return 'Ascend backup ' + dk(new Date()) + '.txt'; }
+function backupFileName() { return 'ascend-backup-' + dk(new Date()) + '.json'; }
+const BKFMT = 1;
+function exportJSON() { return JSON.stringify({app: 'ascend', format: BKFMT, exported: new Date().toISOString(), build: BUILD, data: data()}); }
 async function saveBackupFile() {
-  const code = backupCode(), file = new File([code], backupFileName(), {type: 'text/plain'});
-  if (DLNS) { try { await DLNS.save({filename: backupFileName(), data: code}); LBK = dk(new Date()); save(); if (cur === '@set') renderSettings(); toast('Backup saved. Keep that file somewhere safe.'); } catch (e) { if (!e || e.code !== 'declined') toast('Could not save the file here. Copy the backup code instead.'); } return; }
+  const code = exportJSON(), file = new File([code], backupFileName(), {type: 'application/json'});
+  if (DLNS) { try { await DLNS.save({filename: backupFileName(), data: code}); LBK = dk(new Date()); save(); renderHome(); if (cur === '@set') renderSettings(); toast('Exported. Keep that file somewhere safe, like iCloud Drive or Google Drive.'); } catch (e) { if (!e || e.code !== 'declined') toast('Could not save the file here. Copy the backup code instead.'); } return; }
   try {
     if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'Ascend backup'}); }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-    LBK = dk(new Date()); save(); if (cur === '@set') renderSettings(); toast('Backup saved. Keep that file somewhere safe.');
+    LBK = dk(new Date()); save(); renderHome(); if (cur === '@set') renderSettings(); toast('Exported. Keep that file somewhere safe, like iCloud Drive or Google Drive.');
   } catch (e) { if (e && e.name !== 'AbortError') toast('Could not save the file. Copy the backup code instead.'); }
 }
 function backupMeta() {
   if (sample) return '';
-  if (!LBK) return '<p class="bk-meta warn">No backup yet. Save one so you never lose your progress.</p>';
+  if (!LBK) return `<p class="bk-meta${ACC ? '' : ' warn'}">${ACC ? 'No export yet. Your account also keeps a copy online.' : 'No export yet. Export one so you never lose your progress.'}</p>`;
   const days = Math.round((pDate(dk(new Date())) - pDate(LBK)) / 864e5);
-  return `<p class="bk-meta${days > 14 ? ' warn' : ''}">Last backup ${days === 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'}.</p>`;
+  return `<p class="bk-meta${days > 14 && !ACC ? ' warn' : ''}">Last export ${days === 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago'}.</p>`;
 }
 
 // ---------- rank-up celebration ----------
@@ -4058,11 +4065,11 @@ function renderOb() {
 <div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">Finish</button></div>`;
 }
 function finishOb(prs, quiet) {
-  const keep = sample ? [] : [...M];
+  const keep = sample ? [] : [...M], sampleWas = sample;
   if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; MEETS = []; PAIN = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
   Object.assign(PRS, prs || {});
   const before = keep.length; M = new Set([...keep, ...obSet()]); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
-  ob = true; dirty = true; BD = null; checkBadges(); save();
+  ob = true; dirty = true; BD = null; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); save();
   closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); window.scrollTo(0, 0);
   const c = calc(), added = M.size - before, rk = BR.filter(b => c[b.id].ri > 0);
   if (quiet && !added) { toast('You can set up your tree anytime from Settings.'); return; }
@@ -4073,7 +4080,7 @@ function finishOb(prs, quiet) {
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
 const LS = 'calisthenics-skill-tree-v1';
 let ref = null, writing = false, again = false;
-const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN});
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN, since: SINCE, bkr: BKR});
 function apply(d) {
   M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
   TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
@@ -4088,6 +4095,8 @@ function apply(d) {
   CARD = {name: typeof cd.name === 'string' ? cd.name.slice(0, 24) : '', title: typeof cd.title === 'string' ? cd.title : 'rookie', banner: typeof cd.banner === 'string' ? cd.banner : 'slate', av: typeof cd.av === 'string' ? cd.av : 'mint', border: typeof cd.border === 'string' ? cd.border : 'none', fx: typeof cd.fx === 'string' ? cd.fx : 'classic'};
   const on = d.onl && typeof d.onl === 'object' ? d.onl : null;
   ONL = on && typeof on.id === 'string' && /^[0-9a-f-]{36}$/i.test(on.id) && typeof on.sec === 'string' && on.sec.length >= 20 ? {id: on.id, sec: on.sec, code: typeof on.code === 'string' ? on.code.slice(0, 8) : '', global: !!on.global, hs: num(on.hs) ? on.hs : 0} : null;
+  { const first = [].concat(Object.values(LOG).flat().map(e => e[0]), Object.values(LL).flat().map(e => e[0]), RUNS.map(r => r[0]), (Array.isArray(d.sess) ? d.sess : []).map(s => Array.isArray(s) ? s[0] : '')).filter(okD).sort()[0];
+    SINCE = okD(d.since) ? d.since : first || dk(new Date()); BKR = d.bkr === true; }
   MEETS = (Array.isArray(d.meets) ? d.meets : []).filter(x => x && typeof x.id === 'string' && okD(x.d) && num(x.m) && x.m > 0 && num(x.t) && x.t > 0).map(x => ({id: x.id.slice(0, 40), d: x.d, n: typeof x.n === 'string' ? x.n.slice(0, 50) : '', c: typeof x.c === 'string' ? x.c.slice(0, 40) : '', m: x.m, t: x.t, pl: num(x.pl) && x.pl > 0 ? Math.round(x.pl) : 0, fl: num(x.fl) && x.fl > 0 ? Math.round(x.fl) : 0, sp: Array.isArray(x.sp) ? x.sp.filter(num).slice(0, 8) : [], note: typeof x.note === 'string' ? x.note.slice(0, 200) : ''})).slice(-300);
   PAIN = (Array.isArray(d.pain) ? d.pain : []).filter(x => Array.isArray(x) && okD(x[0]) && typeof x[1] === 'string' && pArea(x[1]) && [0, 1, 2, 3].includes(x[2])).slice(-300);
   RDY = (Array.isArray(d.rdy) ? d.rdy : []).filter(x => Array.isArray(x) && okD(x[0]) && [1, 2, 3].every(i => [0, 1, 2].includes(x[i]))).slice(-120);
@@ -4139,13 +4148,59 @@ async function connect() {
   } catch (e) { syncState = 'err'; renderFoot(); }
 }
 function backupCode() { return 'ASCEND1:' + btoa(unescape(encodeURIComponent(JSON.stringify(data())))); }
-function restoreCode(raw) {
-  const j = JSON.parse(decodeURIComponent(escape(atob(raw.trim().replace(/^ASCEND1:/, '').replace(/\s+/g, '')))));
-  if (!j || !Array.isArray(j.m)) throw new Error('bad code');
-  const sn = sample ? null : snap();
-  apply(j); ob = true; dirty = true; save(); renderAll(); closeSheet(); closeOb();
-  toast('Progress restored.', sn);
+// import: read a backup file or code, check it, and only replace progress after the person confirms
+const BKBAD = "That isn't an Ascend backup, or it's damaged. Nothing was changed.";
+function checkData(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return BKBAD;
+  if (!Array.isArray(d.m) || d.m.some(x => typeof x !== 'string')) return BKBAD;
+  if (typeof d.v === 'number' && d.v > 3) return 'This backup is from a newer version of Ascend. Update the app, then import it again.';
+  for (const k of ['tr', 'runs', 'sess', 'chd', 'shoes', 'unl', 'own', 'spent', 'rdy', 'meets', 'pain']) if (d[k] != null && !Array.isArray(d[k])) return BKBAD;
+  for (const k of ['logs', 'll', 'prs', 'prof', 'plan', 'card']) if (d[k] != null && (typeof d[k] !== 'object' || Array.isArray(d[k]))) return BKBAD;
+  if (d.m.length && !d.m.some(id => SK[id])) return BKBAD;
+  return '';
 }
+function parseBackup(raw, src) {
+  const s = String(raw || '').trim(); let j;
+  if (!s) return {err: src === 'file' ? 'That file is empty. Nothing was changed.' : 'Paste a backup code first.'};
+  if (src === 'file' && !/^ASCEND1:/.test(s) && !/^[{[]/.test(s)) return {err: BKBAD};
+  if (/^[{[]/.test(s)) { try { j = JSON.parse(s); } catch (e) { return {err: BKBAD}; } }
+  else { try { j = JSON.parse(decodeURIComponent(escape(atob(s.replace(/^ASCEND1:/, '').replace(/\s+/g, ''))))); } catch (e) { return {err: "That backup code didn't work. Check it was copied in full. Nothing was changed."}; } }
+  let d = j, at = '';
+  if (j && j.app === 'ascend') {
+    if (typeof j.format !== 'number' || j.format > BKFMT) return {err: 'This backup is from a newer version of Ascend. Update the app, then import it again.'};
+    d = j.data; at = typeof j.exported === 'string' ? j.exported : '';
+  }
+  const err = checkData(d); return err ? {err} : {d, at};
+}
+function bkCount(d) {
+  const sets = o => o && typeof o === 'object' ? Object.values(o).reduce((a, x) => a + (Array.isArray(x) ? x.length : 0), 0) : 0;
+  return {sk: (d.m || []).filter(id => SK[id]).length, runs: Array.isArray(d.runs) ? d.runs.length : 0, lifts: sets(d.ll), logs: sets(d.logs), meets: Array.isArray(d.meets) ? d.meets.length : 0};
+}
+const bkLine = c => [plural(c.sk, 'skill') + ' mastered', plural(c.runs, 'run'), plural(c.lifts, 'lift set'), c.meets ? plural(c.meets, 'meet') : ''].filter(Boolean).join(', ');
+let IMP = null;
+function startImport(raw, src) {
+  const r = parseBackup(raw, src);
+  if (r.err) { toast(r.err); haptic('err'); return false; }
+  IMP = r; if (cur) closeSheet(); openSheet('@import'); return true;
+}
+function renderImportSheet() {
+  const sh = $('#sheet'); sh.style.setProperty('--c', '#5cb8ff');
+  if (!IMP) { closeSheet(); return; }
+  const f = bkCount(IMP.d), now = bkCount(data()), empty = !f.sk && !f.runs && !f.lifts && !f.logs && !f.meets;
+  sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
+<div class="sh-top"><span class="tag">Import</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div><h2 class="sh-name" id="sh-name">Replace your progress?</h2>
+<div class="std"><span>In the file${IMP.at ? ', from ' + new Date(IMP.at).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''}</span><b style="font-size:16px">${bkLine(f)}</b></div>
+${sample ? '' : `<div class="std" style="margin-top:8px"><span>On this phone now</span><b style="font-size:16px">${bkLine(now)}</b></div>`}
+${empty ? '<p class="hw-note" style="--c:#ffd45c">This backup is empty. Importing it would leave you with a fresh start.</p>' : ''}
+<p class="none" style="margin-top:12px">Importing replaces everything on this phone with the file. You can undo it right after.</p>
+<div class="row" style="margin-top:12px"><button class="btn c" data-act="impgo">Replace my progress</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+}
+function doImport() {
+  if (!IMP) return; const sn = sample ? null : snap();
+  apply(IMP.d); ob = true; dirty = true; IMP = null; save(); closeSheet(); closeOb(); renderAll();
+  toast('Backup imported.', sn); haptic('win');
+}
+function restoreCode(raw) { if (!startImport(raw)) throw new Error('bad backup'); }
 
 // events
 document.addEventListener('click', e => {
@@ -4309,11 +4364,14 @@ document.addEventListener('click', e => {
   else if (a === 'update') { location.reload(); }
   else if (a === 'updlater') { $('#upd').classList.remove('on'); }
   else if (a === 'copycode') {
-    LBK = dk(new Date()); save();
+    LBK = dk(new Date()); save(); renderHome();
     const code = backupCode(), show = () => { const t = $('#code'); t.value = code; t.focus(); t.select(); toast('Copy the code from the box.'); };
     try { navigator.clipboard.writeText(code).then(() => toast('Backup code copied.'), show); } catch (err) { show(); }
   }
-  else if (a === 'restore') { const raw = ($('#code') || {}).value || ''; if (!raw.trim()) { toast('Paste a backup code first.'); return; } try { restoreCode(raw); } catch (err) { toast('That code did not work. Check it was copied in full.'); } }
+  else if (a === 'restore') { const raw = ($('#code') || {}).value || ''; if (!raw.trim()) { toast('Paste a backup code first.'); return; } startImport(raw, 'code'); }
+  else if (a === 'impgo') doImport();
+  else if (a === 'bkrgo') { BKR = true; save(); openSheet('@set'); setTimeout(() => { const s = $('#setdata'); if (s) s.scrollIntoView({block: 'start', behavior: 'smooth'}); }, 350); }
+  else if (a === 'bkrno') { BKR = true; save(); renderHome(); toast('Export data is in Settings whenever you want it.'); }
   else if (a === 'install' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; if (cur === '@set') renderSettings(); }); }
   else if (a === 'reset') {
     if (!resetArm) { resetArm = true; renderSettings(); setTimeout(() => { resetArm = false; if (cur === '@set') renderSettings(); }, 4000); }
@@ -4324,7 +4382,7 @@ document.addEventListener('change', e => { const t = e.target; if (t.dataset && 
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'fcode') { e.preventDefault(); addFriend(); } });
 document.addEventListener('input', e => { const id = e.target.id; if (id === 'fcode') { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== e.target.value) e.target.value = v; return; } if (id === 'cname') { CARD.name = e.target.value.slice(0, 24); save(); renderCard(); return; } if (id === 'waq') { wAddQ = e.target.value; renderWAdd(); return; } if (id === 'wreps') { const it = ACTIVE && ACTIVE.items[wEdit], v = e.target.value.trim(); if (it && v) { it.reps = v.slice(0, 24); save(); renderWork(); } return; } if (id === 'pct') renderPres(); else if (id === 'pcdist') { const v = parseFloat(e.target.value); pcD = v > 0 ? v * DU() : 0; document.querySelectorAll('[data-pcd]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.pcd - pcD) < 1))); renderPres(); } else if (id === 'lw') { const p = $('#plates'); if (p) p.innerHTML = platesHTML(fromU(parseFloat(e.target.value) || 0)); } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && ACC && ACC.dirty) { clearTimeout(acctT); acctPush(); } if (document.visibilityState === 'visible') { checkUpdate(); acctPull(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && TRK.seg && $('#trk').classList.contains('on')) { lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
-document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { try { restoreCode(String(fr.result || '')); } catch (err) { toast('That file did not work. Pick an Ascend backup file.'); } }; fr.readAsText(e.target.files[0]); } });
+document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { startImport(String(fr.result || ''), 'file'); }; fr.readAsText(e.target.files[0]); } });
 document.addEventListener('change', e => { if (e.target.id === 'pldist') { const v = parseFloat(e.target.value); PROF.goal = v > 0 ? v * DU() : 0; if (!sample) dirty = true; save(); renderHome(); renderRun(); const w = $('#plweek'); if (w) w.innerHTML = planWeekHTML(); } });
 document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } else if (e.target.id === 'phour') { pushHour(+e.target.value); } else if (e.target.id === 'psel') { painSel = e.target.value; const lv = painLv; renderPainSheet(); painLv = lv; } });
 document.addEventListener('keydown', e => {
