@@ -284,6 +284,19 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .ch-how{flex:none;min-height:44px;padding:0 2px 0 8px;color:var(--mute);font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--dim)}
 .pl-how{min-height:34px;margin-top:4px;font-size:14px;color:var(--mute)}
 .gbtn{width:100%;margin:2px 0 14px;gap:9px}
+.btn.sm{min-height:44px;padding:0 16px;font-size:15px;width:auto}
+.emp p{color:var(--mute);font-size:15px;line-height:1.45;margin:0}
+.emp b{display:block;font-size:16px;margin-bottom:4px}
+.emp .btn{margin-top:10px}
+.dc small.dc-go{color:var(--ink);font-weight:700}
+.obq{margin-top:18px}
+.obq h3{font-size:16px;font-weight:700;margin:0 0 8px;color:var(--ink)}
+.obq-o{display:flex;flex-wrap:wrap;gap:8px}
+.obq-o .opt{min-height:44px;padding:0 14px;font-size:15px;text-align:left;line-height:1.2}
+.ob-tr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ob-skip{min-height:44px;padding:0 2px;font-size:15px;color:var(--mute);text-decoration:none}
+.ob-links{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-top:4px}
+.ob-links .lnk{min-height:44px;font-size:15px}
 .gbtn svg{width:18px;height:18px;flex:none}
 .xstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .xstats b{display:block;font:800 22px var(--num);color:var(--ink)}
@@ -919,7 +932,7 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <div class="card lvl" id="lvl"></div>
   <div class="card" id="week"></div>
   <div class="dgrid" id="disc"></div>
-  <div class="card"><div class="fig" id="radar"></div><p class="cap">Your rank in each branch. Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
+  <div class="card"><div id="radaremp"></div><div class="fig" id="radar"></div><p class="cap" id="radarcap">Your rank in each branch. Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
   <h2 class="sec">Ascend Pass <span id="passsub"></span></h2>
   <div class="card pass" id="pass" style="margin-top:0"></div>
   <h2 class="sec">Badges <span id="bdsub"></span></h2>
@@ -1569,21 +1582,24 @@ function levelRing(p, L, size) {
 function renderHome() {
   const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2, p = (c.total - lo) / (hi - lo);
   $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>' : '';
-  $('#lvl').innerHTML = `${levelRing(p, L)}<div><div class="lv-xp">${fmt(c.total)}<small>XP</small></div><p class="lv-sub">${fmt(hi - c.total)} XP to level ${L + 1}</p><p class="lv-sub">${M.size} of ${SKILLS.length} skills mastered</p></div>`;
+  $('#lvl').innerHTML = `${levelRing(p, L)}<div><div class="lv-xp">${fmt(c.total)}<small>XP</small></div>${c.total ? `<p class="lv-sub">${fmt(hi - c.total)} XP to level ${L + 1}</p><p class="lv-sub">${M.size} of ${SKILLS.length} skills mastered</p>` : `<p class="lv-sub">Master your first skill to start earning XP.</p><button class="btn ghost sm" data-tab="tree" style="margin-top:8px">Find a skill</button>`}</div>`;
   const z = daysLogged(), st = streakOf(z), wk = [];
   for (let i = -6; i <= 0; i++) { const d = dayOff(i); wk.push({on: z.has(dk(d)), td: i === 0, lab: 'SMTWTFS'[d.getDay()]}); }
   const n = wk.filter(d => d.on).length;
-  $('#week').innerHTML = `<div class="wk-top"><b>${st ? FLAME + st + '-day streak' : 'This week'}</b><span>${n ? plural(n, 'training day') + ' this week' : 'Log a set to start a streak'}</span></div><div class="wk">${wk.map(d => `<div class="wd${d.on ? ' on' : ''}${d.td ? ' td' : ''}"><i>${d.on ? CK : ''}</i>${d.lab}</div>`).join('')}</div>`;
-  drawRadar(c);
+  $('#week').innerHTML = `<div class="wk-top"><b>${st ? FLAME + st + '-day streak' : 'This week'}</b><span>${n ? plural(n, 'training day') + ' this week' : 'Train today to start a streak'}</span></div><div class="wk">${wk.map(d => `<div class="wd${d.on ? ' on' : ''}${d.td ? ' td' : ''}"><i>${d.on ? CK : ''}</i>${d.lab}</div>`).join('')}</div>${n ? '' : '<button class="btn ghost sm" data-tab="work" style="margin-top:12px">Start a workout</button>'}`;
+  const noRank = BR.every(b => !c[b.id].ri);
+  $('#radaremp').innerHTML = noRank ? '<div class="emp"><b>Your six branch ranks</b><p>Push, Pull, Core, Legs, Handstand and Statics rank up from Bronze as you master skills.</p><button class="btn ghost sm" data-tab="tree">Find your first skill</button></div>' : '';
+  $('#radar').hidden = noRank; $('#radarcap').hidden = noRank;
+  if (!noRank) drawRadar(c);
   const o = overall();
-  $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree'], ['Strength', o.gym, 'gym'], ['Running', o.run, 'run']].map(([n, ri, t]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small>${RANKS[ri].sh}</small></button>`).join('');
+  $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree', 'Master a skill'], ['Strength', o.gym, 'gym', 'Log a lift'], ['Running', o.run, 'run', 'Add a race time']].map(([n, ri, t, go]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small${ri ? '' : ' class="dc-go"'}>${ri ? RANKS[ri].sh : go + ' ›'}</small></button>`).join('');
   renderPlan(); renderNotes(); renderRecap(); renderChal(); renderBadges(); renderCal(); renderCard(); renderPass();
   const tr = [...TR].map(id => SK[id]);
   $('#train').innerHTML = tr.length ? tr.map(s => {
     const b = BI[s.b], pb = bestOf(s.id), tg = s.tg, need = [...anc(s.id)].filter(a => !M.has(a)).length;
     const note = need ? `${plural(need, 'earlier skill')} to go` : tg ? (pb ? `Best ${fmtV(pb, tg.u)} of ${fmtV(tg.v, tg.u)}` : `Goal ${s.s}`) : s.s;
     return `<button class="li" data-open="${s.id}" style="--c:${b.c}">${tg ? ring(Math.min(1, pb / tg.v), 'pring', 42) : mini(s, 'training')}<span><b>${s.n}</b><small><em>${b.n}</em>${note}</small></span>${CHEV}</button>`;
-  }).join('') : '<p class="empty">Nothing in training yet. Open any skill and tap Working on it to track your sets here.</p>';
+  }).join('') : '<div class="empty emp"><p>Nothing in training yet. Open a skill and tap Working on it to track your sets here.</p><button class="btn ghost sm" data-tab="tree">Open the skill tree</button></div>';
   const av = SKILLS.filter(s => ready(s.id) && !TR.has(s.id)).map(s => ({s, o: opens(s.id)}))
     .sort((a, b) => a.s.t - b.s.t || (b.s.tot + 120 * b.o) - (a.s.tot + 120 * a.o));
   const shown = allNext ? av : av.slice(0, 4);
@@ -2470,7 +2486,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.05-9';
+const BUILD = '2026.12.06-1';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -2766,7 +2782,7 @@ function cardLook() {
 function renderCard() {
   const els = ['#pcard', '#pcardPrev'].map(q => $(q)).filter(Boolean); if (!els.length) return;
   const L = cardLook(), c = calc(), o = overall(), nm = CARD.name.trim();
-  const html = `<span class="pav${L.av === 'legend' ? ' leg' : ''}" style="--a:${L.ac}">${escH((nm || '?')[0].toUpperCase())}</span><span class="pnm${nm ? '' : ' noname'}">${nm ? escH(nm) : 'Your name'}</span><span class="plv">${c.level}<small>Level</small></span><span class="pti" style="--tc:${L.ti === 'ssl' ? '#ff8fa0' : '#ffd45c'}">${escH(L.tn)}</span>
+  const html = `<span class="pav${L.av === 'legend' ? ' leg' : ''}" style="--a:${L.ac}">${escH((nm || '?')[0].toUpperCase())}</span><span class="pnm${nm ? '' : ' noname'}">${nm ? escH(nm) : 'Add your name'}</span><span class="plv">${c.level}<small>Level</small></span><span class="pti" style="--tc:${L.ti === 'ssl' ? '#ff8fa0' : '#ffd45c'}">${escH(L.tn)}</span>
 <span class="prk">${[['Skills', o.cal], ['Strength', o.gym], ['Running', o.run]].map(([n, ri]) => `<span class="pr-i">${rankBadge(ri, 30)}<span><b>${ri ? RANKS[ri].sh : 'Unranked'}</b><small>${n}</small></span></span>`).join('')}</span>`;
   els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = html; });
   const cp = $('#crN'); if (cp) cp.textContent = fmt(Math.max(0, credits()));
@@ -3482,7 +3498,7 @@ function renderBadges() {
   const sts = BADGES.map(b => [b, badgeState(b)]), n = sts.filter(x => x[1].on).length;
   $('#bdsub').textContent = `${n} of ${BADGES.length}`;
   const order = sts.slice().sort((a, b) => (b[1].on - a[1].on) || (b[1].p - a[1].p));
-  $('#badges').innerHTML = `<div class="bgrid">${order.map(([b, st]) => `<button class="bd${st.on ? ' on' : ''}" data-bdg="${b[0]}" style="--c:${BGRP[b[2]][0]}" aria-label="${b[1]}${st.on ? ', earned' : ', ' + Math.round(st.p * 100) + '% done'}">${bdgHTML(b, st)}<span>${b[1]}</span></button>`).join('')}</div>`;
+  $('#badges').innerHTML = (n ? '' : `<div class="emp" style="margin-bottom:12px"><p>Your first badge comes with your first logged workout, run or skill.</p><button class="btn ghost sm" data-tab="work">Pick a workout</button></div>`) + `<div class="bgrid">${order.map(([b, st]) => `<button class="bd${st.on ? ' on' : ''}" data-bdg="${b[0]}" style="--c:${BGRP[b[2]][0]}" aria-label="${b[1]}${st.on ? ', earned' : ', ' + Math.round(st.p * 100) + '% done'}">${bdgHTML(b, st)}<span>${b[1]}</span></button>`).join('')}</div>`;
 }
 function renderBadgeSheet(id) {
   const b = BADGES.find(x => x[0] === id), st = badgeState(b), got = (BD || []).find(x => x[0] === id), [c] = BGRP[b[2]];
@@ -3524,7 +3540,7 @@ function renderCal() {
   $('#cal').innerHTML = `<div class="cal-h"><button data-cal="-1" aria-label="Previous month">‹</button><b>${calM.toLocaleDateString('en-US', {month: 'long', year: 'numeric'})}</b><button data-cal="1" aria-label="Next month"${isNow ? ' disabled' : ''}>›</button></div>
 <div class="cal">${cells}</div>
 <div class="cal-f"><span style="--c:#ff8a5c"><i></i>Run</span><span style="--c:#5cb8ff"><i></i>Workout or lift</span><span style="--c:#6fe0a0"><i></i>Skill or challenge</span><span style="margin-left:auto">${plural(days, 'training day')}${dist ? ', ' + fmtD1(dist) : ''}</span></div>
-<div class="cal-d"><h4>${sel === tk ? 'Today' : pDate(sel).toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'})}</h4>${rows.length ? `<div class="list">${rows.map(([c, t, sub, at]) => at ? `<button class="co" ${at} style="--c:${c}"><span class="dot"></span><span><b>${t}</b><small>${sub}</small></span>${CHEV}</button>` : `<div class="co" style="--c:${c}"><span class="dot"></span><span><b>${t}</b><small>${sub}</small></span></div>`).join('')}</div>` : `<p class="none">${sel > tk ? 'Nothing yet. Check the plan at the top for what is coming.' : 'Nothing logged this day.'}</p>`}</div>`;
+<div class="cal-d"><h4>${sel === tk ? 'Today' : pDate(sel).toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'})}</h4>${rows.length ? `<div class="list">${rows.map(([c, t, sub, at]) => at ? `<button class="co" ${at} style="--c:${c}"><span class="dot"></span><span><b>${t}</b><small>${sub}</small></span>${CHEV}</button>` : `<div class="co" style="--c:${c}"><span class="dot"></span><span><b>${t}</b><small>${sub}</small></span></div>`).join('')}</div>` : sel <= tk && !daysLogged().size ? `<div class="emp"><p>Days you train get a dot here. Log a run or finish a workout to see your first one.</p><button class="btn ghost sm" data-act="logrun">Log a run</button></div>` : `<p class="none">${sel > tk ? 'Nothing yet. Check the plan at the top for what is coming.' : 'Nothing logged this day.'}</p>`}</div>`;
 }
 
 // ---------- pace calculator ----------
@@ -3994,6 +4010,26 @@ function readProf() {
 function readObPrs() { const o = {}; [['pmile', 'mile'], ['p5k', 'k5']].forEach(([el, id]) => { const n = $('#' + el); if (n && parseT(n.value) > 0) o[id] = parseT(n.value); }); return o; }
 
 
+// quick setup: answers mark the skills you can already do (plus the easier ones they need)
+const OBQ = [
+  {t: 'Push and pull', s: 'Pick what you can do today with good form. Not sure? Pick the lower one.', c: '#ff8a5c', q: [
+    ['pu', 'Push-ups in a row', [['Fewer than 10', []], ['10 to 24', ['incline_pu']], ['25 to 39', ['pushup']], ['40 or more', ['pushup', 'decline_pu']]]],
+    ['dip', 'Dips on parallel bars', [['Not yet', []], ['Hold the top for 30 s', ['support_hold']], ['1 to 9 in a row', ['neg_dip']], ['10 or more', ['dip']]]],
+    ['pull', 'Strict pull-ups in a row', [['None yet', []], ['1 to 4', ['neg_pullup']], ['5 to 11', ['neg_pullup', 'scap_pull']], ['12 or more', ['pullup']], ['A muscle-up', ['muscle_up']]]]]},
+  {t: 'Core and legs', s: 'Holds and reps you can do on a normal day.', c: '#ffd45c', q: [
+    ['plank', 'Plank hold', [['Under 1 minute', []], ['1 minute or more', ['plank']]]],
+    ['hang', 'Hanging from a bar, you can', [['Not yet', []], ['Bring your knees to your chest, 10 times', ['hang_knee']], ['Lift straight legs to hip height, 10 times', ['hang_lr']], ['Touch the bar with your toes, 8 times', ['ttb']]]],
+    ['lsit', 'L-sit', [['Not yet', []], ['Tuck L-sit, 15 s', ['tuck_lsit']], ['Full L-sit, 15 s', ['lsit']]]],
+    ['legs', 'Squats', [['Still tough', []], ['3 sets of 20, no problem', ['air_squat', 'glute_bridge']], ['Bulgarian split squats, 10 per leg', ['bss', 'glute_bridge']], ['Pistol squats, 5 per leg', ['pistol', 'glute_bridge']]]]]},
+  {t: 'Handstands and statics', s: 'Most people start at Not yet here. That is what the tree is for.', c: '#b9a6ff', q: [
+    ['hs', 'Handstand', [['Not yet', []], ['Against a wall, 45 s', ['ctw_hs']], ['Freestanding, 10 s', ['hs_10']], ['Freestanding, 30 s or more', ['hs_30']]]],
+    ['pl', 'Planche', [['Not yet', []], ['Crow pose, 20 s', ['crow']], ['Tuck planche, 10 s', ['tuck_planche']]]],
+    ['fl', 'Front lever', [['Not yet', []], ['Tuck front lever, 10 s', ['tuck_fl']], ['Straddle front lever, 5 s', ['straddle_fl']], ['Full front lever, 5 s', ['full_fl']]]]]}
+];
+const OBN = OBQ.length + 1;
+let OBA = {};
+function obPicks() { const z = new Set(); OBQ.forEach(sc => sc.q.forEach(([id, , opts]) => { if (OBA[id] !== undefined) opts[OBA[id]][1].forEach(s => z.add(s)); })); PICK = z; }
+
 // first-run setup
 function obSet() { const z = new Set(); PICK.forEach(id => { z.add(id); anc(id).forEach(a => z.add(a)); }); return z; }
 function openOb(step, from) { obStep = step; obFrom = from || 'start'; $('#ob').classList.add('on'); document.body.classList.add('lock'); renderOb(); }
@@ -4001,46 +4037,37 @@ function closeOb() { $('#ob').classList.remove('on'); if (!cur && !$('#modal').c
 function renderOb() {
   const el = $('#obIn');
   if (obStep === 0) {
+    el.style.removeProperty('--c');
     el.innerHTML = `<div class="ob-body"><div class="ob-hero"><svg class="ob-logo" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg><h1 class="ob-name">Ascend</h1><p class="ob-tag">Every calisthenics skill, mapped. Rank up in six branches from your first push-up to the full planche.</p>
-<ul class="ob-feat"><li style="--c:#6fe0a0"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} calisthenics skills, every gym lift and your race times, all ranked</li><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-watch"/></svg></i>A run and a workout planned for every day, tapered into your races</li><li style="--c:#5cb8ff"><i><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></i>GPS run tracker, rest timer, daily challenges and badges</li><li style="--c:#ffd34d"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>Climb from Bronze I to Speed &amp; Strength Legend</li></ul></div></div>
-<div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button>${onlineReady() && !framed ? '<button class="lnk" data-act="obacct" style="margin-top:6px">I already have an account</button>' : ''}</div>`;
+<ul class="ob-feat"><li style="--c:#6fe0a0"><i><svg viewBox="0 0 24 24"><use href="#i-tree2"/></svg></i>${SKILLS.length} calisthenics skills, every gym lift and your race times, all ranked</li><li style="--c:#ff8a5c"><i><svg viewBox="0 0 24 24"><use href="#i-watch"/></svg></i>A run and a workout planned for every day, tapered into your races</li><li style="--c:#b9a6ff"><i><svg viewBox="0 0 24 24"><use href="#i-hex"/></svg></i>A few quick questions set your starting ranks</li></ul></div></div>
+<div class="ob-cta"><button class="btn" data-act="obstart">Set up my tree</button><button class="btn ghost" data-act="obsample">Explore an example athlete</button><div class="ob-links"><button class="lnk" data-act="obskip">Skip for now</button>${onlineReady() && !framed ? '<button class="lnk" data-act="obacct">I already have an account</button>' : ''}</div></div>`;
     return;
   }
-  if (obStep <= 6) {
-    const b = BR[obStep - 1], z = obSet(), list = SKILLS.filter(s => s.b === b.id).sort((x, y) => x.t - y.t || x.l - y.l);
-    const picked = list.filter(s => z.has(s.id)).length;
-    let rows = '', lastT = 0;
-    list.forEach(s => {
-      if (s.t !== lastT) { rows += `<p class="ob-tier">Tier ${s.t}, ${TIER[s.t]}</p>`; lastT = s.t; }
-      const pk = PICK.has(s.id), inc = !pk && z.has(s.id), via = inc ? [...PICK].find(p => anc(p).has(s.id)) : null;
-      rows += `<button class="ob-row${pk ? ' pk' : ''}${inc ? ' inc' : ''}" data-pick="${s.id}" aria-pressed="${pk || inc}"${inc ? ' aria-disabled="true"' : ''}><span class="ob-ck">${pk || inc ? CK : ''}</span><span><b>${s.n}</b><small>${inc ? 'Included with ' + SK[via].n : s.s}</small></span><span class="ob-tb">T${s.t}</span></button>`;
-    });
-    el.style.setProperty('--c', b.c);
-    el.innerHTML = `<div class="ob-top"><span>Step ${obStep} of 7${picked ? `, ${picked} checked` : ''}</span><div class="ob-prog"><i style="width:${(obStep / 7 * 100).toFixed(0)}%"></i></div></div>
-<div class="ob-body" id="obBody"><h2 class="ob-t">${b.n}</h2><p class="ob-s">Tap every ${b.n.toLowerCase()} skill you can already do to the standard. The easier ones it needs fill in by themselves.</p>${rows}</div>
-<div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">${picked ? 'Next' : 'None yet, next'}</button></div>`;
+  const top = (n, extra) => `<div class="ob-top"><div class="ob-tr"><span>Step ${n} of ${OBN}${extra || ''}</span><button class="lnk ob-skip" data-act="obskip">${obFrom === 'start' ? 'Skip for now' : 'Close'}</button></div><div class="ob-prog"><i style="width:${(n / OBN * 100).toFixed(0)}%"></i></div></div>`;
+  if (obStep <= OBQ.length) {
+    const sc = OBQ[obStep - 1], z = obSet();
+    el.style.setProperty('--c', sc.c);
+    el.innerHTML = `${top(obStep, z.size ? `, ${plural(z.size, 'skill')} so far` : '')}
+<div class="ob-body" id="obBody"><h2 class="ob-t">${sc.t}</h2><p class="ob-s">${sc.s}</p>${sc.q.map(([id, q, opts]) => `<div class="obq"><h3 id="obq-${id}">${q}</h3><div class="obq-o" role="group" aria-labelledby="obq-${id}">${opts.map(([l], k) => `<button class="opt" data-obq="${id}" data-obo="${k}" aria-pressed="${OBA[id] === k}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+<div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">Next</button></div>`;
     return;
   }
-  if (obStep === 7) {
-    el.style.setProperty('--c', '#6fe0a0');
-    el.innerHTML = `<div class="ob-top"><span>Step 7 of 7</span><div class="ob-prog"><i style="width:100%"></i></div></div>
-<div class="ob-body" id="obBody"><h2 class="ob-t">About you</h2><p class="ob-s">For your gym ranks, running paces and units. You can change all of this later in Settings.</p>${profHTML(true)}</div>
+  el.style.setProperty('--c', '#6fe0a0');
+  el.innerHTML = `${top(OBN)}
+<div class="ob-body" id="obBody"><h2 class="ob-t">About you</h2><p class="ob-s">For your gym ranks, running paces and units. All optional, and you can change it later in Settings.</p>${profHTML(true)}</div>
 <div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">Finish</button></div>`;
-    return;
-  }
-  const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2;
-  el.style.removeProperty('--c');
-  el.innerHTML = `<div class="ob-body"><div class="ob-sum">${levelRing((c.total - lo) / (hi - lo), L, 150)}<h2>Your tree is ready</h2><p class="ob-tag">${M.size ? `${plural(M.size, 'skill')} mastered and ${fmt(c.total)} XP to start.` : 'A fresh start. Your first skills are waiting in the tree.'}</p>
-<div class="ob-ranks">${BR.map(b => `<div class="obr" style="--c:${b.c};--rc:${RANKS[c[b.id].ri].c}"><span class="dot"></span><span><b>${b.n}</b><small>${RANKS[c[b.id].ri].n}</small></span></div>`).join('')}</div></div></div>
-<div class="ob-cta"><button class="btn" data-act="obdone">Start training</button></div>`;
 }
-function finishOb(prs) {
+function finishOb(prs, quiet) {
+  const keep = sample ? [] : [...M];
   if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; MEETS = []; PAIN = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
   Object.assign(PRS, prs || {});
-  M = obSet(); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
-  ob = true; dirty = true; BD = null; checkBadges(); save(); renderAll();
-  obStep = 8; renderOb();
-  const c = calc(); if (BR.some(b => c[b.id].ri > 0)) confetti(BR.map(b => b.c), true);
+  const before = keep.length; M = new Set([...keep, ...obSet()]); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
+  ob = true; dirty = true; BD = null; checkBadges(); save();
+  closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); window.scrollTo(0, 0);
+  const c = calc(), added = M.size - before, rk = BR.filter(b => c[b.id].ri > 0);
+  if (quiet && !added) { toast('You can set up your tree anytime from Settings.'); return; }
+  if (rk.length) confetti(rk.map(b => b.c), true);
+  toast(added ? `Your tree is ready: ${plural(added, 'skill')} ${before ? 'added' : 'mastered'}${rk.length ? `, ranked in ${rk.length} ${rk.length === 1 ? 'branch' : 'branches'}` : ''}.` : 'Your tree is ready. Your first skills are waiting.');
 }
 
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
@@ -4124,7 +4151,7 @@ function restoreCode(raw) {
 document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -4133,6 +4160,7 @@ document.addEventListener('click', e => {
   if (el.dataset.hcat) { hCat = el.dataset.hcat; renderGuideList(); return; }
   if (el.dataset.act === 'howback') { howBack(); return; }
   if (el.dataset.act === 'guides') { openSheet('@guides'); return; }
+  if (el.dataset.obq) { const q = el.dataset.obq, k = +el.dataset.obo; if (OBA[q] === k) delete OBA[q]; else OBA[q] = k; obPicks(); const b = $('#obBody'), y = b ? b.scrollTop : 0; renderOb(); const b2 = $('#obBody'); if (b2) b2.scrollTop = y; haptic(); return; }
   if (el.dataset.meet) { openMeet(el.dataset.meet); return; }
   if (el.dataset.course) { if (cur) closeSheet(); openSheet('@course:' + el.dataset.course); return; }
   if (el.dataset.season) { if (cur) closeSheet(); openSheet('@season:' + el.dataset.season); return; }
@@ -4241,11 +4269,12 @@ document.addEventListener('click', e => {
   else if (a === 'tundo') { $('#toast').classList.remove('on'); if (toastSnap) restore(toastSnap); toastSnap = null; }
   else if (a === 'allnext') { allNext = !allNext; renderHome(); }
   else if (a === 'settings') openSheet('@set');
-  else if (a === 'setup') { closeSheet(); if (sample) PROF = Object.assign({}, PDEF); PICK = new Set(sample ? [] : [...M]); openOb(1, sample ? 'banner' : 'settings'); }
-  else if (a === 'obstart') { PICK = new Set(); PROF = Object.assign({}, PDEF); obStep = 1; renderOb(); }
+  else if (a === 'setup') { closeSheet(); if (sample) PROF = Object.assign({}, PDEF); PICK = new Set(); OBA = {}; openOb(1, sample ? 'banner' : 'settings'); }
+  else if (a === 'obstart') { PICK = new Set(); OBA = {}; PROF = Object.assign({}, PDEF); obStep = 1; renderOb(); }
+  else if (a === 'obskip') { if (obStep === OBN) readProf(); if (obFrom === 'start' || obFrom === 'banner') { if (obStep === 0) { PICK = new Set(); OBA = {}; PROF = Object.assign({}, PDEF); } finishOb(obStep === OBN ? readObPrs() : {}, true); } else closeOb(); }
   else if (a === 'obsample') { loadSample(); closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); }
-  else if (a === 'obnext') { if (obStep < 7) { obStep++; renderOb(); $('#obBody').scrollTop = 0; } else { readProf(); finishOb(readObPrs()); } }
-  else if (a === 'obback') { if (obStep === 7) readProf(); if (obStep > 1) { obStep--; renderOb(); } else if (obFrom === 'start') { obStep = 0; renderOb(); } else closeOb(); }
+  else if (a === 'obnext') { if (obStep < OBN) { obStep++; renderOb(); $('#obBody').scrollTop = 0; } else { readProf(); finishOb(readObPrs()); } }
+  else if (a === 'obback') { if (obStep === OBN) readProf(); if (obStep > 1) { obStep--; renderOb(); } else if (obFrom === 'start') { obStep = 0; renderOb(); } else closeOb(); }
   else if (a === 'obdone') { closeOb(); setTab(wide() ? 'tree' : 'home'); }
   else if (a === 'bkfile') saveBackupFile();
   else if (a === 'allruns') openSheet('@runs');
