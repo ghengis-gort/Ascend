@@ -1,7 +1,7 @@
 {
   "name": "Ascend: Calisthenics Skill Tree",
   "short_name": "Ascend",
-  "description": "Every calisthenics skill, mapped. Rank up across six branches and log your training.",
+  "description": "Calisthenics skill trees, gym lifts and running in one place. Rank up and log your training, even offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
