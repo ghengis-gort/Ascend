@@ -285,6 +285,25 @@ small em{font-style:normal;color:var(--c);font-weight:600;margin-right:8px}
 .pl-how{min-height:34px;margin-top:4px;font-size:14px;color:var(--mute)}
 .gbtn{width:100%;margin:2px 0 14px;gap:9px}
 .btn.sm{min-height:44px;padding:0 16px;font-size:15px;width:auto}
+.brk-c{padding:14px}
+.lvbar{display:grid;gap:6px}
+.lvbar>div{display:flex;justify-content:space-between;align-items:baseline}
+.lvbar b{font:800 20px var(--num)}
+.lvbar>div span{color:var(--mute);font:600 15px var(--num)}
+.lvbar small{color:var(--mute);font-size:13.5px}
+.brk-emp{margin-top:12px}
+.brk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.brt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center;text-align:left;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 8px;min-height:72px}
+.brt-m{display:grid;gap:3px;min-width:0}
+.brt-m b{font:700 16px/1.1 var(--num);color:var(--c)}
+.brt-r{font-weight:700;font-size:13px;color:var(--rc);line-height:1.2}
+.brt .rbar{height:5px}
+.brt small{color:var(--mute);font-size:12px;line-height:1.25}
+.ach{padding:10px}
+.ach-seg{margin:0 0 6px}
+.ach-seg button{min-height:44px}
+.ach #badges{padding:6px 4px 4px}
+.ach .chl{padding:0 4px}
 .banner.bkr{grid-template-columns:1fr}
 .bkr-b{display:flex;gap:8px;flex-wrap:wrap}
 .bkr-b .btn{flex:1;min-height:44px}
@@ -924,30 +943,23 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
     <button class="ibtn" data-act="settings" aria-label="Settings" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
   </div>
   <button class="pcard" id="pcard" data-act="card" aria-label="Your player card and locker"></button>
-  <button class="shopt" id="shopt" data-act="shop" aria-label="Item Shop"></button>
+  <h2 class="sec">Your ranks <span id="rksub"></span></h2>
+  <div class="card brk-c" id="ranks" style="margin-top:0"></div>
   <div id="hbanner"></div>
   <h2 class="sec" style="margin-top:18px">Today <span id="pldate"></span></h2>
   <div class="card plan" id="plan" style="margin-top:0"></div>
   <div class="nts" id="notes" hidden></div>
   <div class="rcp" id="recap" hidden></div>
-  <h2 class="sec">Daily challenges <span id="chsub"></span></h2>
-  <div class="card chl" id="chal" style="margin-top:0"></div>
-  <div class="card lvl" id="lvl"></div>
+  <h2 class="sec">Achievements <span id="achsub"></span></h2>
+  <div class="card ach" style="margin-top:0"><div class="seg ach-seg" role="tablist" aria-label="Achievements"><button role="tab" id="achT-day" data-ach="day" aria-selected="true" aria-controls="chal">Daily challenges</button><button role="tab" id="achT-bdg" data-ach="bdg" aria-selected="false" aria-controls="badges">Badges <span id="bdsub"></span></button></div><div class="chl" id="chal" role="tabpanel" aria-labelledby="achT-day"></div><div id="badges" role="tabpanel" aria-labelledby="achT-bdg" hidden></div></div>
   <div class="card" id="week"></div>
-  <div class="dgrid" id="disc"></div>
-  <div class="card"><div id="radaremp"></div><div class="fig" id="radar"></div><p class="cap" id="radarcap">Your rank in each branch. Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
-  <h2 class="sec">Ascend Pass <span id="passsub"></span></h2>
-  <div class="card pass" id="pass" style="margin-top:0"></div>
-  <h2 class="sec">Badges <span id="bdsub"></span></h2>
-  <div class="card" id="badges" style="margin-top:0"></div>
+  <button class="shopt" id="shopt" data-act="shop" aria-label="Item Shop"></button>
   <h2 class="sec">Calendar</h2>
   <div class="card" id="cal" style="margin-top:0"></div>
   <h2 class="sec">Training now</h2>
   <div class="list" id="train"></div>
   <h2 class="sec">Ready to unlock</h2>
   <div class="list" id="next"></div>
-  <h2 class="sec">Branch ranks</h2>
-  <div class="list" id="ranks"></div>
   <div class="foot" id="foot"></div>
 </section>
 
@@ -1442,7 +1454,7 @@ let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, re
 let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
 let obStep = 0, PICK = new Set(), obFrom = 'start';
 const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0};
-let MEETS = [], PAIN = [], SINCE = '', BKR = false;
+let MEETS = [], PAIN = [], SINCE = '', BKR = false, PCR = null, pcrNew = false, LVSEEN = 0;
 let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign({}, PDEF);
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
 const PLDEF = {days: 6, long: 5, focus: 'base', gear: 'gym'};
@@ -1587,18 +1599,11 @@ function renderHome() {
   const bkDue = !sample && !BKR && !LBK && !ACC && syncState !== 'cloud' && SINCE && (pDate(dk(new Date())) - pDate(SINCE)) / 864e5 >= 7;
   $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>'
     : bkDue ? `<div class="banner bkr"><div><b>Back up your progress</b><p>Everything you've logged lives only on this phone. Export a backup file${onlineReady() && !framed ? ', or create an account so it saves online' : ''}.</p></div><div class="bkr-b"><button class="btn" data-act="bkrgo">Back up now</button><button class="btn ghost" data-act="bkrno">Not now</button></div></div>` : '';
-  $('#lvl').innerHTML = `${levelRing(p, L)}<div><div class="lv-xp">${fmt(c.total)}<small>XP</small></div>${c.total ? `<p class="lv-sub">${fmt(hi - c.total)} XP to level ${L + 1}</p><p class="lv-sub">${M.size} of ${SKILLS.length} skills mastered</p>` : `<p class="lv-sub">Master your first skill to start earning XP.</p><button class="btn ghost sm" data-tab="tree" style="margin-top:8px">Find a skill</button>`}</div>`;
   const z = daysLogged(), st = streakOf(z), wk = [];
   for (let i = -6; i <= 0; i++) { const d = dayOff(i); wk.push({on: z.has(dk(d)), td: i === 0, lab: 'SMTWTFS'[d.getDay()]}); }
   const n = wk.filter(d => d.on).length;
   $('#week').innerHTML = `<div class="wk-top"><b>${st ? FLAME + st + '-day streak' : 'This week'}</b><span>${n ? plural(n, 'training day') + ' this week' : 'Train today to start a streak'}</span></div><div class="wk">${wk.map(d => `<div class="wd${d.on ? ' on' : ''}${d.td ? ' td' : ''}"><i>${d.on ? CK : ''}</i>${d.lab}</div>`).join('')}</div>${n ? '' : '<button class="btn ghost sm" data-tab="work" style="margin-top:12px">Start a workout</button>'}`;
-  const noRank = BR.every(b => !c[b.id].ri);
-  $('#radaremp').innerHTML = noRank ? '<div class="emp"><b>Your six branch ranks</b><p>Push, Pull, Core, Legs, Handstand and Statics rank up from Bronze as you master skills.</p><button class="btn ghost sm" data-tab="tree">Find your first skill</button></div>' : '';
-  $('#radar').hidden = noRank; $('#radarcap').hidden = noRank;
-  if (!noRank) drawRadar(c);
-  const o = overall();
-  $('#disc').innerHTML = [['Calisthenics', o.cal, 'tree', 'Master a skill'], ['Strength', o.gym, 'gym', 'Log a lift'], ['Running', o.run, 'run', 'Add a race time']].map(([n, ri, t, go]) => `<button class="dc" data-tab="${t}" style="--rc:${RANKS[ri].c}">${rankBadge(ri, 34)}<b>${n}</b><small${ri ? '' : ' class="dc-go"'}>${ri ? RANKS[ri].sh : go + ' ›'}</small></button>`).join('');
-  renderPlan(); renderNotes(); renderRecap(); renderChal(); renderBadges(); renderCal(); renderCard(); renderPass();
+  renderPlan(); renderNotes(); renderRecap(); renderChal(); renderBadges(); renderCal(); renderCard(); renderAch();
   const tr = [...TR].map(id => SK[id]);
   $('#train').innerHTML = tr.length ? tr.map(s => {
     const b = BI[s.b], pb = bestOf(s.id), tg = s.tg, need = [...anc(s.id)].filter(a => !M.has(a)).length;
@@ -1611,10 +1616,14 @@ function renderHome() {
   $('#next').innerHTML = av.length
     ? shown.map(({s, o}) => skillRow(s, `+${fmt(s.tot)} XP<small>${o ? 'opens ' + plural(o, 'skill') : 'Tier ' + s.t}</small>`)).join('') + (av.length > 4 ? `<button class="more" data-act="allnext">${allNext ? 'Show fewer' : 'Show all ' + av.length}</button>` : '')
     : '<p class="empty">Nothing left to unlock. That is Speed & Strength Legend territory.</p>';
-  $('#ranks').innerHTML = BR.map(b => {
-    const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1], fill = v.frac * 100, cw = v.xp ? fill * v.carry / v.xp : 0;
-    return `<button class="rk" data-b="${b.id}" style="--c:${b.c};--rc:${rk.c}">${rankBadge(v.ri)}<span class="rk-m"><span class="rk-top"><b>${b.n}</b><span class="rk-n">${rk.n}</span><span class="rk-xp">${fmt(v.xp)} XP</span></span><span class="rbar"><i style="width:${(fill - cw).toFixed(1)}%"></i><i class="cv" style="width:${cw.toFixed(1)}%"></i></span><small>${nx ? `${fmt(v.hi - v.xp)} XP to ${nx.n}` : 'Top rank reached'}${v.carry ? `. ${fmt(v.carry)} carried over from other branches` : ''}</small></span></button>`;
-  }).join('');
+  const noRank = BR.every(b => !c[b.id].ri), mx = BR.reduce((a, b) => Math.max(a, c[b.id].ri), 0);
+  $('#rksub').textContent = noRank ? '' : 'Best: ' + RANKS[mx].sh;
+  $('#ranks').innerHTML = `<div class="lvbar"><div><b>Level ${L}</b><span>${fmt(c.total)} XP</span></div><span class="rbar" style="--c:#6fe0a0"><i style="width:${(p * 100).toFixed(1)}%"></i></span><small>${c.total ? `${fmt(hi - c.total)} XP to level ${L + 1}, ${M.size} of ${SKILLS.length} skills mastered` : 'Master your first skill to start earning XP.'}</small></div>
+${noRank ? '<div class="emp brk-emp"><p>Push, Pull, Core, Legs, Handstand and Statics each rank up from Bronze as you master skills.</p><button class="btn ghost sm" data-tab="tree">Find your first skill</button></div>' : ''}
+<div class="brk">${BR.map(b => {
+    const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1];
+    return `<button class="brt" data-b="${b.id}" style="--c:${b.c};--rc:${rk.c}" aria-label="${b.n}, ${rk.n}${nx ? ', ' + fmt(v.hi - v.xp) + ' XP to ' + nx.n : ''}. Open in the tree">${rankBadge(v.ri, 38)}<span class="brt-m"><b>${b.n}</b><span class="brt-r">${v.ri ? rk.n : 'Unranked'}</span><span class="rbar"><i style="width:${(v.frac * 100).toFixed(1)}%"></i></span><small>${nx ? `${fmt(v.hi - v.xp)} XP to ${nx.sh}` : 'Top rank'}</small></span></button>`;
+  }).join('')}</div>`;
   renderFoot();
 }
 function storageMsg() {
@@ -1629,7 +1638,8 @@ function renderFoot() { $('#foot').innerHTML = `<p>${storageMsg()}${!sample && s
 const CTX = document.createElement('canvas').getContext('2d');
 let lastRadarW = 0;
 function drawRadar(c) {
-  const box = $('#radar'), W = box.clientWidth;
+  const box = $('#radar'); if (!box) return;
+  const W = box.clientWidth;
   if (!W) return;
   lastRadarW = W; c = c || calc();
   const sides = [1, 2, 4, 5];
@@ -2174,11 +2184,11 @@ const snap = () => JSON.parse(JSON.stringify({rdy: RDY, own: OWN, spent: SPENT, 
 function restore(x) { M = new Set(x.m); TR = new Set(x.tr); LOG = x.logs || {}; LL = x.ll || {}; RUNS = x.runs || []; PRS = x.prs || {}; SESS = x.sess || []; ACTIVE = x.act || null; PROF = x.prof || PROF; PLAN = x.plan || PLAN; CHD = x.chd || CHD; BD = x.bd || BD; SHOES = x.shoes || SHOES; GOAL = x.goal === undefined ? GOAL : x.goal; CARD = x.card || CARD; UNL = x.unl || UNL; OWN = x.own || OWN; SPENT = x.spent || SPENT; RDY = x.rdy || RDY; change(); }
 let lastSweep = false;
 function change() {
-  if (!sample) dirty = true;
-  lastSweep = checkSweep(); const fresh = memo(checkBadges), ptu = memo(() => syncPass(true));
+  LVC.t = 0; if (!sample) dirty = true;
+  lastSweep = checkSweep(); const fresh = memo(checkBadges), lvu = memo(levelRewards);
   save(); renderAll(); queueSync();
   if (lastSweep) setTimeout(() => { confetti(['#ffd45c', '#ff8a5c', '#6fe0a0', '#f2f5f3'], true); toast('Clean sweep! All 3 challenges done. +30 XP'); }, 700);
-  if (ptu && !sample) setTimeout(() => { confetti(['#3f7bff', '#9b5cff', '#ff3d5e', '#f2f5f3'], true); haptic('win'); const its = ptu.fresh.filter(x => !/ Credits$/.test(x)), crs = ptu.fresh.filter(x => / Credits$/.test(x)).reduce((a, x) => a + parseInt(x, 10), 0); toast(`Ascend Pass tier ${ptu.t}!${its.length ? ' Unlocked ' + its.slice(0, 2).join(' and ') + (its.length > 2 ? ` plus ${its.length - 2} more` : '') : ''}${crs ? (its.length ? ', and ' : ' ') + fmt(crs) + ' Credits' : ''}${its.length || crs ? '.' : ''}`); }, (lastSweep ? 2600 : 0) + (fresh.length ? 3200 : 900));
+  if (lvu && !sample) setTimeout(() => { confetti(['#6fe0a0', '#5cb8ff', '#ffd45c', '#f2f5f3'], true); haptic('win'); toast(`Level ${lvu.l}! You unlocked the ${lvu.items.join(', ')}. Equip it in your locker.`); }, lastSweep ? 3600 : 2400);
   if (fresh.length) setTimeout(() => { const b = BADGES.find(x => x[0] === fresh[0]); confetti([BGRP[b[2]][0], '#ffd45c', '#f2f5f3'], true); haptic(); toast(`Badge unlocked: ${b[1]}${fresh.length > 1 ? ` and ${fresh.length - 1} more` : ''}!`); }, lastSweep ? 2600 : 1500);
 }
 function master(id) {
@@ -2264,7 +2274,6 @@ function setTab(t) {
   $('#topbar').textContent = {tree: BI[curB].n, paths: 'Paths', work: 'Train', gym: 'Gym', run: 'Run', social: 'Friends'}[t] || 'Ascend';
   if (t === 'social') { renderSocial(); loadBoard(); }
   if (t === 'tree') { renderTreeHead(); drawTree(true); }
-  if (t === 'home') drawRadar();
   if (t === 'work') renderWork();
   if (t === 'gym') renderGym();
   if (t === 'run') renderRun();
@@ -2491,7 +2500,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.06-2';
+const BUILD = '2026.12.06-3';
 let updShown = false, updReady = false, DLNS = null;
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
@@ -2620,6 +2629,7 @@ function renderStats() {
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Your stats</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <div class="sgrid"><div><b>${c.level}</b><small>Level · ${fmt(c.total)} XP</small></div><div><b>${fmtD1(tot)}</b><small>Run in total</small></div><div><b>${RUNS.length}</b><small>Runs</small></div><div><b>${SESS.length}</b><small>Workouts · ${fmt(sets)} sets</small></div><div><b>${M.size}</b><small>Skills mastered</small></div><div><b>${BADGES.filter(b => badgeState(b).on).length} / ${BADGES.length}</b><small>Badges</small></div><div><b>${bestStreak()}</b><small>Best streak (days)</small></div><div><b>${streakOf(daysLogged())}</b><small>Current streak</small></div></div>
+<h3>Branch ranks</h3><div class="card" style="margin-top:0"><div class="fig" id="radar"></div><p class="cap">Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
 <h3>Distance by month</h3>${bars(md, mx, '#ff8a5c', v => Math.round(v / DU()))}
 <h3>Workouts by month</h3>${bars(mw, mxw, '#5cb8ff', v => v)}
 <h3>Records</h3><div class="card" style="padding:4px 14px">
@@ -2631,6 +2641,7 @@ ${!longest && !Object.keys(PRS).length ? '<p class="none" style="padding:10px 0"
 ${lifts.length ? `<h3>Strength</h3><div class="card" style="padding:4px 14px">${lifts.map(l => `<div class="rec"><b>${l.n}</b><span class="v">${fmtW0(liftBest(l.id))}</span><small>Estimated max${l.std && PROF.bw ? ' · ' + RANKS[liftRank(l)].n : ''}</small></div>`).join('')}</div>` : ''}
 <h3>Ranks</h3><div class="card" style="padding:4px 14px"><div class="rec"><b>Calisthenics</b><span class="v" style="color:${RANKS[o.cal].c}">${RANKS[o.cal].sh}</span></div><div class="rec"><b>Strength</b><span class="v" style="color:${RANKS[o.gym].c}">${RANKS[o.gym].sh}</span></div><div class="rec"><b>Running</b><span class="v" style="color:${RANKS[o.run].c}">${RANKS[o.run].sh}</span></div></div>
 <div class="row" style="margin-top:16px"><button class="btn c" data-act="shstats" style="flex:1">Share my stats</button></div>`;
+  lastRadarW = 0; drawRadar();
 }
 
 // ---------- editing a live workout ----------
@@ -2667,10 +2678,10 @@ const monthBanner = mk => { const h = (parseInt(mk.slice(5), 10) * 31 + parseInt
 const BAN = {
   slate: ['Slate', 'linear-gradient(135deg,#1f2d28,#111a17)', 'Starter banner'],
   midnight: ['Midnight', 'radial-gradient(90% 120% at 90% 0%,#3a2a7a99,transparent 60%),linear-gradient(135deg,#15163a,#0a0d1f)', 'Reach level 5'],
-  stripes: ['Racing stripes', 'repeating-linear-gradient(115deg,#1b2433 0 22px,#232f42 22px 44px)', 'Ascend Pass tier 4'],
-  circuit: ['Circuit', 'radial-gradient(circle at 20% 30%,#5cb8ff33 0 2px,transparent 3px) 0 0/26px 26px,radial-gradient(circle at 70% 80%,#6fe0a033 0 2px,transparent 3px) 0 0/34px 34px,linear-gradient(135deg,#0f2230,#0b1418)', 'Ascend Pass tier 16'],
-  aurora: ['Aurora', 'linear-gradient(120deg,#0f3d3e,#3a1d63 55%,#0c2b4a)', 'Ascend Pass tier 22'],
-  inferno: ['Inferno', 'radial-gradient(120% 140% at 0% 100%,#ff5a1f88,transparent 60%),linear-gradient(135deg,#4a0f16,#160808)', 'Ascend Pass tier 28'],
+  stripes: ['Racing stripes', 'repeating-linear-gradient(115deg,#1b2433 0 22px,#232f42 22px 44px)', 'Reach level 4'],
+  circuit: ['Circuit', 'radial-gradient(circle at 20% 30%,#5cb8ff33 0 2px,transparent 3px) 0 0/26px 26px,radial-gradient(circle at 70% 80%,#6fe0a033 0 2px,transparent 3px) 0 0/34px 34px,linear-gradient(135deg,#0f2230,#0b1418)', 'Reach level 14'],
+  aurora: ['Aurora', 'linear-gradient(120deg,#0f3d3e,#3a1d63 55%,#0c2b4a)', 'Reach level 20'],
+  inferno: ['Inferno', 'radial-gradient(120% 140% at 0% 100%,#ff5a1f88,transparent 60%),linear-gradient(135deg,#4a0f16,#160808)', 'Reach level 26'],
   ember: ['Ember', 'linear-gradient(135deg,#5a3320,#241510)', 'Reach Bronze in anything'],
   steel: ['Steel', 'linear-gradient(135deg,#4d5866,#1d232b)', 'Reach Silver in anything'],
   goldrush: ['Gold rush', 'radial-gradient(100% 120% at 100% 0%,#ffd34d66,transparent 60%),linear-gradient(135deg,#5a4210,#1f1706)', 'Reach Gold in anything'],
@@ -2689,9 +2700,9 @@ const BAN = {
   stars: ['Starfield', 'radial-gradient(circle at 10% 20%,#fff 0 1px,transparent 2px) 0 0/40px 40px,radial-gradient(circle at 60% 70%,#fff9 0 1px,transparent 2px) 0 0/27px 27px,radial-gradient(120% 100% at 80% 0%,#3a2a7a,transparent 60%),#070914', 'Item Shop'],
   lava: ['Lava', 'radial-gradient(80% 120% at 20% 100%,#ff5a1f,transparent 60%),radial-gradient(60% 90% at 90% 10%,#ff2a4f99,transparent 60%),#1a0606', 'Item Shop', 1],
   glacier: ['Glacier', 'linear-gradient(160deg,#dff6ff 0%,#7ec8e3 30%,#1d4f73 72%,#0b2236)', 'Item Shop'],
-  velocity: ['Velocity', 'repeating-linear-gradient(100deg,transparent 0 18px,#ffffff14 18px 20px,transparent 20px 34px),linear-gradient(120deg,#0d3b66,#12122e 50%,#5a0f3a)', 'Premium pass tier 2'],
-  podium: ['Podium', 'linear-gradient(90deg,#c98552 0 33%,#e8ecf2 33% 66%,#f4c84a 66%)', 'Premium pass tier 18'],
-  victory: ['Victory Lap', 'radial-gradient(70% 120% at 50% 110%,#ffd34d88,transparent 60%),repeating-linear-gradient(90deg,#b8402c 0 40px,#c94a35 40px 80px)', 'Premium pass tier 26']
+  velocity: ['Velocity', 'repeating-linear-gradient(100deg,transparent 0 18px,#ffffff14 18px 20px,transparent 20px 34px),linear-gradient(120deg,#0d3b66,#12122e 50%,#5a0f3a)', 'Reach level 5'],
+  podium: ['Podium', 'linear-gradient(90deg,#c98552 0 33%,#e8ecf2 33% 66%,#f4c84a 66%)', 'Reach level 17'],
+  victory: ['Victory Lap', 'radial-gradient(70% 120% at 50% 110%,#ffd34d88,transparent 60%),repeating-linear-gradient(90deg,#b8402c 0 40px,#c94a35 40px 80px)', 'Reach level 25']
 };
 const BRD = {none: ['No border', '', 0], gold: ['Gold Trim', 'linear-gradient(90deg,#fff0a8,#f0a020,#fff0a8,#f0a020)', 0], frost: ['Frost', 'linear-gradient(90deg,#ffffff,#9ee7ff,#ffffff,#9ee7ff)', 0], neon: ['Neon Pulse', 'linear-gradient(90deg,#3f7bff,#9b5cff,#ff3d5e,#3f7bff)', 1], inferno: ['Inferno', 'linear-gradient(90deg,#ff3d1f,#ffb35c,#ff3d5e,#ff3d1f)', 1], toxic: ['Toxic', 'linear-gradient(90deg,#b5ff4d,#2bffb1,#b5ff4d)', 1], prism: ['Prism', 'linear-gradient(90deg,#ff4f63,#ffd45c,#6fe0a0,#5cb8ff,#9b5cff,#ff4f63)', 1], velocity: ['Velocity', 'linear-gradient(90deg,#5cb8ff,#ffffff,#5cb8ff,#0d3b66)', 1], aurora: ['Aurora', 'linear-gradient(90deg,#2bffb1,#5cb8ff,#9b5cff,#2bffb1)', 1], supernova: ['Supernova', 'linear-gradient(90deg,#ffffff,#ffd45c,#ff4f63,#9b5cff,#ffffff)', 1]};
 const FXS = {classic: ['Classic', null], gold: ['Gold Rain', ['#fff0a8', '#ffd34d', '#f0a020', '#ffffff']], ice: ['Snowfall', ['#ffffff', '#c4fbff', '#9ee7ff'], 1], neon: ['Neon Burst', ['#3f7bff', '#9b5cff', '#ff3d9a', '#7af0ff']], fire: ['Firestorm', ['#ff3d1f', '#ff8a5c', '#ffd45c', '#ff3d5e']], spark: ['Spark', ['#ffffff', '#ffd45c', '#5cb8ff'], 1], supernova: ['Supernova', ['#ffffff', '#ff4f63', '#9b5cff', '#ffd34d']]};
@@ -2704,7 +2715,7 @@ const SHOP = [['bn:chalk', 0], ['bn:topo', 1], ['bn:carbon', 1], ['bn:glacier', 
   ['av:lime', 0], ['av:ice', 0], ['av:magenta', 1], ['av:holo', 2],
   ['ti:pacesetter', 0], ['ti:hillcrusher', 0], ['ti:milemuncher', 0], ['ti:kick', 1], ['ti:prhunter', 1], ['ti:barwizard', 1], ['ti:ironwill', 1], ['ti:builtdiff', 2], ['ti:xclegend', 3]];
 const RANKBAN = [['ember', 1], ['steel', 4], ['goldrush', 7], ['ice', 10], ['diamond', 13], ['royal', 16], ['crimson', 19], ['legend', 22]];
-const AVC = {mint: ['#6fe0a0', 'Starter'], coral: ['#ff8a5c', 'Starter'], lime: ['#b5ff4d', 'Item Shop'], ice: ['#c4fbff', 'Item Shop'], magenta: ['#ff4fd8', 'Item Shop'], holo: ['linear-gradient(135deg,#ff7ad9,#7af0ff,#b5ff7a)', 'Item Shop'], aurora: ['linear-gradient(135deg,#2bffb1,#5cb8ff,#9b5cff)', 'Premium pass tier 6'], obsidian: ['radial-gradient(circle at 35% 30%,#5a4a7a,#0b0a12)', 'Premium pass tier 16'], sky: ['#5cb8ff', 'Ascend Pass tier 2'], sun: ['#ffd45c', 'Ascend Pass tier 8'], rose: ['#ff6b81', 'Ascend Pass tier 14'], violet: ['#b9a6ff', 'Ascend Pass tier 20'], gold: ['linear-gradient(135deg,#fff0a8,#f0a020)', 'Ascend Pass tier 26'], legend: ['legend', 'Reach SSL in anything']};
+const AVC = {mint: ['#6fe0a0', 'Starter'], coral: ['#ff8a5c', 'Starter'], lime: ['#b5ff4d', 'Item Shop'], ice: ['#c4fbff', 'Item Shop'], magenta: ['#ff4fd8', 'Item Shop'], holo: ['linear-gradient(135deg,#ff7ad9,#7af0ff,#b5ff7a)', 'Item Shop'], aurora: ['linear-gradient(135deg,#2bffb1,#5cb8ff,#9b5cff)', 'Reach level 7'], obsidian: ['radial-gradient(circle at 35% 30%,#5a4a7a,#0b0a12)', 'Reach level 15'], sky: ['#5cb8ff', 'Reach level 3'], sun: ['#ffd45c', 'Reach level 8'], rose: ['#ff6b81', 'Reach level 12'], violet: ['#b9a6ff', 'Reach level 18'], gold: ['linear-gradient(135deg,#fff0a8,#f0a020)', 'Reach level 24'], legend: ['legend', 'Reach SSL in anything']};
 const maxRankAll = () => Math.max(0, maxBranch(), maxLiftRank(), ...RUNEV.map(evRank));
 const hasB = id => { const b = BADGES.find(x => x[0] === id); return !!b && badgeState(b).on; };
 const TITLES = [
@@ -2724,15 +2735,15 @@ const TITLES = [
   ['champion', 'Champion', () => maxRankAll() >= 16, 'Reach Champion in anything'],
   ['grandchamp', 'Grand Champion', () => maxRankAll() >= 19, 'Reach Grand Champion in anything'],
   ['ssl', 'Speed & Strength Legend', () => maxRankAll() >= 22, 'Reach SSL in anything'],
-  ['grinder', 'Grinder', () => UNL.includes('ti:grinder'), 'Ascend Pass tier 6'],
-  ['lockedin', 'Locked In', () => UNL.includes('ti:lockedin'), 'Ascend Pass tier 12'],
-  ['nodaysoff', 'No Days Off', () => UNL.includes('ti:nodaysoff'), 'Ascend Pass tier 18'],
-  ['elite', 'Season Elite', () => UNL.includes('ti:elite'), 'Ascend Pass tier 24'],
-  ['seasonlegend', 'Season Legend', () => UNL.includes('ti:seasonlegend'), 'Ascend Pass tier 30'],
-  ['passholder', 'Pass Holder', () => UNL.includes('ti:passholder'), 'Premium pass tier 4'],
-  ['apex', 'Apex', () => UNL.includes('ti:apex'), 'Premium pass tier 14'],
-  ['unbreakable', 'Unbreakable', () => UNL.includes('ti:unbreakable'), 'Premium pass tier 22'],
-  ['eliteathlete', 'Elite Athlete', () => UNL.includes('ti:eliteathlete'), 'Premium pass tier 28'],
+  ['grinder', 'Grinder', () => UNL.includes('ti:grinder') || lvOwned('ti:grinder'), 'Reach level 6'],
+  ['lockedin', 'Locked In', () => UNL.includes('ti:lockedin') || lvOwned('ti:lockedin'), 'Reach level 10'],
+  ['nodaysoff', 'No Days Off', () => UNL.includes('ti:nodaysoff') || lvOwned('ti:nodaysoff'), 'Reach level 16'],
+  ['elite', 'Season Elite', () => UNL.includes('ti:elite') || lvOwned('ti:elite'), 'Reach level 22'],
+  ['seasonlegend', 'Season Legend', () => UNL.includes('ti:seasonlegend') || lvOwned('ti:seasonlegend'), 'Reach level 28'],
+  ['passholder', 'Pass Holder', () => UNL.includes('ti:passholder'), 'Retired with the Ascend Pass'],
+  ['apex', 'Apex', () => UNL.includes('ti:apex') || lvOwned('ti:apex'), 'Reach level 13'],
+  ['unbreakable', 'Unbreakable', () => UNL.includes('ti:unbreakable') || lvOwned('ti:unbreakable'), 'Reach level 21'],
+  ['eliteathlete', 'Elite Athlete', () => UNL.includes('ti:eliteathlete') || lvOwned('ti:eliteathlete'), 'Reach level 27'],
   ['pacesetter', 'Pace Setter', () => OWN.includes('ti:pacesetter'), 'Item Shop'],
   ['hillcrusher', 'Hill Crusher', () => OWN.includes('ti:hillcrusher'), 'Item Shop'],
   ['milemuncher', 'Mile Muncher', () => OWN.includes('ti:milemuncher'), 'Item Shop'],
@@ -2744,6 +2755,22 @@ const TITLES = [
   ['xclegend', 'XC Legend', () => OWN.includes('ti:xclegend'), 'Item Shop']
 ];
 const PTIER = 100, PMAX = 30;
+// one-time switch from the retired Ascend Pass: keep the Credits it paid out (needs badges counted first) and refund a Premium pass bought this month
+function ensurePCR() { if (PCR !== null || sample) return false; if (BD === null) checkBadges(); PCR = passCredits() + (isPrem(curMonth()) ? PASSCOST : 0); return true; }
+// level rewards: the cosmetics the old Ascend Pass used to hand out
+const LVR = {'av:sky': 3, 'bn:stripes': 4, 'bn:velocity': 5, 'ti:grinder': 6, 'av:aurora': 7, 'av:sun': 8, 'fx:spark': 9, 'ti:lockedin': 10, 'br:velocity': 11, 'av:rose': 12, 'ti:apex': 13, 'bn:circuit': 14, 'av:obsidian': 15, 'ti:nodaysoff': 16, 'bn:podium': 17, 'av:violet': 18, 'fx:supernova': 19, 'bn:aurora': 20, 'ti:unbreakable': 21, 'ti:elite': 22, 'br:aurora': 23, 'av:gold': 24, 'bn:victory': 25, 'bn:inferno': 26, 'ti:eliteathlete': 27, 'ti:seasonlegend': 28, 'br:supernova': 30};
+const LVN = {av: 'avatar', bn: 'banner', ti: 'title', fx: 'celebration', br: 'border'};
+let LVC = {t: 0, l: 1};
+const curLv = () => { const n = performance.now(); if (!LVC.t || n - LVC.t > 300) LVC = {t: n, l: calc().level}; return LVC.l; };
+const lvOwned = id => !!LVR[id] && curLv() >= LVR[id];
+const lvHow = id => 'Reach level ' + LVR[id];
+function lvItemName(id) { const [k, v] = id.split(':'); const n = k === 'ti' ? (TITLES.find(t => t[0] === v) || [0, v])[1] : k === 'bn' ? (BAN[v] || [v])[0] : k === 'br' ? (BRD[v] || [v])[0] : k === 'fx' ? (FXS[v] || [v])[0] : v[0].toUpperCase() + v.slice(1); return n + ' ' + LVN[k]; }
+function levelRewards() {
+  const L = calc().level; if (!LVSEEN) { LVSEEN = L; return null; }
+  if (L <= LVSEEN) { LVSEEN = L; return null; }
+  const items = Object.keys(LVR).filter(id => LVR[id] > LVSEEN && LVR[id] <= L && !UNL.includes(id) && !OWN.includes(id)).map(lvItemName);
+  LVSEEN = L; return items.length ? {l: L, items} : null;
+}
 function passRewards(mk) { return {2: ['av:sky', 'Sky avatar'], 4: ['bn:stripes', 'Racing stripes banner'], 5: ['cr:50', '50 Credits'], 6: ['ti:grinder', 'Grinder title'], 8: ['av:sun', 'Sun avatar'], 10: ['bn:m' + mk, MON(mk) + ' banner'], 15: ['cr:50', '50 Credits'], 25: ['cr:50', '50 Credits'], 12: ['ti:lockedin', 'Locked In title'], 14: ['av:rose', 'Rose avatar'], 16: ['bn:circuit', 'Circuit banner'], 18: ['ti:nodaysoff', 'No Days Off title'], 20: ['av:violet', 'Violet avatar'], 22: ['bn:aurora', 'Aurora banner'], 24: ['ti:elite', 'Season Elite title'], 26: ['av:gold', 'Gold avatar'], 28: ['bn:inferno', 'Inferno banner'], 30: ['ti:seasonlegend', 'Season Legend title']}; }
 function premRewards(mk) { const r = {2: ['bn:velocity', 'Velocity banner'], 4: ['ti:passholder', 'Pass Holder title'], 6: ['av:aurora', 'Aurora avatar'], 8: ['fx:spark', 'Spark celebration'], 10: ['br:velocity', 'Velocity border'], 12: ['bn:p' + mk, MON(mk) + ' premium banner'], 14: ['ti:apex', 'Apex title'], 16: ['av:obsidian', 'Obsidian avatar'], 18: ['bn:podium', 'Podium banner'], 20: ['fx:supernova', 'Supernova celebration'], 22: ['ti:unbreakable', 'Unbreakable title'], 24: ['br:aurora', 'Aurora border'], 26: ['bn:victory', 'Victory Lap banner'], 28: ['ti:eliteathlete', 'Elite Athlete title'], 30: ['br:supernova', 'Supernova border']}; for (let k = 1; k <= PMAX; k += 2) r[k] = ['cr:70', '70 Credits']; return r; }
 const isPrem = mk => SPENT.some(x => x[0] === 'pass:' + mk);
@@ -2751,8 +2778,9 @@ function passCredits() {
   const ms = new Set(); [RUNS, SESS, CHD].forEach(a => a.forEach(x => ms.add(x[0].slice(0, 7)))); (BD || []).forEach(b => ms.add(b[1].slice(0, 7))); Object.keys(LOG).forEach(id => LOG[id].forEach(e => ms.add(e[0].slice(0, 7)))); Object.keys(LL).forEach(id => LL[id].forEach(e => ms.add(e[0].slice(0, 7))));
   let x = 0; ms.forEach(mk => { const t = Math.min(PMAX, Math.floor(passXP(mk) / PTIER)); [5, 15, 25].forEach(k => { if (t >= k) x += 50; }); if (isPrem(mk)) for (let k = 1; k <= t; k += 2) x += 70; }); return x;
 }
-// Credits: earned by training, spent in the shop. MONETIZATION: in a native build, Credit packs and the Premium pass would be sold through in-app purchase and added to SPENT/OWN-style records here.
-function creditsEarned() { let x = 5 * RUNS.length + 5 * SESS.length; CHD.forEach(c => { x += c[1] === 'sweep' ? 25 : 10; }); x += 50 * (BD || []).length + 20 * (calc().level - 1) + passCredits(); return x; }
+// Credits: earned by training, spent in the shop. MONETIZATION: in a native build, Credit packs would be sold through in-app purchase and added to SPENT/OWN-style records here.
+// PCR: Credits paid out by the retired Ascend Pass, frozen when it was removed (plus a refund for a Premium pass bought that month).
+function creditsEarned() { let x = 5 * RUNS.length + 5 * SESS.length; CHD.forEach(c => { x += c[1] === 'sweep' ? 25 : 10; }); x += 50 * (BD || []).length + 20 * (calc().level - 1) + (PCR || 0); return x; }
 const credits = () => creditsEarned() - SPENT.reduce((a, x) => a + x[1], 0);
 const COIN = cls => `<svg class="coin${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="url(#coinG)"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b77400" stroke-width="1.4"/><path d="M10 6.6v6.8" stroke="#b77400" stroke-width="1.7" stroke-linecap="round"/></svg>`;
 function passXP(mk) {
@@ -2774,12 +2802,12 @@ function syncPass(celebrate) {
   passSeen = {mk: p.mk, t: p.t};
   return celebrate && (up || fresh.length) ? {t: p.t, fresh} : null;
 }
-const banOwned = id => id === 'slate' || UNL.includes('bn:' + id) || OWN.includes('bn:' + id) || (id === 'midnight' && calc().level >= 5) || RANKBAN.some(([b, r]) => b === id && maxRankAll() >= r);
+const banOwned = id => id === 'slate' || UNL.includes('bn:' + id) || OWN.includes('bn:' + id) || lvOwned('bn:' + id) || (id === 'midnight' && calc().level >= 5) || RANKBAN.some(([b, r]) => b === id && maxRankAll() >= r);
 const banBg = id => /^m\d{4}-\d\d$/.test(id) ? monthBanner(id.slice(1)) : /^p\d{4}-\d\d$/.test(id) ? 'radial-gradient(circle at 20% 30%,#ffffffcc 0 1px,transparent 2px) 0 0/30px 30px,' + monthBanner(id.slice(1)).replace('.45)', '.75)') : (BAN[id] || BAN.slate)[1];
 const banName = id => /^m\d{4}-\d\d$/.test(id) ? MON(id.slice(1)) : /^p\d{4}-\d\d$/.test(id) ? MON(id.slice(1)) + ' Premium' : (BAN[id] || BAN.slate)[0];
-const brdOwned = id => id === 'none' || UNL.includes('br:' + id) || OWN.includes('br:' + id);
-const fxOwned = id => id === 'classic' || UNL.includes('fx:' + id) || OWN.includes('fx:' + id);
-const avOwned = id => id === 'mint' || id === 'coral' || (id === 'legend' ? maxRankAll() >= 22 : UNL.includes('av:' + id) || OWN.includes('av:' + id));
+const brdOwned = id => id === 'none' || UNL.includes('br:' + id) || OWN.includes('br:' + id) || lvOwned('br:' + id);
+const fxOwned = id => id === 'classic' || UNL.includes('fx:' + id) || OWN.includes('fx:' + id) || lvOwned('fx:' + id);
+const avOwned = id => id === 'mint' || id === 'coral' || (id === 'legend' ? maxRankAll() >= 22 : UNL.includes('av:' + id) || OWN.includes('av:' + id) || lvOwned('av:' + id));
 const titleOwned = id => { const t = TITLES.find(x => x[0] === id); return !!t && t[2](); };
 function cardLook() {
   const ban = banOwned(CARD.banner) ? CARD.banner : 'slate', av = avOwned(CARD.av) ? CARD.av : 'mint', ti = titleOwned(CARD.title) ? CARD.title : 'rookie';
@@ -2825,13 +2853,13 @@ function renderCardSheet() {
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Locker</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <div class="pcard" id="pcardPrev" style="margin-top:4px" aria-hidden="true"></div>
 <div class="field" style="margin-top:14px"><label for="cname">Name</label><input class="inp" id="cname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(nmv)}"></div>
-<h3>Title</h3><div class="tis">${TITLES.map(([id, n, ok, how]) => ok() ? `<button class="opt" data-ctitle="${id}" aria-pressed="${L.ti === id}">${escH(n)}</button>` : `<button class="opt lock" data-clock="${escH(how)}">${escH(n)}</button>`).join('')}</div>
-<h3>Banner</h3><div class="cz-g">${bans.map(id => { const own = banOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cban="${id}"` : `data-clock="${escH(/^[mp]\d/.test(id) ? 'Ascend Pass in ' + banName(id) : BAN[id][2])}"`} aria-pressed="${L.ban === id}" style="background:${banBg(id)}">${escH(banName(id))}</button>`; }).join('')}</div>
-<h3>Card border</h3><div class="cz-g">${Object.keys(BRD).map(id => { const own = brdOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cbrd="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'br:' + id) ? 'Item Shop' : 'Premium pass')}"`} aria-pressed="${L.br === id}" style="background:#1b2622;${id === 'none' ? '' : `box-shadow:inset 0 0 0 3px transparent;background:linear-gradient(#1b2622,#1b2622) padding-box,${BRD[id][1]} border-box;border:3px solid transparent`}">${escH(BRD[id][0])}</button>`; }).join('')}</div>
-<h3>Celebration</h3><div class="cz-g">${Object.keys(FXS).map(id => { const own = fxOwned(id), f = FXS[id]; return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cfx="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'fx:' + id) ? 'Item Shop' : 'Premium pass')}"`} aria-pressed="${(fxOwned(CARD.fx) ? CARD.fx : 'classic') === id}" style="background:${f[1] ? 'radial-gradient(circle at 30% 40%,' + f[1][0] + ' 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,' + f[1][1] + ' 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,' + f[1][2] + ' 0 4px,transparent 5px),#1b2622' : 'radial-gradient(circle at 30% 40%,#6fe0a0 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#5cb8ff 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,#ffd34d 0 4px,transparent 5px),#1b2622'}">${escH(f[0])}</button>`; }).join('')}</div>
+<h3>Title</h3><div class="tis">${TITLES.filter(t => t[0] !== 'passholder' || t[2]()).map(([id, n, ok, how]) => ok() ? `<button class="opt" data-ctitle="${id}" aria-pressed="${L.ti === id}">${escH(n)}</button>` : `<button class="opt lock" data-clock="${escH(how)}">${escH(n)}</button>`).join('')}</div>
+<h3>Banner</h3><div class="cz-g">${bans.map(id => { const own = banOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cban="${id}"` : `data-clock="${escH(BAN[id][2])}"`} aria-pressed="${L.ban === id}" style="background:${banBg(id)}">${escH(banName(id))}</button>`; }).join('')}</div>
+<h3>Card border</h3><div class="cz-g">${Object.keys(BRD).map(id => { const own = brdOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cbrd="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'br:' + id) ? 'Item Shop' : LVR['br:' + id] ? lvHow('br:' + id) : 'Item Shop')}"`} aria-pressed="${L.br === id}" style="background:#1b2622;${id === 'none' ? '' : `box-shadow:inset 0 0 0 3px transparent;background:linear-gradient(#1b2622,#1b2622) padding-box,${BRD[id][1]} border-box;border:3px solid transparent`}">${escH(BRD[id][0])}</button>`; }).join('')}</div>
+<h3>Celebration</h3><div class="cz-g">${Object.keys(FXS).map(id => { const own = fxOwned(id), f = FXS[id]; return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cfx="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'fx:' + id) ? 'Item Shop' : LVR['fx:' + id] ? lvHow('fx:' + id) : 'Item Shop')}"`} aria-pressed="${(fxOwned(CARD.fx) ? CARD.fx : 'classic') === id}" style="background:${f[1] ? 'radial-gradient(circle at 30% 40%,' + f[1][0] + ' 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,' + f[1][1] + ' 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,' + f[1][2] + ' 0 4px,transparent 5px),#1b2622' : 'radial-gradient(circle at 30% 40%,#6fe0a0 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#5cb8ff 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,#ffd34d 0 4px,transparent 5px),#1b2622'}">${escH(f[0])}</button>`; }).join('')}</div>
 <h3>Avatar</h3><div class="row">${Object.keys(AVC).map(id => { const own = avOwned(id); return `<button class="avc${own ? '' : ' lock'}${id === 'legend' ? ' pav leg' : ''}" ${own ? `data-cav="${id}"` : `data-clock="${escH(AVC[id][1])}"`} aria-pressed="${L.av === id}" aria-label="${id} avatar" style="--a:${AVC[id][0]};${id === 'legend' ? 'width:44px;height:44px;font-size:0' : ''}"></button>`; }).join('')}</div>
 <div class="row" style="margin-top:14px"><button class="btn c" data-act="shop" style="flex:1">Open the Item Shop</button></div>
-<p class="wnote" style="margin-top:12px">Unlock more in the Item Shop, on the Ascend Pass, with badges and by ranking up. Tap anything locked to see how.</p>`;
+<p class="wnote" style="margin-top:12px">Unlock more in the Item Shop, by leveling up, with badges and by ranking up. Tap anything locked to see how.</p>`;
   renderCard();
 }
 
@@ -2861,7 +2889,7 @@ function renderShop() {
 <p class="sh-sub"><span>New items every day</span><span>Refreshes in ${untilMidnight()}</span></p>
 <h3>Featured</h3><div class="shg">${t.feat.map(x => shopTile(x, true)).join('')}</div>
 <h3>Daily items</h3><div class="shg">${t.daily.map(x => shopTile(x)).join('')}</div>
-<h3>Earn Credits</h3><p class="none">Every Credit comes from training: run or workout +5, challenge +10, clean sweep +25, badge +50, every level +20, plus Credits on the Ascend Pass. Premium pays back more than it costs if you reach tier 29.</p>
+<h3>Earn Credits</h3><p class="none">Every Credit comes from training: run or workout +5, challenge +10, clean sweep +25, badge +50, every level +20.</p>
 <h3>Credit packs <span>Coming with the App Store version</span></h3><div class="packs">${[[500, 'Starter'], [1100, 'Plus'], [2400, 'Mega']].map(([n, l]) => `<div><b>${COIN('sm')}${fmt(n)}</b><small>${l} pack</small></div>`).join('')}</div>
 <p class="wnote" style="margin-top:8px">No loot boxes, ever. You always see exactly what you get.</p>`;
 }
@@ -3195,7 +3223,7 @@ async function acctPull() {
   } catch (e) {}
 }
 function acctApply(d, rev) {
-  apply(d); ob = true; lsSet(data());
+  apply(d); ob = true; ensurePCR(); lsSet(data());
   ACC.rev = rev; ACC.dirty = false; ACC.at = Date.now(); accSave();
   closeOb(); renderAll(); if (ONL) setTimeout(syncOnline, 1500);
 }
@@ -3377,7 +3405,7 @@ async function shareCode() {
   try { if (navigator.share) { await navigator.share({text}); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it to your friends.'); } catch (e) { toast('Your code is ' + ONL.code); }
 }
-const OKINDS = [['wk', 'This week'], ['xp', 'Level'], ['pt', 'Ascend Pass'], ['run', 'Running'], ['gym', 'Strength'], ['cal', 'Skills'], ['st', 'Streak']];
+const OKINDS = [['wk', 'This week'], ['xp', 'Level'], ['run', 'Running'], ['gym', 'Strength'], ['cal', 'Skills'], ['st', 'Streak']];
 function lbVal(st, k) {
   st = st || {}; const cw = weekKey(dk(new Date()));
   if (k === 'wk') return `${fmtD1(st.wkk === cw ? st.wk || 0 : 0)}<small>this week</small>`;
@@ -3400,7 +3428,7 @@ function renderSocial() {
     el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Play with friends</h2><p>Get a friend code, add your team and race each other on the leaderboards.</p></div>
 <div class="field" style="margin-top:14px"><label for="oname">Name your friends will see</label><input class="inp" id="oname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(CARD.name)}"></div>
 <button class="tgl" id="oglob" data-act="oglob" aria-pressed="false"><span><b>Join the global leaderboard</b><small>Everyone on Ascend can see your name and stats there. You can change this anytime.</small></span><i></i></button>
-<p class="wnote" style="margin-top:10px">Friends see your name, player card, level, ranks, this week's distance, streak, pass tier and your latest activity, like "Ran 5 mi". Never your location, routes or notes.</p>
+<p class="wnote" style="margin-top:10px">Friends see your name, player card, level, ranks, this week's distance, streak and your latest activity, like "Ran 5 mi". Never your location, routes or notes.</p>
 <div class="row" style="margin-top:12px"><button class="btn c" data-act="goonline" style="flex:1;--c:#5cb8ff"${oBusy ? ' disabled' : ''}>${oBusy ? 'Going online…' : 'Go online'}</button></div>`;
     return;
   }
@@ -3421,7 +3449,7 @@ function renderFriendSheet() {
   const all = Object.values(OBD).flatMap(b => b.rows || []), r = all.find(x => x.code === frCode && !x.me), sh = $('#sheet'); sh.style.setProperty('--c', '#5cb8ff');
   if (!r) { closeSheet(); return; }
   const cd = r.card || {}, st = r.stats || {}, mine = memo(pubStats), cw = weekKey(dk(new Date())), [ac, lg] = avOf(cd);
-  const rows = [['Level', mine.lv, st.lv || 1, v => v], ['Total XP', mine.xp, st.xp || 0, v => fmt(v)], ['Running', mine.run, st.run || 0, v => v ? RANKS[v].sh : '–'], ['Strength', mine.gym, st.gym || 0, v => v ? RANKS[v].sh : '–'], ['Skills', mine.cal, st.cal || 0, v => v ? RANKS[v].sh : '–'], ['This week', mine.wk, st.wkk === cw ? st.wk || 0 : 0, v => fmtD1(v)], ['Streak', mine.st, st.st || 0, v => plural(v, 'day')], ['Pass tier', mine.pt, st.pm === curMonth() ? st.pt || 0 : 0, v => v], ['Skills mastered', mine.sk, st.sk || 0, v => v], ['Badges', mine.bd, st.bd || 0, v => v], ['Run in total', mine.mi, st.mi || 0, v => fmtD1(v)]];
+  const rows = [['Level', mine.lv, st.lv || 1, v => v], ['Total XP', mine.xp, st.xp || 0, v => fmt(v)], ['Running', mine.run, st.run || 0, v => v ? RANKS[v].sh : '–'], ['Strength', mine.gym, st.gym || 0, v => v ? RANKS[v].sh : '–'], ['Skills', mine.cal, st.cal || 0, v => v ? RANKS[v].sh : '–'], ['This week', mine.wk, st.wkk === cw ? st.wk || 0 : 0, v => fmtD1(v)], ['Streak', mine.st, st.st || 0, v => plural(v, 'day')], ['Skills mastered', mine.sk, st.sk || 0, v => v], ['Badges', mine.bd, st.bd || 0, v => v], ['Run in total', mine.mi, st.mi || 0, v => fmtD1(v)]];
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><span class="tag">Friend</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <div class="pcard${cd.br && cd.br !== 'none' && BRD[cd.br] ? ' brd' + (BRD[cd.br][2] ? ' anim' : '') : ''}" style="margin-top:8px;background:${cd.ban ? banBg(cd.ban) : BAN.slate[1]};--brd:${cd.br && BRD[cd.br] ? BRD[cd.br][1] : 'none'}"><span class="pav${lg}" style="--a:${ac}">${escH((r.name || 'A')[0].toUpperCase())}</span><span class="pnm">${escH(r.name)}</span><span class="plv">${st.lv || 1}<small>Level</small></span><span class="pti">${escH(cd.ti || 'Rookie')}</span><span class="prk">${[['Skills', st.cal || 0], ['Strength', st.gym || 0], ['Running', st.run || 0]].map(([n, ri]) => `<span class="pr-i">${rankBadge(Math.min(NR, ri), 30)}<span><b>${ri ? RANKS[Math.min(NR, ri)].sh : 'Unranked'}</b><small>${n}</small></span></span>`).join('')}</span></div>
@@ -3447,7 +3475,6 @@ function chalFor(k) {
 function checkSweep() { const k = dk(new Date()); if (CHD.some(x => x[0] === k && x[1] === 'sweep')) return false; if (chalFor(k).every(c => c.done)) { CHD.push([k, 'sweep']); return true; } return false; }
 function renderChal() {
   const k = dk(new Date()), cs = chalFor(k), n = cs.filter(c => c.done).length, sw = CHD.some(x => x[0] === k && x[1] === 'sweep');
-  $('#chsub').textContent = 'New every day';
   $('#chal').innerHTML = `<div class="ch-sw"><b>${n} of 3</b><span class="bar"><i style="width:${(n / 3 * 100).toFixed(0)}%"></i></span><span>${sw ? 'Clean sweep! +30 XP' : 'All 3: +30 XP'}</span></div>` + cs.map(c => {
     const col = c.id === 'run' ? '#ff8a5c' : c.id === 'work' ? wColor(c.w) : '#ffd45c';
     const attr = c.man ? `data-chal="${c.id}" aria-pressed="${c.done}"` : c.done ? 'disabled' : c.id === 'run' ? 'data-act="trkopen"' : `data-pw="${c.w}"`;
@@ -3501,10 +3528,17 @@ function checkBadges() {
   const fresh = earned.filter(id => !BD.some(x => x[0] === id)); fresh.forEach(id => BD.push([id, k])); return fresh;
 }
 const bdgHTML = (b, st, big) => { const [c, ic] = BGRP[b[2]]; return `<span class="bdg" style="--c:${c};--p:${st.on ? 1 : st.p.toFixed(3)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${ic}"/></svg></i></span>`; };
+let achTab = 'day';
+function renderAch() {
+  const k = dk(new Date()), n = chalFor(k).filter(x => x.done).length;
+  $('#achsub').textContent = `${n} of 3 today`;
+  ['day', 'bdg'].forEach(t => { const b = $('#achT-' + t); if (b) b.setAttribute('aria-selected', String(achTab === t)); });
+  $('#chal').hidden = achTab !== 'day'; $('#badges').hidden = achTab !== 'bdg';
+}
 function renderBadges() {
   const sts = BADGES.map(b => [b, badgeState(b)]), n = sts.filter(x => x[1].on).length;
-  $('#bdsub').textContent = `${n} of ${BADGES.length}`;
   const order = sts.slice().sort((a, b) => (b[1].on - a[1].on) || (b[1].p - a[1].p));
+  $('#bdsub').textContent = `${n}/${BADGES.length}`;
   $('#badges').innerHTML = (n ? '' : `<div class="emp" style="margin-bottom:12px"><p>Your first badge comes with your first logged workout, run or skill.</p><button class="btn ghost sm" data-tab="work">Pick a workout</button></div>`) + `<div class="bgrid">${order.map(([b, st]) => `<button class="bd${st.on ? ' on' : ''}" data-bdg="${b[0]}" style="--c:${BGRP[b[2]][0]}" aria-label="${b[1]}${st.on ? ', earned' : ', ' + Math.round(st.p * 100) + '% done'}">${bdgHTML(b, st)}<span>${b[1]}</span></button>`).join('')}</div>`;
 }
 function renderBadgeSheet(id) {
@@ -4069,8 +4103,8 @@ function finishOb(prs, quiet) {
   if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; MEETS = []; PAIN = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
   Object.assign(PRS, prs || {});
   const before = keep.length; M = new Set([...keep, ...obSet()]); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
-  ob = true; dirty = true; BD = null; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); save();
-  closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); window.scrollTo(0, 0);
+  ob = true; dirty = true; BD = null; if (sampleWas || PCR === null) PCR = 0; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); save();
+  closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); window.scrollTo(0, 0); LVSEEN = calc().level;
   const c = calc(), added = M.size - before, rk = BR.filter(b => c[b.id].ri > 0);
   if (quiet && !added) { toast('You can set up your tree anytime from Settings.'); return; }
   if (rk.length) confetti(rk.map(b => b.c), true);
@@ -4080,7 +4114,7 @@ function finishOb(prs, quiet) {
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
 const LS = 'calisthenics-skill-tree-v1';
 let ref = null, writing = false, again = false;
-const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN, since: SINCE, bkr: BKR});
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN, since: SINCE, bkr: BKR, pcr: PCR});
 function apply(d) {
   M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
   TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
@@ -4116,8 +4150,10 @@ function apply(d) {
   LBK = typeof d.lbk === 'string' && okD(d.lbk) ? d.lbk : '';
   BD = Array.isArray(d.bd) ? d.bd.filter(x => Array.isArray(x) && typeof x[0] === 'string' && okD(x[1])) : null;
   ACTIVE = d.act && typeof d.act === 'object' && Array.isArray(d.act.items) && WT.some(w => w[0] === d.act.type) ? d.act : null;
+  PCR = typeof d.pcr === 'number' && isFinite(d.pcr) && d.pcr >= 0 ? Math.round(d.pcr) : null;
   if (ACTIVE) ACTIVE.items = ACTIVE.items.filter(it => it && typeof it.name === 'string').map(it => Object.assign(it, {sets: Math.max(1, Math.min(10, +it.sets || 1)), done: Array.isArray(it.done) ? it.done : []}));
   sample = false;
+  LVSEEN = 0; if (typeof LVC !== 'undefined') LVC.t = 0;
 }
 function lsGet() { try { const t = localStorage.getItem(LS); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 function lsSet(d) { try { localStorage.setItem(LS, JSON.stringify(d)); } catch (e) {} }
@@ -4197,7 +4233,7 @@ ${empty ? '<p class="hw-note" style="--c:#ffd45c">This backup is empty. Importin
 }
 function doImport() {
   if (!IMP) return; const sn = sample ? null : snap();
-  apply(IMP.d); ob = true; dirty = true; IMP = null; save(); closeSheet(); closeOb(); renderAll();
+  apply(IMP.d); ob = true; dirty = true; IMP = null; ensurePCR(); save(); closeSheet(); closeOb(); renderAll();
   toast('Backup imported.', sn); haptic('win');
 }
 function restoreCode(raw) { if (!startImport(raw)) throw new Error('bad backup'); }
@@ -4206,7 +4242,7 @@ function restoreCode(raw) { if (!startImport(raw)) throw new Error('bad backup')
 document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -4215,6 +4251,7 @@ document.addEventListener('click', e => {
   if (el.dataset.hcat) { hCat = el.dataset.hcat; renderGuideList(); return; }
   if (el.dataset.act === 'howback') { howBack(); return; }
   if (el.dataset.act === 'guides') { openSheet('@guides'); return; }
+  if (el.dataset.ach) { achTab = el.dataset.ach; renderAch(); haptic(); return; }
   if (el.dataset.obq) { const q = el.dataset.obq, k = +el.dataset.obo; if (OBA[q] === k) delete OBA[q]; else OBA[q] = k; obPicks(); const b = $('#obBody'), y = b ? b.scrollTop : 0; renderOb(); const b2 = $('#obBody'); if (b2) b2.scrollTop = y; haptic(); return; }
   if (el.dataset.meet) { openMeet(el.dataset.meet); return; }
   if (el.dataset.course) { if (cur) closeSheet(); openSheet('@course:' + el.dataset.course); return; }
@@ -4405,8 +4442,6 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 window.addEventListener('appinstalled', () => { installEvt = null; toast('Ascend is on your home screen.'); });
 const roTree = new ResizeObserver(() => { const w = $('#tree').clientWidth; if (w && w !== lastTreeW) drawTree(); });
 roTree.observe($('#tree'));
-const roRadar = new ResizeObserver(() => { const w = $('#radar').clientWidth; if (w && w !== lastRadarW) drawRadar(); });
-roRadar.observe($('#radar'));
 const onWide = () => { if (wide() && tab === 'home') setTab('tree'); else { lastTreeW = 0; lastRadarW = 0; drawTree(); drawRadar(); } };
 if (mq.addEventListener) mq.addEventListener('change', onWide); else if (mq.addListener) mq.addListener(onWide);
 if ('serviceWorker' in navigator && !framed && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -4419,7 +4454,8 @@ if (saved && Array.isArray(saved.m)) apply(saved); else loadSample();
 try {
 if (ACTIVE && ACTIVE.rest && ACTIVE.rest.end < Date.now()) ACTIVE.rest = null;
 if (BD === null && !sample) { checkBadges(); save(); }
-memo(() => syncPass(false));
+LVSEEN = calc().level;
+if (ensurePCR()) save();
 trkLoad();
 setTab(wide() ? 'tree' : 'home');
 renderAll();
