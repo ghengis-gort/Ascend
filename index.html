@@ -2516,8 +2516,9 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.06-6';
+const BUILD = '2026.12.07-1';
 let updShown = false, updReady = false, DLNS = null;
+function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
   if (framed || updShown || !/^https?:$/.test(location.protocol)) return;
   try { const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) return; const j = await r.json(); if (j && j.v && j.v !== BUILD) { updShown = true; updReady = true; const u = $('#upd'); u.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => u.classList.add('on'))); setTimeout(() => u.classList.remove('on'), 15000); if (cur === '@set') renderSettings(); } } catch (e) {}
@@ -4500,7 +4501,7 @@ document.addEventListener('click', e => {
   else if (a === 'shoeret') { const x = SHOES.find(z => z.id === shoeEd); if (x) { const sn = snap(); x.ret = !x.ret; if (x.ret) x.def = false; closeSheet(); change(); toast(x.ret ? 'Shoes retired.' : 'Shoes are back in the rotation.', sn); } }
   else if (a === 'shoedel') { const i = SHOES.findIndex(z => z.id === shoeEd); if (i >= 0) { const sn = snap(); SHOES.splice(i, 1); closeSheet(); change(); toast('Shoes deleted.', sn); } }
   else if (a === 'bkload') { const f = $('#bkin'); if (f) { f.value = ''; f.click(); } }
-  else if (a === 'update') { location.reload(); }
+  else if (a === 'update') goFresh();
   else if (a === 'updlater') { $('#upd').classList.remove('on'); }
   else if (a === 'copycode') {
     LBK = dk(new Date()); save(); renderHome();
@@ -4564,6 +4565,7 @@ renderAll();
 if (!ob) openOb(0, 'start');
 else if (TRK && !TRK.fin) trkOpen();
 window.__booted = true;
+if (/[?&]fresh=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);
 if (ONL) setTimeout(syncOnline, 2500);
 if (ACC) setTimeout(acctPull, 1500);
 if (PSH && PSH.on) setTimeout(pushState, 5000);

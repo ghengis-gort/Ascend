@@ -18,13 +18,16 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // The version check always goes to the network.
   if (url.pathname.endsWith('/version.json')) return;
-  // The page itself: try the network first so updates arrive, fall back to the saved copy offline.
+  // The page itself: open the saved copy right away (no waiting on a weak signal) and
+  // refresh it in the background, so the next open has the newest version.
+  // ?fresh=… (the Update button) waits for the network instead.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(new Request(req.url, {cache: 'no-cache', credentials: 'same-origin'})).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put('./index.html', copy));
+    const net = fetch(new Request(url.origin + url.pathname, {cache: 'no-cache', credentials: 'same-origin'})).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
       return res;
-    }).catch(() => caches.match('./index.html')));
+    });
+    e.waitUntil(net.then(() => {}, () => {}));
+    e.respondWith(caches.match('./index.html').then(hit => hit && !url.searchParams.has('fresh') ? hit : net.catch(() => hit)));
     return;
   }
   // Icons and other files from this site: saved copy first.
