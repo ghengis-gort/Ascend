@@ -596,6 +596,8 @@ body.lock .toast.on{transform:translate(-50%,0)}
 .plv small{font:700 10.5px var(--txt);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .prk{grid-column:1/-1;display:flex;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
 .prk{justify-content:space-between}
+.pc-xp{grid-column:1/-1;display:grid;gap:6px;margin-top:10px}
+.pc-xp small{color:var(--mute);font-size:13px}
 .pc-ft{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:var(--mute)}
 .pc-ft .coin{width:18px;height:18px}
 .pc-ft b{color:var(--ink);font:700 15px var(--num)}
@@ -963,27 +965,19 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 <section id="v-home" class="view" aria-label="Home">
   <div class="hdr">
     <div class="brand"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg>Ascend</div>
-    <button class="ibtn" data-act="stats" aria-label="Your stats" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
+    <button class="ibtn" data-act="stats" aria-label="Your stats" style="margin-left:auto"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
     <button class="ibtn" data-act="settings" aria-label="Settings" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
   </div>
   <div id="hfin"></div>
-  <button class="pcard" id="pcard" data-act="card" aria-label="Your player card and locker"></button>
-  <h2 class="sec">Your ranks <span id="rksub"></span></h2>
-  <div class="card brk-c" id="ranks" style="margin-top:0"></div>
-  <div id="hbanner"></div>
-  <h2 class="sec" style="margin-top:18px">Today <span id="pldate"></span></h2>
+  <h2 class="sec" style="margin-top:8px">Today <span id="pldate"></span></h2>
   <div class="card plan" id="plan" style="margin-top:0"></div>
+  <button class="pcard" id="pcard" data-act="card" aria-label="Your player card and locker"></button>
+  <div id="hbanner"></div>
   <div class="nts" id="notes" hidden></div>
   <div class="rcp" id="recap" hidden></div>
   <h2 class="sec">Achievements <span id="achsub"></span></h2>
   <div class="card ach" style="margin-top:0"><div class="seg ach-seg" role="tablist" aria-label="Achievements"><button role="tab" id="achT-day" data-ach="day" aria-selected="true" aria-controls="chal">Daily challenges</button><button role="tab" id="achT-bdg" data-ach="bdg" aria-selected="false" aria-controls="badges">Badges <span id="bdsub"></span></button></div><div class="chl" id="chal" role="tabpanel" aria-labelledby="achT-day"></div><div id="badges" role="tabpanel" aria-labelledby="achT-bdg" hidden></div></div>
   <div class="card" id="week"></div>
-  <h2 class="sec">Calendar</h2>
-  <div class="card" id="cal" style="margin-top:0"></div>
-  <h2 class="sec">Training now</h2>
-  <div class="list" id="train"></div>
-  <h2 class="sec">Ready to unlock</h2>
-  <div class="list" id="next"></div>
   <div class="foot" id="foot"></div>
 </section>
 
@@ -1006,6 +1000,11 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 <section id="v-paths" class="view" aria-labelledby="pp">
   <h1 class="big" id="pp">Paths</h1>
   <p class="lede">Every goal skill, mapped back to day one. Steps from other branches are part of the route, because that is where the strength comes from.</p>
+  <h2 class="sec">Training now</h2>
+  <div class="list" id="train"></div>
+  <h2 class="sec">Ready to unlock</h2>
+  <div class="list" id="next"></div>
+  <h2 class="sec">Goal paths</h2>
   <div id="goals"></div>
 </section>
 
@@ -1644,8 +1643,7 @@ function renderHome() {
     ? shown.map(({s, o}) => skillRow(s, `+${fmt(s.tot)} XP<small>${o ? 'opens ' + plural(o, 'skill') : 'Tier ' + s.t}</small>`)).join('') + (av.length > 4 ? `<button class="more" data-act="allnext">${allNext ? 'Show fewer' : 'Show all ' + av.length}</button>` : '')
     : '<p class="empty">Nothing left to unlock. That is Speed & Strength Legend territory.</p>';
   const noRank = BR.every(b => !c[b.id].ri), mx = BR.reduce((a, b) => Math.max(a, c[b.id].ri), 0);
-  $('#rksub').textContent = noRank ? '' : 'Best: ' + RANKS[mx].sh;
-  $('#ranks').innerHTML = `<div class="lvbar"><div><b>Level ${L}</b><span>${fmt(c.xp)} XP</span></div><span class="rbar" style="--c:#6fe0a0"><i style="width:${(p * 100).toFixed(1)}%"></i></span><small>${c.total ? `${fmt(hi - c.total)} XP to level ${L + 1}, ${M.size} of ${SKILLS.length} skills mastered` : 'Master your first skill to start earning XP.'}</small></div>
+  if ($('#ranks')) $('#ranks').innerHTML = `<div class="lvbar"><div><b>Level ${L}</b><span>${fmt(c.xp)} XP</span></div><span class="rbar" style="--c:#6fe0a0"><i style="width:${(p * 100).toFixed(1)}%"></i></span><small>${c.total ? `${fmt(hi - c.total)} XP to level ${L + 1}, ${M.size} of ${SKILLS.length} skills mastered` : 'Master your first skill to start earning XP.'}</small></div>
 ${noRank ? '<div class="emp brk-emp"><p>Push, Pull, Core, Legs, Handstand and Statics each rank up from Bronze as you master skills.</p><button class="btn ghost sm" data-tab="tree">Find your first skill</button></div>' : ''}
 <div class="brk">${BR.map(b => {
     const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1];
@@ -2535,7 +2533,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.07-3';
+const BUILD = '2026.12.07-4';
 let updShown = false, updReady = false, DLNS = null;
 function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
@@ -2666,6 +2664,7 @@ function renderStats() {
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Your stats</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <div class="sgrid"><div><b>${c.level}</b><small>Level · ${fmt(c.xp)} XP</small></div><div><b>${fmtD1(tot)}</b><small>Run in total</small></div><div><b>${RUNS.length}</b><small>Runs</small></div><div><b>${SESS.length}</b><small>Workouts · ${fmt(sets)} sets</small></div><div><b>${M.size}</b><small>Skills mastered</small></div><div><b>${BADGES.filter(b => badgeState(b).on).length} / ${BADGES.length}</b><small>Badges</small></div><div><b>${bestStreak()}</b><small>Best streak (days)</small></div><div><b>${streakOf(daysLogged())}</b><small>Current streak</small></div></div>
 <h3>Branch ranks</h3><div class="card" style="margin-top:0"><div class="fig" id="radar"></div><p class="cap">Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
+<h3>Calendar</h3><div class="card" id="cal" style="margin-top:0"></div>
 <h3>Distance by month</h3>${bars(md, mx, '#ff8a5c', v => Math.round(v / DU()))}
 <h3>Workouts by month</h3>${bars(mw, mxw, '#5cb8ff', v => v)}
 <h3>Records</h3><div class="card" style="padding:4px 14px">
@@ -2677,7 +2676,7 @@ ${!longest && !Object.keys(PRS).length ? '<p class="none" style="padding:10px 0"
 ${lifts.length ? `<h3>Strength</h3><div class="card" style="padding:4px 14px">${lifts.map(l => `<div class="rec"><b>${l.n}</b><span class="v">${fmtW0(liftBest(l.id))}</span><small>Estimated max${l.std && PROF.bw ? ' · ' + RANKS[liftRank(l)].n : ''}</small></div>`).join('')}</div>` : ''}
 <h3>Ranks</h3><div class="card" style="padding:4px 14px"><div class="rec"><b>Calisthenics</b><span class="v" style="color:${RANKS[o.cal].c}">${RANKS[o.cal].sh}</span></div><div class="rec"><b>Strength</b><span class="v" style="color:${RANKS[o.gym].c}">${RANKS[o.gym].sh}</span></div><div class="rec"><b>Running</b><span class="v" style="color:${RANKS[o.run].c}">${RANKS[o.run].sh}</span></div></div>
 <div class="row" style="margin-top:16px"><button class="btn c" data-act="shstats" style="flex:1">Share my stats</button></div>`;
-  lastRadarW = 0; drawRadar();
+  lastRadarW = 0; drawRadar(); renderCal();
 }
 
 // ---------- editing a live workout ----------
@@ -2855,8 +2854,10 @@ function renderCard() {
   const L = cardLook(), c = calc(), o = overall(), nm = CARD.name.trim();
   const html = `<span class="pav${L.av === 'legend' ? ' leg' : ''}" style="--a:${L.ac}">${escH((nm || '?')[0].toUpperCase())}</span><span class="pnm${nm ? '' : ' noname'}">${nm ? escH(nm) : 'Add your name'}</span><span class="plv">${c.level}<small>Level</small></span><span class="pti" style="--tc:${L.ti === 'ssl' ? '#ff8fa0' : '#ffd45c'}">${escH(L.tn)}</span>
 <span class="prk">${[['Skills', o.cal], ['Strength', o.gym], ['Running', o.run]].map(([n, ri]) => `<span class="pr-i">${rankBadge(ri, 30)}<span><b>${ri ? RANKS[ri].sh : 'Unranked'}</b><small>${n}</small></span></span>`).join('')}</span>`;
+  const lo = 10 * (c.level - 1) ** 2, hi = 10 * c.level ** 2, pp = Math.min(1, Math.max(0, (c.xp - lo) / (hi - lo)));
+  const xpRow = `<span class="pc-xp"><span class="rbar" style="--c:#6fe0a0"><i style="width:${(pp * 100).toFixed(1)}%"></i></span><small>${fmt(hi - c.xp)} XP to Level ${c.level + 1}</small></span>`;
   const foot = `<span class="pc-ft">${COIN()}<b>${fmt(Math.max(0, credits()))}</b> Credits<span>Locker and shop ›</span></span>`;
-  els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = html + (el.id === 'pcard' ? foot : ''); });
+  els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = el.id === 'pcard' ? html.replace('<span class="prk">', xpRow + '<span class="prk">') + foot : html; });
   const cp = $('#crN'); if (cp) cp.textContent = fmt(Math.max(0, credits()));
   renderShopTeaser();
 }
@@ -3667,6 +3668,7 @@ function actsIndex() {
   return ix;
 }
 function renderCal() {
+  if (!$('#cal')) return;
   const now = new Date(), tk = dk(now); if (!calM) calM = new Date(now.getFullYear(), now.getMonth(), 1, 12);
   const y = calM.getFullYear(), mo = calM.getMonth(), lead = (new Date(y, mo, 1, 12).getDay() + 6) % 7, n = new Date(y, mo + 1, 0).getDate(), ix = actsIndex();
   const sel = calSel || tk, isNow = y === now.getFullYear() && mo === now.getMonth();
