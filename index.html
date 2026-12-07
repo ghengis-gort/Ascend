@@ -826,6 +826,9 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 .pd-n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--num);color:var(--ink);background:color-mix(in srgb,var(--c) 20%,var(--card2));border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .pd-n svg{width:16px;height:16px}
 .pd.t-R .pd-n{background:var(--card2);border-color:var(--line2);color:var(--dim)}
+.roff{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:6px}
+.roff p{color:var(--mute);font-size:14.5px;line-height:1.45}
+.roff .btn{justify-self:start;margin-top:4px}
 .pd-s{font-size:11px;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pd.td{color:var(--ink)}
 .pd.sel{background:var(--card2);border-color:var(--line2)}
@@ -1467,7 +1470,7 @@ let M = new Set(), TR = new Set(), LOG = {}, sample = false, ob = false, dirty =
 let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, resetArm = false;
 let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
 let obStep = 0, PICK = new Set(), obFrom = 'start';
-const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0};
+const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0, run: true};
 let MEETS = [], PAIN = [], SINCE = '', BKR = false, PCR = null, pcrNew = false, LVSEEN = 0;
 let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign({}, PDEF);
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
@@ -2385,6 +2388,8 @@ function planWeek(wk) {
   const days = [];
   for (let i = 0; i < 7; i++) { const d = new Date(mon); d.setDate(d.getDate() + i); const off = (i - L + 7) % 7; days.push({k: dk(d), i, off, t: pat[off], w: gear[off]}); }
   if (wi % 2) days.forEach(x => { if (x.w === 'push') x.w = 'pull'; else if (x.w === 'pull') x.w = 'push'; });
+  // running off: workouts only, and the runner's leg session becomes a regular leg day
+  if (!runOn()) { days.forEach(x => { x.t = 'R'; x.m = 0; if (x.w === 'runner') x.w = 'legs'; }); return days; }
   const rot = QROT[PLAN.focus] || QROT.base;
   days.filter(x => x.t === 'Q').sort((a, b) => a.off - b.off).forEach((x, j) => { const r = rot[Math.min(j, 1)]; x.wo = r[wi % r.length]; });
   const G = goalOn(); let vol = 1;
@@ -2414,6 +2419,7 @@ function planWeek(wk) {
   return days;
 }
 const runsOn = k => RUNS.filter(r => r[0] === k);
+const runOn = () => PROF.run !== false;
 const sessOn = k => SESS.filter(x => x[0] === k);
 function planDay(k) {
   const days = planWeek(weekKey(k)), d = Object.assign({}, days.find(x => x.k === k));
@@ -2440,15 +2446,18 @@ function runPlan(d, P) {
   if (d.t === 'S') return {title: dist + ' easy + strides', k: mins(avgE) || 'Easy', p: `At ${easy}, then 6 × 20 s strides: fast but relaxed, walk back between each one.`};
   return {title: dist + ' easy', k: mins(avgE) || 'Easy', p: `At ${easy}. You should be able to talk the whole time.`};
 }
-const wTitle = t => BWT[t] ? BWT[t].n : TEMPL[t] ? TEMPL[t].n : t === 'skills' ? 'Skills session' : t;
+const wTitle = t => t === 'bwrunner' && !runOn() ? 'Leg strength' : BWT[t] ? BWT[t].n : TEMPL[t] ? TEMPL[t].n : t === 'skills' ? 'Skills session' : t;
 const wColor = t => BWT[t] ? BWT[t].c : t === 'skills' ? '#6fe0a0' : '#5cb8ff';
 const wIcon = t => t === 'skills' ? 'i-tree2' : t === 'core' ? 'i-bolt' : t === 'mobility' ? 'i-hex' : 'i-dumbbell';
 function sessMin(s) { if (BWT[s.type]) return BWT[s.type].min; let m = 0; s.items.forEach(it => { m += it.k === 'note' ? 5 : it.k === 'lift' ? it.sets * 2.5 : it.k === 'test' ? 3 : it.sets * 1.25; }); return Math.max(10, Math.round(m / 5) * 5); }
+const WSH = {mobility: 'Stretch', skills: 'Skills', push: 'Push', pull: 'Pull', legs: 'Legs', core: 'Core', bwrunner: 'Legs', runner: 'Legs', full: 'Full'};
+function wDayBtn(x, k, tk) { const done = sessOn(x.k).length > 0; return `<button class="pd t-W${x.k === tk ? ' td' : ''}${x.k === k ? ' sel' : ''}${done ? ' done' : ''}" data-pday="${x.k}" style="--c:${wColor(x.w)}" aria-pressed="${x.k === k}" aria-label="${DAYN[x.i]}: ${wTitle(x.w)}${done ? ', done' : ''}"><span>${DAYN[x.i][0]}</span><span class="pd-n">${done ? CK : (WSH[x.w] || wTitle(x.w))[0]}</span><span class="pd-s">${WSH[x.w] || wTitle(x.w)}</span></button>`; }
 function renderPlan() {
   const tk = dk(new Date()), k = planSel && weekKey(planSel) === weekKey(tk) ? planSel : tk, isT = k === tk, past = k < tk;
   const P = paces(), wk = planWeek(weekKey(tk)).map(x => x.k === tk ? planDay(tk) : x), d = isT ? planDay(k) : wk.find(x => x.k === k);
   $('#pldate').textContent = pDate(tk).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'});
-  const strip = `<div class="pl-wk" role="group" aria-label="This week's plan">${wk.map(x => { const done = runsOn(x.k).length > 0; return `<button class="pd t-${x.t}${x.k === tk ? ' td' : ''}${x.k === k ? ' sel' : ''}${done ? ' done' : ''}" data-pday="${x.k}" style="--c:${RCOL[x.t]}" aria-pressed="${x.k === k}" aria-label="${DAYN[x.i]}: ${runShort(x)}${x.m ? ' ' + fmtD(x.m) : ''}${done ? ', done' : ''}"><span>${DAYN[x.i][0]}</span><span class="pd-n">${done ? CK : x.m ? Math.round(x.m / DU() * 10) / 10 : '–'}</span><span class="pd-s">${runShort(x)}</span></button>`; }).join('')}</div>`;
+  const ro = runOn();
+  const strip = `<div class="pl-wk" role="group" aria-label="This week's plan">${wk.map(x => { if (!ro) return wDayBtn(x, k, tk); const done = runsOn(x.k).length > 0; return `<button class="pd t-${x.t}${x.k === tk ? ' td' : ''}${x.k === k ? ' sel' : ''}${done ? ' done' : ''}" data-pday="${x.k}" style="--c:${RCOL[x.t]}" aria-pressed="${x.k === k}" aria-label="${DAYN[x.i]}: ${runShort(x)}${x.m ? ' ' + fmtD(x.m) : ''}${done ? ', done' : ''}"><span>${DAYN[x.i][0]}</span><span class="pd-n">${done ? CK : x.m ? Math.round(x.m / DU() * 10) / 10 : '–'}</span><span class="pd-s">${runShort(x)}</span></button>`; }).join('')}</div>`;
   const head = isT ? '' : `<div class="pl-day"><b>${pDate(k).toLocaleDateString('en-US', {weekday: 'long'})}</b><button data-pday="${tk}">Back to today</button></div>`;
   // run
   const r = runPlan(d, P), rl = runsOn(k), RHK = {R: '', X: 'race', K: 'shakeout', P: 'prep', L: 'long', C: 'recovery', S: 'strides'}, rhk = d.t === 'Q' ? (HOWR[d.wo] ? d.wo : 'tempo') : d.t in RHK ? RHK[d.t] : 'easy';
@@ -2468,27 +2477,28 @@ function renderPlan() {
   const workBox = `<div class="pl-it" style="--c:${col}"><span class="pl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${wIcon(d.w)}"/></svg></span><div><span class="pl-k">Workout · About ${sessMin(s)} min</span><b>${wTitle(d.w)}</b><p>${list}</p></div><div class="pl-act">${wact}</div></div>`;
   const wt = weekTarget(), done = RUNS.filter(x => weekKey(x[0]) === weekKey(tk)).reduce((a, x) => a + x[1], 0);
   const foot = `<div class="pl-foot"><span>${wt.src === 'default' ? 'Using ' + fmtD(wt.m) + ' a week. Set yours' : `<b>${Math.round(done / DU() * 10) / 10} ${PROF.dist}</b> of ${fmtD(wt.m)} this week`}</span><button data-act="plan">Edit plan</button></div>`;
-  const G = goalOn(), gdays = G ? daysTo(G.d) : -1;
+  const G = ro ? goalOn() : null, gdays = G ? daysTo(G.d) : -1;
   const gbar = G && gdays >= 0 ? `<button class="gbar" data-act="plan"><span class="gd">${gdays === 0 ? '!' : gdays}<small>${gdays === 0 ? 'Today' : gdays === 1 ? 'day' : 'days'}</small></span><span><b>${gdays === 0 ? 'Race day' : 'Until ' + (G.n ? escH(G.n) : 'your race')}</b><small>${distName(G.m)}${G.t ? ` · goal ${fmtT(G.t)} (${fmtPace(G.t / G.m)})` : ''}${gdays > 0 ? ' · ' + pDate(G.d).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) : ''}</small></span></button>` : '';
-  $('#plan').innerHTML = gbar + (isT ? rdyHTML() + painHTML() : '') + strip + head + runBox + workBox + foot;
+  $('#plan').innerHTML = gbar + (isT ? rdyHTML() + painHTML() : '') + strip + head + (ro ? runBox : '') + workBox + (ro ? foot : `<div class="pl-foot"><span><b>${SESS.filter(x => weekKey(x[0]) === weekKey(tk)).length}</b> ${SESS.filter(x => weekKey(x[0]) === weekKey(tk)).length === 1 ? 'workout' : 'workouts'} this week</span><button data-act="plan">Edit plan</button></div>`);
 }
 function planWeekHTML() {
   const tk = dk(new Date());
-  return planWeek(weekKey(tk)).map(x => { const r = runPlan(x, paces()); return `<div class="li" style="--c:${RCOL[x.t]}"><span class="mini" aria-hidden="true" style="background:color-mix(in srgb,var(--c) 22%,var(--card2));color:var(--ink)">${DAYN[x.i][0]}</span><span><b>${x.t === 'Q' ? r.title + ', ' + fmtD(x.m) : r.title}</b><small><em>${DAYN[x.i]}</em>${wTitle(x.w)}</small></span>${x.k === tk ? '<span class="tag" style="--c:#ff8a5c">Today</span>' : '<span></span>'}</div>`; }).join('');
+  return planWeek(weekKey(tk)).map(x => { const r = runPlan(x, paces()); return `<div class="li" style="--c:${runOn() ? RCOL[x.t] : wColor(x.w)}"><span class="mini" aria-hidden="true" style="background:color-mix(in srgb,var(--c) 22%,var(--card2));color:var(--ink)">${DAYN[x.i][0]}</span><span><b>${!runOn() ? wTitle(x.w) : x.t === 'Q' ? r.title + ', ' + fmtD(x.m) : r.title}</b><small><em>${DAYN[x.i]}</em>${runOn() ? wTitle(x.w) : 'Workout'}</small></span>${x.k === tk ? '<span class="tag" style="--c:#ff8a5c">Today</span>' : '<span></span>'}</div>`; }).join('');
 }
 function renderPlanSheet() {
-  const sh = $('#sheet'); sh.style.setProperty('--c', '#ff8a5c');
+  const ro = runOn(), sh = $('#sheet'); sh.style.setProperty('--c', '#ff8a5c');
   const wt = weekTarget(), r1 = m => Math.round(m / DU() * 10) / 10;
   const opt = (attr, v, cur0, label) => `<button class="opt" data-${attr}="${v}" aria-pressed="${cur0 === v}">${label}</button>`;
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Your plan</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
-<p class="none">Every day gets a run and a workout. Hard runs and leg strength go on the same days, so your easy days stay easy.</p>
-<div class="field" style="margin-top:14px"><label for="pldist">Weekly distance (${PROF.dist})</label><input class="inp" id="pldist" type="number" inputmode="decimal" min="0" step="any" value="${PROF.goal ? r1(PROF.goal) : ''}" placeholder="${r1(wt.m)}"><p class="wnote" style="margin-top:6px">${wt.src === 'recent' && !PROF.goal ? 'Blank uses your average from the last 3 weeks. ' : ''}Raise it by about 10% a week at most.</p></div>
+<p class="none">${ro ? 'Every day gets a run and a workout. Hard runs and leg strength go on the same days, so your easy days stay easy.' : 'Running is off, so your plan is workouts only. Turn it on to get a run planned every day.'}</p>
+<div class="field" style="margin-top:14px"><label>Running</label><div class="opts">${opt('prun', '1', ro ? '1' : '0', 'I run')}${opt('prun', '0', ro ? '1' : '0', 'No running')}</div></div>
+${ro ? `<div class="field"><label for="pldist">Weekly distance (${PROF.dist})</label><input class="inp" id="pldist" type="number" inputmode="decimal" min="0" step="any" value="${PROF.goal ? r1(PROF.goal) : ''}" placeholder="${r1(wt.m)}"><p class="wnote" style="margin-top:6px">${wt.src === 'recent' && !PROF.goal ? 'Blank uses your average from the last 3 weeks. ' : ''}Raise it by about 10% a week at most.</p></div>
 <div class="field"><label>Run days a week</label><div class="opts">${[3, 4, 5, 6, 7].map(n => opt('pdays', n, PLAN.days, n)).join('')}</div></div>
 <div class="field"><label>Long run day</label><div class="opts">${DAYN.map((n, i) => opt('plong', i, PLAN.long, n)).join('')}</div></div>
-<div class="field"><label>Focus</label><div class="opts">${opt('pfocus', 'base', PLAN.focus, 'Build base')}${opt('pfocus', 'speed', PLAN.focus, 'Get faster')}</div><p class="wnote" style="margin-top:6px">${PLAN.focus === 'speed' ? 'Intervals and 400s at race pace, plus a tempo run. Best in the weeks before racing.' : 'Tempo runs, progression runs, hills and fartleks. Best in the off-season.'}</p></div>
+<div class="field"><label>Focus</label><div class="opts">${opt('pfocus', 'base', PLAN.focus, 'Build base')}${opt('pfocus', 'speed', PLAN.focus, 'Get faster')}</div><p class="wnote" style="margin-top:6px">${PLAN.focus === 'speed' ? 'Intervals and 400s at race pace, plus a tempo run. Best in the weeks before racing.' : 'Tempo runs, progression runs, hills and fartleks. Best in the off-season.'}</p></div>` : ''}
 <div class="field"><label>Workouts</label><div class="opts">${opt('pgear', 'gym', PLAN.gear, 'Gym and calisthenics')}${opt('pgear', 'cal', PLAN.gear, 'No gym')}</div></div>
-${goalHTML()}
+${ro ? goalHTML() : ''}
 <h3>This week</h3>
 <div class="list plw" id="plweek">${planWeekHTML()}</div>
 <div class="row" style="margin-top:14px"><button class="btn c" data-act="close" style="flex:1">Done</button></div>`;
@@ -2516,7 +2526,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.07-1';
+const BUILD = '2026.12.07-2';
 let updShown = false, updReady = false, DLNS = null;
 function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
@@ -3042,9 +3052,9 @@ function finWarnHTML() {
 }
 function renderRgo() {
   const el = $('#rgo'); if (!el) return;
-  el.innerHTML = TRK && TRK.fin ? `<button class="btn c tall" data-act="trkopen" style="--c:#ff8a5c">Save your run<small>${finSum()}, not saved yet</small></button><button class="btn ghost danger" data-act="findel">${finDelL()}</button>`
+  el.innerHTML = (runOn() ? '' : '<div class="roff"><b>Running is off</b><p>Your plan is workouts only. You can still log a run here.</p><button class="btn ghost sm" data-prun="1">Turn running on</button></div>') + (TRK && TRK.fin ? `<button class="btn c tall" data-act="trkopen" style="--c:#ff8a5c">Save your run<small>${finSum()}, not saved yet</small></button><button class="btn ghost danger" data-act="findel">${finDelL()}</button>`
     : TRK ? '<button class="btn c tall" data-act="trkopen" style="--c:#ff8a5c">Back to your run<small>Your live run is still going</small></button>'
-    : '<button class="btn c tall" data-act="logrun" style="--c:#ff8a5c">Log a run<small>Distance, time, date and shoes</small></button><button class="btn ghost" data-act="trkopen">Track a run live</button><p class="rgo-n">Live tracking uses GPS. Keep Ascend open with the screen on: if your phone locks, GPS stops and the distance comes up short.</p>';
+    : '<button class="btn c tall" data-act="logrun" style="--c:#ff8a5c">Log a run<small>Distance, time, date and shoes</small></button><button class="btn ghost" data-act="trkopen">Track a run live</button><p class="rgo-n">Live tracking uses GPS. Keep Ascend open with the screen on: if your phone locks, GPS stops and the distance comes up short.</p>');
 }
 function onPos(p) {
   if (!TRK) return;
@@ -3204,17 +3214,17 @@ function hideNote(id) { try { const ids = notesHidden(); ids.push(id); localStor
 function coachNotes() {
   const out = [], P = paces(), tk = dk(new Date()), wk = weekKey(tk), tot = {}; RUNS.forEach(r => { const k = weekKey(r[0]); tot[k] = (tot[k] || 0) + r[1]; });
   const prev = [1, 2, 3].map(i => tot[weekKey(dk(dayOff(-7 * i)))] || 0), avg = prev.reduce((a, b) => a + b, 0) / 3, now = tot[wk] || 0;
-  if (avg > 0 && now > avg * 1.3 && now > 16000) out.push(['spike', '#ff6b81', 'i-bolt', 'Big jump in mileage', `You're at ${fmtD1(now)} this week, ${Math.round((now / avg - 1) * 100)}% over your usual ${fmtD1(avg)}. Big jumps are the top cause of running injuries, so keep the rest of the week easy.`]);
+  if (runOn() && avg > 0 && now > avg * 1.3 && now > 16000) out.push(['spike', '#ff6b81', 'i-bolt', 'Big jump in mileage', `You're at ${fmtD1(now)} this week, ${Math.round((now / avg - 1) * 100)}% over your usual ${fmtD1(avg)}. Big jumps are the top cause of running injuries, so keep the rest of the week easy.`]);
   const low = [0, 1, 2].map(i => rdyOf(dk(dayOff(-i)))).filter(Boolean).filter(e => rdyPct(e) < 34);
   if (low.length >= 3) out.push(['rdylow', '#ff6b81', 'i-flame', 'Three low days in a row', 'Take an extra rest day and aim for 8 to 9 hours of sleep. Recovery is when you get faster.']);
   const ez = RUNS.filter(r => r[3] === 'Easy').slice(-3);
-  if (P && ez.length >= 3) { const ap = ez.reduce((a, r) => a + r[2], 0) / ez.reduce((a, r) => a + r[1], 0); if (ap < P.E[0] * .97) out.push(['easyfast', '#ffd45c', 'i-watch', 'Easy runs are too fast', `Your last 3 easy runs averaged ${fmtPace(ap)}, quicker than your easy pace (${paceText('E', P)}). Slowing down on easy days makes your workouts and races faster.`]); }
+  if (runOn() && P && ez.length >= 3) { const ap = ez.reduce((a, r) => a + r[2], 0) / ez.reduce((a, r) => a + r[1], 0); if (ap < P.E[0] * .97) out.push(['easyfast', '#ffd45c', 'i-watch', 'Easy runs are too fast', `Your last 3 easy runs averaged ${fmtPace(ap)}, quicker than your easy pace (${paceText('E', P)}). Slowing down on easy days makes your workouts and races faster.`]); }
   const worn = SHOES.filter(x => !x.ret && shoeDist(x.id) >= 400 * 1609.34)[0];
-  if (worn) out.push(['shoe', '#ffd45c', 'i-watch', 'Time for new shoes', `Your ${escH(worn.n)} have ${fmtD1(shoeDist(worn.id))} on them. Worn-out shoes raise your injury risk.`]);
+  if (worn && runOn()) out.push(['shoe', '#ffd45c', 'i-watch', 'Time for new shoes', `Your ${escH(worn.n)} have ${fmtD1(shoeDist(worn.id))} on them. Worn-out shoes raise your injury risk.`]);
   const legs = SESS.filter(x => ['runner', 'bwrunner', 'legs'].includes(x[1]) && x[0] >= dk(dayOff(-10)));
-  if (SESS.length >= 3 && !legs.length) out.push(['legs', '#5cb8ff', 'i-dumbbell', 'No leg strength in 10 days', 'Runners who lift get hurt less and finish with a stronger kick. Runner strength is on your plan this week.']);
-  if (RUNS.filter(r => r[0] >= dk(dayOff(-14))).length >= 6 && !RUNS.some(r => r[3] === 'Long' && r[0] >= dk(dayOff(-10)))) out.push(['long', '#ffb35c', 'i-watch', 'No long run in 10 days', 'The long run builds the engine for cross country. Get one in this week.']);
-  if (GOAL && GOAL.t && GOAL.d >= tk) { const r5 = ref5k(); if (r5) { const pr = riegel(r5, 5000, GOAL.m); out.push(['goal', '#9b5cff', 'i-hex', pr <= GOAL.t ? 'Ahead of your goal' : 'Chasing your goal', pr <= GOAL.t ? `Your times predict ${fmtT(pr)} for ${distName(GOAL.m)}, already under your ${fmtT(GOAL.t)} goal. Time to aim higher?` : `Your times predict ${fmtT(pr)} for ${distName(GOAL.m)}. Your ${fmtT(GOAL.t)} goal is ${fmtT(pr - GOAL.t)} faster. Keep stacking workouts.`]); } }
+  if (SESS.length >= 3 && !legs.length) out.push(['legs', '#5cb8ff', 'i-dumbbell', 'No leg strength in 10 days', runOn() ? 'Runners who lift get hurt less and finish with a stronger kick. Runner strength is on your plan this week.' : 'Legs are half your strength. There is a leg day on your plan this week.']);
+  if (runOn() && RUNS.filter(r => r[0] >= dk(dayOff(-14))).length >= 6 && !RUNS.some(r => r[3] === 'Long' && r[0] >= dk(dayOff(-10)))) out.push(['long', '#ffb35c', 'i-watch', 'No long run in 10 days', 'The long run builds the engine for cross country. Get one in this week.']);
+  if (runOn() && GOAL && GOAL.t && GOAL.d >= tk) { const r5 = ref5k(); if (r5) { const pr = riegel(r5, 5000, GOAL.m); out.push(['goal', '#9b5cff', 'i-hex', pr <= GOAL.t ? 'Ahead of your goal' : 'Chasing your goal', pr <= GOAL.t ? `Your times predict ${fmtT(pr)} for ${distName(GOAL.m)}, already under your ${fmtT(GOAL.t)} goal. Time to aim higher?` : `Your times predict ${fmtT(pr)} for ${distName(GOAL.m)}. Your ${fmtT(GOAL.t)} goal is ${fmtT(pr - GOAL.t)} faster. Keep stacking workouts.`]); } }
   const st = streakOf(daysLogged());
   if (st >= 3 && !daysLogged().has(tk) && new Date().getHours() >= 17) out.push(['streak', '#ff8a5c', 'i-flame', `Keep your ${st}-day streak alive`, 'Anything counts today, even 10 minutes of mobility.']);
   const near = BADGES.map(b => [b, badgeState(b)]).filter(([, x]) => !x.on && x.p >= .8).sort((a, b) => b[1].p - a[1].p)[0];
@@ -4125,12 +4135,14 @@ function doPrSave() {
 }
 
 // profile form, shared by settings and setup
+const obRunOff = () => $('#ob').classList.contains('on') ? OBX.run === false : !runOn();
 function profHTML(withPrs) {
-  return `<div class="frow"><div class="field"><label for="pbw">Bodyweight (${PROF.unit})</label><input class="inp" id="pbw" type="number" inputmode="decimal" min="0" step="any" value="${PROF.bw ? Math.round(toU(PROF.bw) * 10) / 10 : ''}" placeholder="${PROF.unit === 'lb' ? '160' : '72'}"></div><div class="field"><label for="pgoal">Weekly running goal (${PROF.dist})</label><input class="inp" id="pgoal" type="number" inputmode="decimal" min="0" step="any" value="${PROF.goal ? Math.round(PROF.goal / DU() * 10) / 10 : ''}" placeholder="${PROF.dist === 'mi' ? '20' : '30'}"></div></div>
+  const noRun = obRunOff();
+  return `${withPrs ? '' : `<div class="field"><label>Running</label><div class="opts"><button class="opt" data-prun="1" aria-pressed="${!noRun}">I run</button><button class="opt" data-prun="0" aria-pressed="${noRun}">No running</button></div></div>`}<div class="frow"><div class="field"><label for="pbw">Bodyweight (${PROF.unit})</label><input class="inp" id="pbw" type="number" inputmode="decimal" min="0" step="any" value="${PROF.bw ? Math.round(toU(PROF.bw) * 10) / 10 : ''}" placeholder="${PROF.unit === 'lb' ? '160' : '72'}"></div>${noRun ? '' : `<div class="field"><label for="pgoal">Weekly running goal (${PROF.dist})</label><input class="inp" id="pgoal" type="number" inputmode="decimal" min="0" step="any" value="${PROF.goal ? Math.round(PROF.goal / DU() * 10) / 10 : ''}" placeholder="${PROF.dist === 'mi' ? '20' : '30'}"></div>`}</div>
 <div class="field"><label>Weight units</label><div class="opts"><button class="opt" data-unit="lb" aria-pressed="${PROF.unit === 'lb'}">Pounds</button><button class="opt" data-unit="kg" aria-pressed="${PROF.unit === 'kg'}">Kilograms</button></div></div>
 <div class="field"><label>Distance units</label><div class="opts"><button class="opt" data-dist="mi" aria-pressed="${PROF.dist === 'mi'}">Miles</button><button class="opt" data-dist="km" aria-pressed="${PROF.dist === 'km'}">Kilometers</button></div></div>
 <div class="field"><label>Rank standards</label><div class="opts"><button class="opt" data-sex="m" aria-pressed="${PROF.sex !== 'f'}">Men's</button><button class="opt" data-sex="f" aria-pressed="${PROF.sex === 'f'}">Women's</button></div></div>
-${withPrs ? `<div class="frow"><div class="field"><label for="pmile">Best mile (optional)</label><input class="inp" id="pmile" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="5:45" value="${!sample && PRS.mile ? fmtT(PRS.mile) : ''}"></div><div class="field"><label for="p5k">Best 5K (optional)</label><input class="inp" id="p5k" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="18:30" value="${!sample && PRS.k5 ? fmtT(PRS.k5) : ''}"></div></div>` : ''}`;
+${withPrs && !noRun ? `<div class="frow"><div class="field"><label for="pmile">Best mile (optional)</label><input class="inp" id="pmile" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="5:45" value="${!sample && PRS.mile ? fmtT(PRS.mile) : ''}"></div><div class="field"><label for="p5k">Best 5K (optional)</label><input class="inp" id="p5k" type="text" inputmode="decimal" data-time autocomplete="off" placeholder="18:30" value="${!sample && PRS.k5 ? fmtT(PRS.k5) : ''}"></div></div>` : ''}`;
 }
 function readProf() {
   const bw = $('#pbw'), g = $('#pgoal');
@@ -4156,13 +4168,20 @@ const OBQ = [
     ['pl', 'Planche', [['Not yet', []], ['Crow pose, 20 s', ['crow']], ['Tuck planche, 10 s', ['tuck_planche']]]],
     ['fl', 'Front lever', [['Not yet', []], ['Tuck front lever, 10 s', ['tuck_fl']], ['Straddle front lever, 5 s', ['straddle_fl']], ['Full front lever, 5 s', ['full_fl']]]]]}
 ];
-const OBN = OBQ.length + 1;
-let OBA = {};
+const OBN = OBQ.length + 2;
+let OBA = {}, OBX = {};
+const obName = () => { const n = $('#obname'); if (n) OBX.name = n.value.trim().slice(0, 24); };
+function obSetupHTML() {
+  const pr = on => `aria-pressed="${on}"`;
+  return `<div class="obq"><h3><label for="obname">What should we call you?</label></h3><input class="inp" id="obname" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(OBX.name || '')}"></div>
+<div class="obq"><h3 id="obq-gym">Can you use a gym?</h3><div class="obq-o" role="group" aria-labelledby="obq-gym"><button class="opt" data-obg="gym" ${pr(OBX.gear === 'gym')}>Yes, I have a gym</button><button class="opt" data-obg="cal" ${pr(OBX.gear === 'cal')}>No, bodyweight only</button></div></div>
+<div class="obq"><h3 id="obq-run">Do you run?</h3><div class="obq-o" role="group" aria-labelledby="obq-run"><button class="opt" data-obr="1" ${pr(OBX.run === true)}>Yes, plan my runs too</button><button class="opt" data-obr="0" ${pr(OBX.run === false)}>No, just strength</button></div></div>`;
+}
 function obPicks() { const z = new Set(); OBQ.forEach(sc => sc.q.forEach(([id, , opts]) => { if (OBA[id] !== undefined) opts[OBA[id]][1].forEach(s => z.add(s)); })); PICK = z; }
 
 // first-run setup
 function obSet() { const z = new Set(); PICK.forEach(id => { z.add(id); anc(id).forEach(a => z.add(a)); }); return z; }
-function openOb(step, from) { obStep = step; obFrom = from || 'start'; $('#ob').classList.add('on'); document.body.classList.add('lock'); renderOb(); }
+function openOb(step, from) { obStep = step; obFrom = from || 'start'; OBX = ob && !sample ? {name: CARD.name || '', gear: PLAN.gear, run: runOn()} : {name: '', fresh: true}; $('#ob').classList.add('on'); document.body.classList.add('lock'); renderOb(); }
 function closeOb() { $('#ob').classList.remove('on'); if (!cur && !$('#modal').classList.contains('on')) document.body.classList.remove('lock'); }
 function renderOb() {
   const el = $('#obIn');
@@ -4174,8 +4193,15 @@ function renderOb() {
     return;
   }
   const top = (n, extra) => `<div class="ob-top"><div class="ob-tr"><span>Step ${n} of ${OBN}${extra || ''}</span><button class="lnk ob-skip" data-act="obskip">${obFrom === 'start' ? 'Skip for now' : 'Close'}</button></div><div class="ob-prog"><i style="width:${(n / OBN * 100).toFixed(0)}%"></i></div></div>`;
-  if (obStep <= OBQ.length) {
-    const sc = OBQ[obStep - 1], z = obSet();
+  if (obStep === 1) {
+    el.style.setProperty('--c', '#5cb8ff');
+    el.innerHTML = `${top(1)}
+<div class="ob-body" id="obBody"><h2 class="ob-t">Let's set you up</h2><p class="ob-s">Three quick questions so your plan fits you.</p>${obSetupHTML()}</div>
+<div class="ob-foot"><button class="btn ghost" data-act="obback">Back</button><button class="btn c" data-act="obnext">Next</button></div>`;
+    return;
+  }
+  if (obStep <= OBQ.length + 1) {
+    const sc = OBQ[obStep - 2], z = obSet();
     el.style.setProperty('--c', sc.c);
     el.innerHTML = `${top(obStep, z.size ? `, ${plural(z.size, 'skill')} so far` : '')}
 <div class="ob-body" id="obBody"><h2 class="ob-t">${sc.t}</h2><p class="ob-s">${sc.s}</p>${sc.q.map(([id, q, opts]) => `<div class="obq"><h3 id="obq-${id}">${q}</h3><div class="obq-o" role="group" aria-labelledby="obq-${id}">${opts.map(([l], k) => `<button class="opt" data-obq="${id}" data-obo="${k}" aria-pressed="${OBA[id] === k}">${l}</button>`).join('')}</div></div>`).join('')}</div>
@@ -4190,6 +4216,9 @@ function renderOb() {
 function finishOb(prs, quiet) {
   const keep = sample ? [] : [...M], sampleWas = sample;
   if (sample) { TR = new Set(); LOG = {}; LL = {}; RUNS = []; MEETS = []; PAIN = []; PRS = {}; SESS = []; ACTIVE = null; CHD = []; SHOES = []; GOAL = null; UNL = []; OWN = []; SPENT = []; RDY = []; CARD = {name: '', title: 'rookie', banner: 'slate', av: 'mint', border: 'none', fx: 'classic'}; sample = false; }
+  if (OBX.name) CARD.name = OBX.name;
+  if (OBX.gear) PLAN.gear = OBX.gear; else if (OBX.fresh) PLAN.gear = 'cal';
+  if (OBX.run !== undefined) PROF.run = OBX.run; else if (OBX.fresh) PROF.run = true;
   Object.assign(PRS, prs || {});
   const before = keep.length; M = new Set([...keep, ...obSet()]); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
   ob = true; dirty = true; BD = null; if (sampleWas || PCR === null) PCR = 0; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); save();
@@ -4232,7 +4261,7 @@ function apply(d) {
   PRS = {}; const pr = d.prs && typeof d.prs === 'object' ? d.prs : {}; RUNEV.forEach(ev => { if (num(pr[ev.id]) && pr[ev.id] > 0) PRS[ev.id] = pr[ev.id]; });
   SESS = (Array.isArray(d.sess) ? d.sess : []).filter(x => Array.isArray(x) && okD(x[0]) && typeof x[1] === 'string').map(x => [x[0], x[1], num(x[2]) ? x[2] : 0]).slice(-400);
   const p = d.prof && typeof d.prof === 'object' ? d.prof : {};
-  PROF = {unit: p.unit === 'kg' ? 'kg' : 'lb', dist: p.dist === 'km' ? 'km' : 'mi', sex: p.sex === 'f' ? 'f' : 'm', bw: num(p.bw) && p.bw > 0 ? p.bw : 0, goal: num(p.goal) && p.goal > 0 ? p.goal : 0};
+  PROF = {unit: p.unit === 'kg' ? 'kg' : 'lb', dist: p.dist === 'km' ? 'km' : 'mi', sex: p.sex === 'f' ? 'f' : 'm', bw: num(p.bw) && p.bw > 0 ? p.bw : 0, goal: num(p.goal) && p.goal > 0 ? p.goal : 0, run: p.run !== false};
   const pl = d.plan && typeof d.plan === 'object' ? d.plan : {};
   PLAN = {days: [3, 4, 5, 6, 7].includes(pl.days) ? pl.days : 6, long: Number.isInteger(pl.long) && pl.long >= 0 && pl.long < 7 ? pl.long : 5, focus: pl.focus === 'speed' ? 'speed' : 'base', gear: pl.gear === 'cal' ? 'cal' : 'gym'};
   CHD = (Array.isArray(d.chd) ? d.chd : []).filter(x => Array.isArray(x) && okD(x[0]) && typeof x[1] === 'string').slice(-600);
@@ -4332,7 +4361,7 @@ document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (TRK && !trkLock && lockSt !== 'no' && trkOn()) lockOn();
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-prun],[data-obg],[data-obr],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -4342,6 +4371,7 @@ document.addEventListener('click', e => {
   if (el.dataset.act === 'howback') { howBack(); return; }
   if (el.dataset.act === 'guides') { openSheet('@guides'); return; }
   if (el.dataset.ach) { achTab = el.dataset.ach; renderAch(); haptic(); return; }
+  if (el.dataset.obg || el.dataset.obr) { obName(); if (el.dataset.obg) OBX.gear = OBX.gear === el.dataset.obg ? undefined : el.dataset.obg; if (el.dataset.obr) { const v = el.dataset.obr === '1'; OBX.run = OBX.run === v ? undefined : v; } renderOb(); haptic(); return; }
   if (el.dataset.obq) { const q = el.dataset.obq, k = +el.dataset.obo; if (OBA[q] === k) delete OBA[q]; else OBA[q] = k; obPicks(); const b = $('#obBody'), y = b ? b.scrollTop : 0; renderOb(); const b2 = $('#obBody'); if (b2) b2.scrollTop = y; haptic(); return; }
   if (el.dataset.meet) { openMeet(el.dataset.meet); return; }
   if (el.dataset.course) { if (cur) closeSheet(); openSheet('@course:' + el.dataset.course); return; }
@@ -4403,7 +4433,7 @@ document.addEventListener('click', e => {
   if (el.dataset.pcd) { pcD = +el.dataset.pcd; renderPcalc(); return; }
   if (el.dataset.pday) { const tk = dk(new Date()); planSel = el.dataset.pday === tk ? null : el.dataset.pday; renderPlan(); haptic(); return; }
   if (el.dataset.pw) { const t = el.dataset.pw; if (ACTIVE && ACTIVE.type !== t) { toast('Finish or discard the workout in progress first.'); setTab('work'); return; } workType = t; if (!ACTIVE) { ACTIVE = buildSession(t); ACTIVE.items.forEach(it => { it.done = []; }); ACTIVE.started = Date.now(); save(); } setTab('work'); renderHome(); return; }
-  if (el.dataset.pdays || el.dataset.plong || el.dataset.pfocus || el.dataset.pgear) { const x = el.dataset; if (x.pdays) PLAN.days = +x.pdays; if (x.plong) PLAN.long = +x.plong; if (x.pfocus) PLAN.focus = x.pfocus; if (x.pgear) PLAN.gear = x.pgear; change(); haptic(); return; }
+  if (el.dataset.pdays || el.dataset.plong || el.dataset.pfocus || el.dataset.pgear || el.dataset.prun) { const x = el.dataset; if (x.prun) { readProf(); PROF.run = x.prun === '1'; toast(PROF.run ? 'Running is on. Your plan has a run every day.' : 'Running is off. Your plan is workouts only.'); } if (x.pdays) PLAN.days = +x.pdays; if (x.plong) PLAN.long = +x.plong; if (x.pfocus) PLAN.focus = x.pfocus; if (x.pgear) PLAN.gear = x.pgear; change(); haptic(); return; }
   if (el.dataset.tab) { setTab(el.dataset.tab); return; }
   if (el.dataset.b) { curB = el.dataset.b; setTab('tree'); return; }
   if (el.dataset.goal) { selGoal = selGoal === el.dataset.goal ? null : el.dataset.goal; renderPaths(); return; }
@@ -4466,10 +4496,10 @@ document.addEventListener('click', e => {
   else if (a === 'settings') openSheet('@set');
   else if (a === 'setup') { closeSheet(); if (sample) PROF = Object.assign({}, PDEF); PICK = new Set(); OBA = {}; openOb(1, sample ? 'banner' : 'settings'); }
   else if (a === 'obstart') { PICK = new Set(); OBA = {}; PROF = Object.assign({}, PDEF); obStep = 1; renderOb(); }
-  else if (a === 'obskip') { if (obStep === OBN) readProf(); if (obFrom === 'start' || obFrom === 'banner') { if (obStep === 0) { PICK = new Set(); OBA = {}; PROF = Object.assign({}, PDEF); } finishOb(obStep === OBN ? readObPrs() : {}, true); } else closeOb(); }
+  else if (a === 'obskip') { obName(); if (obStep === OBN) readProf(); if (obFrom === 'start' || obFrom === 'banner') { if (obStep === 0) { PICK = new Set(); OBA = {}; PROF = Object.assign({}, PDEF); } finishOb(obStep === OBN ? readObPrs() : {}, true); } else closeOb(); }
   else if (a === 'obsample') { loadSample(); closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); }
-  else if (a === 'obnext') { if (obStep < OBN) { obStep++; renderOb(); $('#obBody').scrollTop = 0; } else { readProf(); finishOb(readObPrs()); } }
-  else if (a === 'obback') { if (obStep === OBN) readProf(); if (obStep > 1) { obStep--; renderOb(); } else if (obFrom === 'start') { obStep = 0; renderOb(); } else closeOb(); }
+  else if (a === 'obnext') { obName(); if (obStep < OBN) { obStep++; renderOb(); $('#obBody').scrollTop = 0; } else { readProf(); finishOb(readObPrs()); } }
+  else if (a === 'obback') { obName(); if (obStep === OBN) readProf(); if (obStep > 1) { obStep--; renderOb(); } else if (obFrom === 'start') { obStep = 0; renderOb(); } else closeOb(); }
   else if (a === 'obdone') { closeOb(); setTab(wide() ? 'tree' : 'home'); }
   else if (a === 'bkfile') saveBackupFile();
   else if (a === 'allruns') openSheet('@runs');
