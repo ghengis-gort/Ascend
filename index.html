@@ -596,6 +596,15 @@ body.lock .toast.on{transform:translate(-50%,0)}
 .plv small{font:700 10.5px var(--txt);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 .prk{grid-column:1/-1;display:flex;gap:14px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
 .prk{justify-content:space-between}
+.pc-ft{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);font-size:14px;color:var(--mute)}
+.pc-ft .coin{width:18px;height:18px}
+.pc-ft b{color:var(--ink);font:700 15px var(--num)}
+.pc-ft span{margin-left:auto;color:var(--ink);font-weight:600}
+.lk-shop{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
+.lk-shop .coin{width:20px;height:20px}
+.lk-shop b{font:700 17px var(--num);margin-left:2px}
+.lk-shop>span{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}
+.lk-shop .btn{margin-left:auto}
 .pr-i{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;text-align:center}
 .pr-i>span{display:grid;min-width:0;justify-items:center}
 .pr-i b{color:var(--ink);font-size:12.5px;line-height:1.2}
@@ -954,7 +963,6 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 <section id="v-home" class="view" aria-label="Home">
   <div class="hdr">
     <div class="brand"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><use href="#logo"/></svg>Ascend</div>
-    <button class="cpill" data-act="shop" aria-label="Credits and Item Shop"><svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="url(#coinG)"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b77400" stroke-width="1.4"/><path d="M10 6.6v6.8" stroke="#b77400" stroke-width="1.7" stroke-linecap="round"/></svg><b id="crN">0</b></button>
     <button class="ibtn" data-act="stats" aria-label="Your stats" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-log"/></svg></button>
     <button class="ibtn" data-act="settings" aria-label="Settings" style="margin-left:0"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button>
   </div>
@@ -970,7 +978,6 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <h2 class="sec">Achievements <span id="achsub"></span></h2>
   <div class="card ach" style="margin-top:0"><div class="seg ach-seg" role="tablist" aria-label="Achievements"><button role="tab" id="achT-day" data-ach="day" aria-selected="true" aria-controls="chal">Daily challenges</button><button role="tab" id="achT-bdg" data-ach="bdg" aria-selected="false" aria-controls="badges">Badges <span id="bdsub"></span></button></div><div class="chl" id="chal" role="tabpanel" aria-labelledby="achT-day"></div><div id="badges" role="tabpanel" aria-labelledby="achT-bdg" hidden></div></div>
   <div class="card" id="week"></div>
-  <button class="shopt" id="shopt" data-act="shop" aria-label="Item Shop"></button>
   <h2 class="sec">Calendar</h2>
   <div class="card" id="cal" style="margin-top:0"></div>
   <h2 class="sec">Training now</h2>
@@ -1471,7 +1478,7 @@ let tab = 'home', curB = 'push', cur = null, selGoal = null, allNext = false, re
 let modalSnap = null, toastSnap = null, toastT = 0, syncState = 'local', installEvt = null;
 let obStep = 0, PICK = new Set(), obFrom = 'start';
 const PDEF = {unit: 'lb', dist: 'mi', sex: 'm', bw: 0, goal: 0, run: true};
-let MEETS = [], PAIN = [], SINCE = '', BKR = false, PCR = null, pcrNew = false, LVSEEN = 0;
+let MEETS = [], PAIN = [], SINCE = '', BKR = false, PCR = null, pcrNew = false, LVSEEN = 0, PLC = new Set(), C0 = 0;
 let LL = {}, RUNS = [], PRS = {}, SESS = [], ACTIVE = null, PROF = Object.assign({}, PDEF);
 let workType = 'skills', runPick = 'easy', runType = 'Easy', gCat = 'All', gQuery = '';
 const PLDEF = {days: 6, long: 5, focus: 'base', gear: 'gym'};
@@ -1530,7 +1537,9 @@ function calcRaw(set) {
     out.total += xp;
   });
   out.extra = extraXP(); out.total += out.extra;
-  out.level = levelOf(out.total);
+  // skills placed during setup count for ranks, not for level
+  let px = 0; PLC.forEach(id => { if (set.has(id)) { const g = SK[id].give; Object.keys(g).forEach(k => { px += g[k]; }); } });
+  out.xp = Math.max(0, out.total - px); out.level = levelOf(out.xp);
   return out;
 }
 function order(goal) {
@@ -1612,7 +1621,7 @@ function levelRing(p, L, size) {
 
 // home
 function renderHome() {
-  const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2, p = (c.total - lo) / (hi - lo);
+  const c = calc(), L = c.level, lo = 10 * (L - 1) ** 2, hi = 10 * L ** 2, p = (c.xp - lo) / (hi - lo);
   const bkDue = !sample && !BKR && !LBK && !ACC && syncState !== 'cloud' && SINCE && (pDate(dk(new Date())) - pDate(SINCE)) / 864e5 >= 7;
   $('#hbanner').innerHTML = sample ? '<div class="banner"><div><b>Example athlete</b><p>About a year of training, so you can see how it all works. Nothing here is saved.</p></div><button class="btn" data-act="setup">Set up mine</button></div>'
     : bkDue ? `<div class="banner bkr"><div><b>Back up your progress</b><p>Everything you've logged lives only on this phone. Export a backup file${onlineReady() && !framed ? ', or create an account so it saves online' : ''}.</p></div><div class="bkr-b"><button class="btn" data-act="bkrgo">Back up now</button><button class="btn ghost" data-act="bkrno">Not now</button></div></div>` : '';
@@ -1636,7 +1645,7 @@ function renderHome() {
     : '<p class="empty">Nothing left to unlock. That is Speed & Strength Legend territory.</p>';
   const noRank = BR.every(b => !c[b.id].ri), mx = BR.reduce((a, b) => Math.max(a, c[b.id].ri), 0);
   $('#rksub').textContent = noRank ? '' : 'Best: ' + RANKS[mx].sh;
-  $('#ranks').innerHTML = `<div class="lvbar"><div><b>Level ${L}</b><span>${fmt(c.total)} XP</span></div><span class="rbar" style="--c:#6fe0a0"><i style="width:${(p * 100).toFixed(1)}%"></i></span><small>${c.total ? `${fmt(hi - c.total)} XP to level ${L + 1}, ${M.size} of ${SKILLS.length} skills mastered` : 'Master your first skill to start earning XP.'}</small></div>
+  $('#ranks').innerHTML = `<div class="lvbar"><div><b>Level ${L}</b><span>${fmt(c.xp)} XP</span></div><span class="rbar" style="--c:#6fe0a0"><i style="width:${(p * 100).toFixed(1)}%"></i></span><small>${c.total ? `${fmt(hi - c.total)} XP to level ${L + 1}, ${M.size} of ${SKILLS.length} skills mastered` : 'Master your first skill to start earning XP.'}</small></div>
 ${noRank ? '<div class="emp brk-emp"><p>Push, Pull, Core, Legs, Handstand and Statics each rank up from Bronze as you master skills.</p><button class="btn ghost sm" data-tab="tree">Find your first skill</button></div>' : ''}
 <div class="brk">${BR.map(b => {
     const v = c[b.id], rk = RANKS[v.ri], nx = RANKS[v.ri + 1];
@@ -2526,7 +2535,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.07-2';
+const BUILD = '2026.12.07-3';
 let updShown = false, updReady = false, DLNS = null;
 function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
@@ -2655,7 +2664,7 @@ function renderStats() {
   const lifts = LIFTS.filter(l => liftBest(l.id) > 0).sort((a, b) => liftRank(b) - liftRank(a));
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Your stats</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
-<div class="sgrid"><div><b>${c.level}</b><small>Level · ${fmt(c.total)} XP</small></div><div><b>${fmtD1(tot)}</b><small>Run in total</small></div><div><b>${RUNS.length}</b><small>Runs</small></div><div><b>${SESS.length}</b><small>Workouts · ${fmt(sets)} sets</small></div><div><b>${M.size}</b><small>Skills mastered</small></div><div><b>${BADGES.filter(b => badgeState(b).on).length} / ${BADGES.length}</b><small>Badges</small></div><div><b>${bestStreak()}</b><small>Best streak (days)</small></div><div><b>${streakOf(daysLogged())}</b><small>Current streak</small></div></div>
+<div class="sgrid"><div><b>${c.level}</b><small>Level · ${fmt(c.xp)} XP</small></div><div><b>${fmtD1(tot)}</b><small>Run in total</small></div><div><b>${RUNS.length}</b><small>Runs</small></div><div><b>${SESS.length}</b><small>Workouts · ${fmt(sets)} sets</small></div><div><b>${M.size}</b><small>Skills mastered</small></div><div><b>${BADGES.filter(b => badgeState(b).on).length} / ${BADGES.length}</b><small>Badges</small></div><div><b>${bestStreak()}</b><small>Best streak (days)</small></div><div><b>${streakOf(daysLogged())}</b><small>Current streak</small></div></div>
 <h3>Branch ranks</h3><div class="card" style="margin-top:0"><div class="fig" id="radar"></div><p class="cap">Rings run from Bronze near the centre to Speed &amp; Strength Legend at the edge.</p></div>
 <h3>Distance by month</h3>${bars(md, mx, '#ff8a5c', v => Math.round(v / DU()))}
 <h3>Workouts by month</h3>${bars(mw, mxw, '#5cb8ff', v => v)}
@@ -2807,7 +2816,7 @@ function passCredits() {
 }
 // Credits: earned by training, spent in the shop. MONETIZATION: in a native build, Credit packs would be sold through in-app purchase and added to SPENT/OWN-style records here.
 // PCR: Credits paid out by the retired Ascend Pass, frozen when it was removed (plus a refund for a Premium pass bought that month).
-function creditsEarned() { let x = 5 * RUNS.length + 5 * SESS.length; CHD.forEach(c => { x += c[1] === 'sweep' ? 25 : 10; }); x += 50 * (BD || []).length + 20 * (calc().level - 1) + (PCR || 0); return x; }
+function creditsEarned() { let x = 5 * RUNS.length + 5 * SESS.length; CHD.forEach(c => { x += c[1] === 'sweep' ? 25 : 10; }); x += 50 * (BD || []).length + 20 * (calc().level - 1) + (PCR || 0) - (C0 || 0); return x; }
 const credits = () => creditsEarned() - SPENT.reduce((a, x) => a + x[1], 0);
 const COIN = cls => `<svg class="coin${cls ? ' ' + cls : ''}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="url(#coinG)"/><circle cx="10" cy="10" r="6.2" fill="none" stroke="#b77400" stroke-width="1.4"/><path d="M10 6.6v6.8" stroke="#b77400" stroke-width="1.7" stroke-linecap="round"/></svg>`;
 function passXP(mk) {
@@ -2846,7 +2855,8 @@ function renderCard() {
   const L = cardLook(), c = calc(), o = overall(), nm = CARD.name.trim();
   const html = `<span class="pav${L.av === 'legend' ? ' leg' : ''}" style="--a:${L.ac}">${escH((nm || '?')[0].toUpperCase())}</span><span class="pnm${nm ? '' : ' noname'}">${nm ? escH(nm) : 'Add your name'}</span><span class="plv">${c.level}<small>Level</small></span><span class="pti" style="--tc:${L.ti === 'ssl' ? '#ff8fa0' : '#ffd45c'}">${escH(L.tn)}</span>
 <span class="prk">${[['Skills', o.cal], ['Strength', o.gym], ['Running', o.run]].map(([n, ri]) => `<span class="pr-i">${rankBadge(ri, 30)}<span><b>${ri ? RANKS[ri].sh : 'Unranked'}</b><small>${n}</small></span></span>`).join('')}</span>`;
-  els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = html; });
+  const foot = `<span class="pc-ft">${COIN()}<b>${fmt(Math.max(0, credits()))}</b> Credits<span>Locker and shop ›</span></span>`;
+  els.forEach(el => { el.style.background = L.bg; el.classList.toggle('banim', L.banim); el.classList.toggle('brd', L.br !== 'none'); el.classList.toggle('anim', L.br !== 'none' && !!BRD[L.br][2]); el.style.setProperty('--brd', L.br !== 'none' ? BRD[L.br][1] : 'none'); el.innerHTML = html + (el.id === 'pcard' ? foot : ''); });
   const cp = $('#crN'); if (cp) cp.textContent = fmt(Math.max(0, credits()));
   renderShopTeaser();
 }
@@ -2879,13 +2889,13 @@ function renderCardSheet() {
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Locker</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
 <div class="pcard" id="pcardPrev" style="margin-top:4px" aria-hidden="true"></div>
+<div class="lk-shop"><span>${COIN()}<b>${fmt(Math.max(0, credits()))}</b> Credits</span><button class="btn c sm" data-act="shop">Item Shop</button></div>
 <div class="field" style="margin-top:14px"><label for="cname">Name</label><input class="inp" id="cname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(nmv)}"></div>
 <h3>Title</h3><div class="tis">${TITLES.filter(t => t[0] !== 'passholder' || t[2]()).map(([id, n, ok, how]) => ok() ? `<button class="opt" data-ctitle="${id}" aria-pressed="${L.ti === id}">${escH(n)}</button>` : `<button class="opt lock" data-clock="${escH(how)}">${escH(n)}</button>`).join('')}</div>
 <h3>Banner</h3><div class="cz-g">${bans.map(id => { const own = banOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cban="${id}"` : `data-clock="${escH(BAN[id][2])}"`} aria-pressed="${L.ban === id}" style="background:${banBg(id)}">${escH(banName(id))}</button>`; }).join('')}</div>
 <h3>Card border</h3><div class="cz-g">${Object.keys(BRD).map(id => { const own = brdOwned(id); return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cbrd="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'br:' + id) ? 'Item Shop' : LVR['br:' + id] ? lvHow('br:' + id) : 'Item Shop')}"`} aria-pressed="${L.br === id}" style="background:#1b2622;${id === 'none' ? '' : `box-shadow:inset 0 0 0 3px transparent;background:linear-gradient(#1b2622,#1b2622) padding-box,${BRD[id][1]} border-box;border:3px solid transparent`}">${escH(BRD[id][0])}</button>`; }).join('')}</div>
 <h3>Celebration</h3><div class="cz-g">${Object.keys(FXS).map(id => { const own = fxOwned(id), f = FXS[id]; return `<button class="cz${own ? '' : ' lock'}" ${own ? `data-cfx="${id}"` : `data-clock="${escH(SHOP.some(x => x[0] === 'fx:' + id) ? 'Item Shop' : LVR['fx:' + id] ? lvHow('fx:' + id) : 'Item Shop')}"`} aria-pressed="${(fxOwned(CARD.fx) ? CARD.fx : 'classic') === id}" style="background:${f[1] ? 'radial-gradient(circle at 30% 40%,' + f[1][0] + ' 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,' + f[1][1] + ' 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,' + f[1][2] + ' 0 4px,transparent 5px),#1b2622' : 'radial-gradient(circle at 30% 40%,#6fe0a0 0 4px,transparent 5px),radial-gradient(circle at 70% 30%,#5cb8ff 0 4px,transparent 5px),radial-gradient(circle at 55% 70%,#ffd34d 0 4px,transparent 5px),#1b2622'}">${escH(f[0])}</button>`; }).join('')}</div>
 <h3>Avatar</h3><div class="row">${Object.keys(AVC).map(id => { const own = avOwned(id); return `<button class="avc${own ? '' : ' lock'}${id === 'legend' ? ' pav leg' : ''}" ${own ? `data-cav="${id}"` : `data-clock="${escH(AVC[id][1])}"`} aria-pressed="${L.av === id}" aria-label="${id} avatar" style="--a:${AVC[id][0]};${id === 'legend' ? 'width:44px;height:44px;font-size:0' : ''}"></button>`; }).join('')}</div>
-<div class="row" style="margin-top:14px"><button class="btn c" data-act="shop" style="flex:1">Open the Item Shop</button></div>
 <p class="wnote" style="margin-top:12px">Unlock more in the Item Shop, by leveling up, with badges and by ranking up. Tap anything locked to see how.</p>`;
   renderCard();
 }
@@ -2913,7 +2923,7 @@ function renderShop() {
   const sh = $('#sheet'); sh.style.setProperty('--c', '#9b5cff'); const t = shopToday();
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">Item Shop</h2><span class="sh-cr" style="margin-left:auto">${COIN()}${fmt(Math.max(0, credits()))}</span><button class="xbtn" id="shClose" data-act="close" aria-label="Close" style="margin-left:6px">${XI}</button></div>
-<p class="sh-sub"><span>New items every day</span><span>Refreshes in ${untilMidnight()}</span></p>
+<p class="sh-sub"><span>New items every day</span></p>
 <h3>Featured</h3><div class="shg">${t.feat.map(x => shopTile(x, true)).join('')}</div>
 <h3>Daily items</h3><div class="shg">${t.daily.map(x => shopTile(x)).join('')}</div>
 <h3>Earn Credits</h3><p class="none">Every Credit comes from training: run or workout +5, challenge +10, clean sweep +25, badge +50, every level +20.</p>
@@ -3274,7 +3284,7 @@ const myAuth = () => ({p_id: ONL.id, p_secret: ONL.sec});
 function pubCard() { const L = cardLook(); return {ban: L.ban, br: L.br, av: L.av, ti: L.tn}; }
 function pubStats() {
   const c = calc(), o = overall(), wk = weekKey(dk(new Date())), ps = passState();
-  return {xp: c.total, lv: c.level, run: o.run, gym: o.gym, cal: o.cal, best: maxRankAll(), wk: Math.round(RUNS.filter(r => weekKey(r[0]) === wk).reduce((a, r) => a + r[1], 0)), wkk: wk, pt: ps.t, pm: ps.mk, st: streakOf(daysLogged()), sk: M.size, bd: BADGES.filter(b => badgeState(b).on).length, mi: Math.round(RUNS.reduce((a, r) => a + r[1], 0))};
+  return {xp: c.xp, lv: c.level, run: o.run, gym: o.gym, cal: o.cal, best: maxRankAll(), wk: Math.round(RUNS.filter(r => weekKey(r[0]) === wk).reduce((a, r) => a + r[1], 0)), wkk: wk, pt: ps.t, pm: ps.mk, st: streakOf(daysLogged()), sk: M.size, bd: BADGES.filter(b => badgeState(b).on).length, mi: Math.round(RUNS.reduce((a, r) => a + r[1], 0))};
 }
 function lastAct() {
   const lim = dk(dayOff(-3)), r = RUNS.filter(x => x[0] >= lim).slice(-1)[0], ss = SESS.filter(x => x[0] >= lim).slice(-1)[0], b = (BD || []).filter(x => x[1] >= lim).slice(-1)[0];
@@ -4220,8 +4230,8 @@ function finishOb(prs, quiet) {
   if (OBX.gear) PLAN.gear = OBX.gear; else if (OBX.fresh) PLAN.gear = 'cal';
   if (OBX.run !== undefined) PROF.run = OBX.run; else if (OBX.fresh) PROF.run = true;
   Object.assign(PRS, prs || {});
-  const before = keep.length; M = new Set([...keep, ...obSet()]); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
-  ob = true; dirty = true; BD = null; if (sampleWas || PCR === null) PCR = 0; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); save();
+  const before = keep.length, placed = [...obSet()].filter(id => !keep.includes(id)); M = new Set([...keep, ...placed]); if (sampleWas || OBX.fresh) PLC = new Set(placed); else placed.forEach(id => PLC.add(id)); [...TR].forEach(id => { if (M.has(id)) TR.delete(id); });
+  ob = true; dirty = true; BD = null; if (sampleWas || PCR === null) PCR = 0; if (!SINCE || keep.length === 0) SINCE = SINCE && !sampleWas ? SINCE : dk(new Date()); checkBadges(); if (sampleWas || OBX.fresh) { C0 = 0; C0 = Math.max(0, creditsEarned()); } save();
   closeOb(); setTab(wide() ? 'tree' : 'home'); renderAll(); window.scrollTo(0, 0); LVSEEN = calc().level;
   const c = calc(), added = M.size - before, rk = BR.filter(b => c[b.id].ri > 0);
   if (quiet && !added) { toast('You can set up your tree anytime from Settings.'); return; }
@@ -4232,7 +4242,7 @@ function finishOb(prs, quiet) {
 // saving: the Claude account store when this page runs inside Claude, this device otherwise
 const LS = 'calisthenics-skill-tree-v1';
 let ref = null, writing = false, again = false;
-const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN, since: SINCE, bkr: BKR, pcr: PCR});
+const data = () => ({m: [...M], tr: [...TR], logs: LOG, ob, v: 3, ll: LL, runs: RUNS, prs: PRS, sess: SESS, act: ACTIVE, prof: PROF, plan: PLAN, chd: CHD, bd: BD, lbk: LBK, shoes: SHOES, goal: GOAL, card: CARD, unl: UNL, own: OWN, spent: SPENT, rdy: RDY, onl: ONL, meets: MEETS, pain: PAIN, since: SINCE, bkr: BKR, pcr: PCR, plc: [...PLC], c0: C0});
 function apply(d) {
   M = new Set((Array.isArray(d.m) ? d.m : []).filter(id => SK[id]));
   TR = new Set((Array.isArray(d.tr) ? d.tr : []).filter(id => SK[id] && !M.has(id)));
@@ -4269,6 +4279,7 @@ function apply(d) {
   BD = Array.isArray(d.bd) ? d.bd.filter(x => Array.isArray(x) && typeof x[0] === 'string' && okD(x[1])) : null;
   ACTIVE = d.act && typeof d.act === 'object' && Array.isArray(d.act.items) && WT.some(w => w[0] === d.act.type) ? d.act : null;
   PCR = typeof d.pcr === 'number' && isFinite(d.pcr) && d.pcr >= 0 ? Math.round(d.pcr) : null;
+  PLC = new Set((Array.isArray(d.plc) ? d.plc : []).filter(id => SK[id])); C0 = typeof d.c0 === 'number' && isFinite(d.c0) && d.c0 > 0 ? Math.round(d.c0) : 0;
   if (ACTIVE) ACTIVE.items = ACTIVE.items.filter(it => it && typeof it.name === 'string').map(it => Object.assign(it, {sets: Math.max(1, Math.min(10, +it.sets || 1)), done: Array.isArray(it.done) ? it.done : []}));
   sample = false;
   LVSEEN = 0; if (typeof LVC !== 'undefined') LVC.t = 0;
