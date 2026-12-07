@@ -756,6 +756,10 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 .trk-lock{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;background:rgba(255,212,92,.12);border:1px solid rgba(255,212,92,.45);color:#ffd45c;font-weight:700;font-size:15px;line-height:1.35;text-align:center}
 .trk-gapn{color:#ffd45c;font-size:14px;font-weight:600;text-align:center;line-height:1.4;margin-top:-4px}
 .rgo{display:grid;gap:8px;margin-top:12px}
+.gq-top{margin-top:12px}
+#v-gym.gsearch .gl-ranked{display:none}
+.btn.wgo{width:100%;margin-top:12px}
+#rp-runs>.card#rweek{margin-top:12px}
 .rgo .btn.tall{min-height:68px;font-size:18px}
 .rgo-n{color:var(--mute);font-size:13.5px;line-height:1.45;padding:0 2px}
 .gpsw{background:rgba(255,212,92,.09);border:1px solid rgba(255,212,92,.42);border-radius:16px;padding:12px 14px;display:grid;gap:6px;margin-top:12px}
@@ -1023,10 +1027,10 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
   <div class="bhead"><h1 class="big" id="gtt" style="color:var(--ink)">Gym</h1><span id="grank" style="display:inline-flex;align-items:center;gap:8px"></span></div>
   <p class="bsub" id="gsub"></p>
   <div id="gbw"></div>
-  <h2 class="sec">Ranked lifts</h2>
-  <div class="list" id="glifts"></div>
+  <input class="inp search gq-top" id="gq" type="search" placeholder="Search lifts and exercises" aria-label="Search lifts and exercises" autocomplete="off">
+  <div class="gl-ranked"><h2 class="sec">Ranked lifts</h2>
+  <div class="list" id="glifts"></div></div>
   <h2 class="sec">Exercise library</h2>
-  <input class="inp search" id="gq" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off">
   <div class="opts" id="gcats"></div>
   <div class="list" id="glib" style="margin-top:10px"></div>
 </section>
@@ -1038,24 +1042,29 @@ body.resting .toast{bottom:calc(var(--sab) + 152px)}
 </section>
 
 <section id="v-run" class="view" aria-labelledby="rtt">
+  <div class="seg" id="runseg" role="tablist" aria-label="Run view"><button role="tab" data-rsub="runs" aria-selected="true" aria-controls="rp-runs">Runs</button><button role="tab" data-rsub="tools" aria-selected="false" aria-controls="rp-tools">Tools</button></div>
   <div class="bhead"><h1 class="big" id="rtt" style="color:var(--ink)">Run</h1><span id="rrank" style="display:inline-flex;align-items:center;gap:8px"></span></div>
   <p class="bsub" id="rsub"></p>
-  <div class="card" id="rweek"></div>
+  <div id="rp-runs" role="tabpanel">
   <div class="rgo" id="rgo"></div>
+  <div class="card" id="rweek"></div>
+  <h2 class="sec">Recent runs</h2>
+  <div class="list" id="rruns"></div>
   <h2 class="sec">Cross country season <span id="xsub"></span></h2>
   <div id="xseason"></div>
   <h2 class="sec">Race times</h2>
   <div class="list" id="revents"></div>
+  <h2 class="sec">Shoes <span id="shsub"></span></h2>
+  <div class="list" id="rshoes"></div>
+  </div>
+  <div id="rp-tools" role="tabpanel" hidden>
   <h2 class="sec">Training paces</h2>
   <div class="card" id="rpaces" style="margin-top:0"></div>
   <h2 class="sec">Pace calculator</h2>
   <div class="card" id="pcalc" style="margin-top:0"></div>
   <h2 class="sec">Run workouts</h2>
   <div class="list" id="rworks"></div>
-  <h2 class="sec">Recent runs</h2>
-  <div class="list" id="rruns"></div>
-  <h2 class="sec">Shoes <span id="shsub"></span></h2>
-  <div class="list" id="rshoes"></div>
+  </div>
 </section>
 
 </main>
@@ -2533,7 +2542,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.07-4';
+const BUILD = '2026.12.07-5';
 let updShown = false, updReady = false, DLNS = null;
 function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
@@ -3756,7 +3765,9 @@ function renderWork() {
   $('#wtypes').innerHTML = WT.map(([id, n]) => `<button class="opt" data-wt="${id}" aria-pressed="${cur0 === id}">${n}</button>`).join('');
   const runChips = s.type === 'run' && !live ? `<div class="opts" style="margin-top:10px">${RUNWO.map(w => `<button class="opt" data-runwo="${w.id}" aria-pressed="${(runPick || 'easy') === w.id}">${w.n}</button>`).join('')}</div>` : '';
   const sets = s.items.reduce((a, it) => a + (it.k === 'note' || it.k === 'run' ? 0 : it.sets), 0);
-  $('#session').innerHTML = `<div class="card"><div class="wi-top"><b class="wtitle">${s.title}</b><span>${live ? 'In progress' : sets ? plural(sets, 'set') : ''}</span></div>${s.note ? `<p class="none" style="margin-top:6px">${s.note}</p>` : ''}${runChips}</div>
+  const doneN = live ? s.items.reduce((a, it) => a + (it.done || []).filter(Boolean).length, 0) : 0;
+  const meta = live ? (sets ? `${doneN} of ${plural(sets, 'set')} done` : 'In progress') : [sets ? plural(sets, 'set') : '', s.type === 'run' ? '' : 'about ' + sessMin(s) + ' min'].filter(Boolean).join(' · ');
+  $('#session').innerHTML = `<div class="card"><div class="wi-top"><b class="wtitle">${s.title}</b><span>${meta}</span></div>${s.note ? `<p class="none" style="margin-top:6px">${s.note}</p>` : ''}${runChips}${live ? '' : '<button class="btn wgo" data-act="wstart">Start workout</button>'}</div>
 <div style="margin-top:10px">${s.items.map((it, i) => itemHTML(it, i, live)).join('')}${live && s.type !== 'run' ? '<button class="addx" data-act="wadd">+ Add an exercise</button>' : ''}</div>
 <div class="row">${live ? `<button class="btn" data-act="wfinish">${s.type === 'run' ? 'Done, log the run' : 'Finish workout'}</button><button class="btn ghost" data-act="wdiscard">Discard</button>` : '<button class="btn" data-act="wstart">Start workout</button>'}</div>`;
   const h = SESS.map((x, i) => [x, i]).slice(-8).reverse();
@@ -3831,8 +3842,10 @@ function doLiftLog() {
 }
 
 // run tab
+let runSub = 'runs';
+function setRunSub() { $('#rp-runs').hidden = runSub !== 'runs'; $('#rp-tools').hidden = runSub !== 'tools'; document.querySelectorAll('#runseg [data-rsub]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rsub === runSub))); }
 function renderRun() {
-  renderSeason(); renderRgo();
+  renderSeason(); renderRgo(); setRunSub();
   const o = overall(), P = paces();
   $('#rrank').innerHTML = `${rankBadge(o.run, 34)}<span class="rk-n" style="--rc:${RANKS[o.run].c};font-size:18px">${RANKS[o.run].n}</span>`;
   $('#rsub').textContent = o.runN ? `Your running rank is the average of your ${plural(o.runN, 'race time')}.` : 'Add a race time to get your running rank and training paces.';
@@ -4374,7 +4387,7 @@ document.addEventListener('click', e => {
   if (hapEl && hapEl.contains(e.target)) return;
   if (TRK && !trkLock && lockSt !== 'no' && trkOn()) lockOn();
   if (e.target === $('#modal')) { closeModal(); return; }
-  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-prun],[data-obg],[data-obr],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
+  const el = e.target.closest('[data-act],[data-open],[data-tab],[data-b],[data-goal],[data-pick],[data-wt],[data-set],[data-lift],[data-ev],[data-runwo],[data-unit],[data-dist],[data-sex],[data-cat],[data-rtype],[data-pday],[data-pw],[data-rsub],[data-pdays],[data-plong],[data-pfocus],[data-pgear],[data-prun],[data-obg],[data-obr],[data-chal],[data-cal],[data-calday],[data-bdg],[data-pcd],[data-runix],[data-sessdel],[data-lsdel],[data-reff],[data-rshoe],[data-shoe],[data-shdef],[data-gdist],[data-wedit],[data-wswap],[data-wpick],[data-wacat],[data-ctitle],[data-cban],[data-cav],[data-clock],[data-cbrd],[data-cfx],[data-buy],[data-tgw],[data-rdy],[data-nhide],[data-oscope],[data-okind],[data-fr],[data-how],[data-hcat],[data-obq],[data-ach],[data-meet],[data-course],[data-season],[data-mdist],[data-parea],[data-plv],[data-painok],[data-painsame],.n');
   if (!el) return;
   if (el.classList.contains('n')) { openSheet(el.dataset.id); return; }
   if (el.dataset.pick) { if (el.getAttribute('aria-disabled') === 'true') return; const id = el.dataset.pick; if (PICK.has(id)) PICK.delete(id); else PICK.add(id); const sc = $('#obBody') ? $('#obBody').scrollTop : 0; renderOb(); if ($('#obBody')) $('#obBody').scrollTop = sc; haptic(); return; }
@@ -4384,6 +4397,7 @@ document.addEventListener('click', e => {
   if (el.dataset.act === 'howback') { howBack(); return; }
   if (el.dataset.act === 'guides') { openSheet('@guides'); return; }
   if (el.dataset.ach) { achTab = el.dataset.ach; renderAch(); haptic(); return; }
+  if (el.dataset.rsub) { runSub = el.dataset.rsub; setRunSub(); haptic(); return; }
   if (el.dataset.obg || el.dataset.obr) { obName(); if (el.dataset.obg) OBX.gear = OBX.gear === el.dataset.obg ? undefined : el.dataset.obg; if (el.dataset.obr) { const v = el.dataset.obr === '1'; OBX.run = OBX.run === v ? undefined : v; } renderOb(); haptic(); return; }
   if (el.dataset.obq) { const q = el.dataset.obq, k = +el.dataset.obo; if (OBA[q] === k) delete OBA[q]; else OBA[q] = k; obPicks(); const b = $('#obBody'), y = b ? b.scrollTop : 0; renderOb(); const b2 = $('#obBody'); if (b2) b2.scrollTop = y; haptic(); return; }
   if (el.dataset.meet) { openMeet(el.dataset.meet); return; }
@@ -4411,7 +4425,7 @@ document.addEventListener('click', e => {
   if (el.dataset.act === 'pain') { painSel = ''; painLv = 0; openSheet('@pain'); return; }
   if (el.dataset.act === 'painsave') { savePain(); return; }
   if (el.dataset.wt) { const t = el.dataset.wt === 'gym' ? nextGym() : el.dataset.wt; if (ACTIVE && ACTIVE.type !== t) { toast('Finish or discard the workout in progress first.'); if (tab !== 'work') setTab('work'); return; } workType = t; if (tab !== 'work') setTab('work'); else renderWork(); return; }
-  if (el.dataset.set) { const [i, j] = el.dataset.set.split(':').map(Number), it = ACTIVE && ACTIVE.items[i]; if (!it) return; it.done = it.done || []; it.done[j] = !it.done[j]; el.setAttribute('aria-pressed', String(!!it.done[j])); haptic(); audio(); const left = ACTIVE.items.some(x => x.k !== 'note' && x.k !== 'run' && Array.from({length: x.sets}, (_, q) => !(x.done && x.done[q])).some(Boolean)); if (it.done[j] && left) startRest(restFor(it)); else if (!left && ACTIVE.rest) { ACTIVE.rest = null; tickRest(); } save(); return; }
+  if (el.dataset.set) { const [i, j] = el.dataset.set.split(':').map(Number), it = ACTIVE && ACTIVE.items[i]; if (!it) return; it.done = it.done || []; it.done[j] = !it.done[j]; el.setAttribute('aria-pressed', String(!!it.done[j])); haptic(); audio(); { const mt = $('#session .card .wi-top span'), tot = ACTIVE.items.reduce((a, x) => a + (x.k === 'note' || x.k === 'run' ? 0 : x.sets), 0); if (mt && tot) mt.textContent = `${ACTIVE.items.reduce((a, x) => a + (x.done || []).filter(Boolean).length, 0)} of ${plural(tot, 'set')} done`; } const left = ACTIVE.items.some(x => x.k !== 'note' && x.k !== 'run' && Array.from({length: x.sets}, (_, q) => !(x.done && x.done[q])).some(Boolean)); if (it.done[j] && left) startRest(restFor(it)); else if (!left && ACTIVE.rest) { ACTIVE.rest = null; tickRest(); } save(); return; }
   if (el.dataset.lift) { openSheet('@lift:' + el.dataset.lift); return; }
   if (el.dataset.ev) { openSheet('@ev:' + el.dataset.ev); return; }
   if (el.dataset.runwo) { runPick = el.dataset.runwo; if (!ACTIVE) workType = 'run'; if (tab !== 'work') setTab('work'); else renderWork(); return; }
@@ -4567,7 +4581,7 @@ document.addEventListener('input', e => { const id = e.target.id; if (id === 'fc
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && TRK && TRK.seg && !TRK.fin) { TRK.hid = Date.now(); trkSave(); } if (document.visibilityState === 'hidden' && ACC && ACC.dirty) { clearTimeout(acctT); acctPush(); } if (document.visibilityState === 'visible') { checkUpdate(); acctPull(); if (ONL && Date.now() - lastSync > 60000) syncOnline(); if (TRK && $('#trk').classList.contains('on')) { trkUnhide(); lockOn(); trkTick(); } if (ACTIVE && ACTIVE.rest) tickRest(); if (!TRK || !$('#trk').classList.contains('on')) renderHome(); } });
 document.addEventListener('change', e => { if (e.target.id === 'bkin' && e.target.files && e.target.files[0]) { const fr = new FileReader(); fr.onload = () => { startImport(String(fr.result || ''), 'file'); }; fr.readAsText(e.target.files[0]); } });
 document.addEventListener('change', e => { if (e.target.id === 'pldist') { const v = parseFloat(e.target.value); PROF.goal = v > 0 ? v * DU() : 0; if (!sample) dirty = true; save(); renderHome(); renderRun(); const w = $('#plweek'); if (w) w.innerHTML = planWeekHTML(); } });
-document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } else if (e.target.id === 'phour') { pushHour(+e.target.value); } else if (e.target.id === 'psel') { painSel = e.target.value; const lv = painLv; renderPainSheet(); painLv = lv; } });
+document.addEventListener('input', e => { if (e.target.id === 'gq') { gQuery = e.target.value; $('#v-gym').classList.toggle('gsearch', !!gQuery.trim()); renderGymLib(); } else if (e.target.id === 'hq') { hQ = e.target.value; renderGuideList(); } else if (e.target.id === 'phour') { pushHour(+e.target.value); } else if (e.target.id === 'psel') { painSel = e.target.value; const lv = painLv; renderPainSheet(); painLv = lv; } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if (cur) closeSheet(); return; }
   const t = e.target;
