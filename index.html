@@ -602,6 +602,9 @@ body.lock .toast.on{transform:translate(-50%,0)}
 .pc-ft .coin{width:18px;height:18px}
 .pc-ft b{color:var(--ink);font:700 15px var(--num)}
 .pc-ft span{margin-left:auto;color:var(--ink);font-weight:600}
+.soc-acct{display:grid;gap:6px;margin-top:14px}
+.soc-acct p{color:var(--mute);font-size:14.5px;line-height:1.45}
+.soc-acct .btn{justify-self:start;margin-top:4px}
 .lk-shop{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}
 .lk-shop .coin{width:20px;height:20px}
 .lk-shop b{font:700 17px var(--num);margin-left:2px}
@@ -2542,7 +2545,7 @@ function saveGoal() {
 
 // ---------- updates, backups and recovery ----------
 // Bump BUILD together with version.json on every release so the app offers the update.
-const BUILD = '2026.12.07-5';
+const BUILD = '2026.12.07-6';
 let updShown = false, updReady = false, DLNS = null;
 function goFresh() { if (navigator.serviceWorker && navigator.serviceWorker.controller) location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); else location.reload(); }
 async function checkUpdate() {
@@ -3345,7 +3348,7 @@ function acctApply(d, rev) {
 }
 async function acctSubmit() {
   if (acctWait) return;
-  const u = ($('#au').value || '').trim().toLowerCase(), p = $('#ap').value || '';
+  const u = ($('#au').value || '').trim().toLowerCase(), p = $('#ap').value || '', an = (($('#an') || {}).value || '').trim().slice(0, 24);
   if (!/^[a-z0-9_]{3,20}$/.test(u)) { toast('Usernames are 3 to 20 letters, numbers or underscores.'); haptic('err'); return; }
   if (p.length < 8) { toast('Passwords need at least 8 characters.'); haptic('err'); return; }
   if (acctMode === 'create' && p !== ($('#ap2').value || '')) { toast("Those passwords don't match."); haptic('err'); return; }
@@ -3359,7 +3362,7 @@ async function acctSubmit() {
     } else {
       ACC = {u: r.user, tok: r.token, rev: r.rev, dirty: false, at: 0};
       if (acctMode === 'login' && r.data && Array.isArray(r.data.m)) { acctApply(r.data, r.rev); closeSheet(); toast(`Signed in as ${r.user}. Your progress is here.`); }
-      else { accSave(); closeSheet(); if (sample) { toast(`Signed in as ${r.user}. Set up your tree and it saves automatically.`); } else { await acctPush(true); toast(acctMode === 'create' ? 'Account made. Your progress is saved and keeps saving.' : `Signed in as ${r.user}.`); } }
+      else { accSave(); closeSheet(); if (sample) { toast(`Signed in as ${r.user}. Set up your tree and it saves automatically.`); } else { await acctPush(true); let fc = false; if (acctMode === 'create' && !ONL) { try { fc = await goOnlineAs(an || CARD.name || r.user, false); if (fc) acctPush(); } catch (e) {} } toast(acctMode === 'create' ? (ONL ? `Account made. Your progress is saved, and your friend code is ${ONL.code}.` : 'Account made. Your progress is saved and keeps saving.') : `Signed in as ${r.user}.`); } }
       haptic('win');
     }
   } catch (e) { toast("Couldn't reach the server. Check your connection and try again."); }
@@ -3385,18 +3388,18 @@ const agoT = t => { if (!t) return 'not yet'; const s = (Date.now() - t) / 1000;
 function acctSetHTML() {
   if (framed) return '<section class="set"><h3>Account</h3><p class="none">Accounts work in the Ascend app on your phone.</p></section>';
   if (!onlineReady()) return '';
-  if (!ACC) return `<section class="set"><h3>Account</h3><p class="none">Save everything to an account so you can sign in on a new phone and never lose progress.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="acctnew">Create account</button><button class="btn ghost" data-act="acctlogin">Sign in</button></div></section>`;
+  if (!ACC) return `<section class="set"><h3>Account</h3><p class="none">Save everything to an account so you can sign in on a new phone and never lose progress. Your account also gives you a friend code.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="acctnew">Create account</button><button class="btn ghost" data-act="acctlogin">Sign in</button></div></section>`;
   return `<section class="set"><h3>Account</h3><p class="none">Signed in as <b style="color:var(--ink)">${escH(ACC.u)}</b>. ${ACC.dirty ? 'Saving your latest changes.' : 'Last saved ' + agoT(ACC.at) + '.'} Everything saves automatically.</p><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="acctsave">Save now</button><button class="btn ghost" data-act="acctout">Sign out</button></div><button class="lnk" data-act="acctdel" style="margin-top:8px;color:var(--mute)">Delete account</button></section>`;
 }
 function renderAcctSheet() {
   const sh = $('#sheet'), c = acctMode === 'create'; sh.style.setProperty('--c', '#6fe0a0');
   sh.innerHTML = `<div class="grab" aria-hidden="true"></div>
 <div class="sh-top"><h2 class="sh-name" id="sh-name">${c ? 'Create account' : 'Sign in'}</h2><button class="xbtn" id="shClose" data-act="close" aria-label="Close">${XI}</button></div>
-<p class="none">${c ? "Pick a username and a password you don't use anywhere else. Your progress saves to your account from now on." : 'Signing in puts the progress saved in your account on this phone.'}</p>
-<form id="acctf" onsubmit="return false"><div class="field" style="margin-top:12px"><label for="au">Username</label><input class="inp" id="au" type="text" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="lucas_runs"></div>
+<p class="none">${c ? `Pick a username and a password you don't use anywhere else. Your progress saves to your account${ONL ? ', and your friend code stays the same' : ', and you get a friend code for the Friends tab'}.` : 'Signing in puts the progress saved in your account on this phone.'}</p>
+<form id="acctf" onsubmit="return false">${c && !ONL && !sample ? `<div class="field" style="margin-top:12px"><label for="an">Name your friends will see</label><input class="inp" id="an" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(CARD.name)}"></div>` : ''}<div class="field" style="margin-top:12px"><label for="au">Username</label><input class="inp" id="au" type="text" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="lucas_runs"></div>
 <div class="field"><label for="ap">Password</label><input class="inp" id="ap" type="password" maxlength="200" autocomplete="${c ? 'new-password' : 'current-password'}" placeholder="At least 8 characters"></div>
 ${c ? '<div class="field"><label for="ap2">Password again</label><input class="inp" id="ap2" type="password" maxlength="200" autocomplete="new-password"></div>' : ''}
-<button class="btn c" data-act="acctsub" style="width:100%;margin-top:6px">${c ? 'Create account' : 'Sign in'}</button></form>
+<button class="btn c" data-act="acctsub" style="width:100%;margin-top:6px">${c ? 'Create account' : 'Sign in'}</button></form>${c && !ONL && !sample ? `<p class="wnote" style="margin-top:10px">Friends you add see your name, player card, level, ranks, this week's distance, streak and latest activity. Never your location, routes or notes.</p>` : ''}
 <button class="lnk" data-act="acctswitch" style="margin-top:12px">${c ? 'Already have an account? Sign in' : 'New here? Create an account'}</button>`;
 }
 function renderAcctConf() {
@@ -3487,12 +3490,21 @@ async function loadBoard(force) {
   catch (e) { oErr = 'Could not load the leaderboard. Check your connection.'; }
   if (tab === 'social') renderSocial();
 }
+async function goOnlineAs(nm, g) {
+  nm = (nm || '').trim().slice(0, 24);
+  if (ONL || sample || !nm || !onlineReady() || framed) return false;
+  CARD.name = nm;
+  const id = uuid4(), sec = rndSecret();
+  const code = await rpc('asc_save', {p_id: id, p_secret: sec, p_name: nm, p_card: pubCard(), p_stats: memo(pubStats), p_global: !!g, p_act: lastAct()});
+  ONL = {id, sec, code, global: !!g, hs: 0}; save(); renderCard(); renderSocial(); loadBoard(true);
+  return true;
+}
 async function goOnline() {
   const nm = (($('#oname') || {}).value || '').trim().slice(0, 24); if (!nm) { toast('Pick a name your friends will see.'); haptic('err'); return; }
   const g = ($('#oglob') || {}).getAttribute && $('#oglob').getAttribute('aria-pressed') === 'true';
   CARD.name = nm; oBusy = true; renderSocial();
   const id = uuid4(), sec = rndSecret();
-  try { const code = await rpc('asc_save', {p_id: id, p_secret: sec, p_name: nm, p_card: pubCard(), p_stats: memo(pubStats), p_global: !!g, p_act: lastAct()}); ONL = {id, sec, code, global: !!g, hs: 0}; save(); renderCard(); haptic('win'); confetti(['#3f7bff', '#9b5cff', '#6fe0a0', '#ffffff'], true); toast(`You're online! Your friend code is ${code}.`); OBD = {}; }
+  try { if (!(await goOnlineAs(nm, g))) throw new Error('offline'); haptic('win'); confetti(['#3f7bff', '#9b5cff', '#6fe0a0', '#ffffff'], true); toast(`You're online! Your friend code is ${code}.`); OBD = {}; }
   catch (e) { toast('Could not go online. Check your connection and try again.'); }
   oBusy = false; renderSocial(); loadBoard(true);
 }
@@ -3540,12 +3552,18 @@ function renderSocial() {
   const el = $('#social'); if (!el) return;
   if (!onlineReady() || framed) { el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>${framed ? 'Play with friends in the app' : 'Friends and leaderboards are almost here'}</h2><p>${framed ? 'Friends and leaderboards work in the Ascend app on your phone. Open <a href="https://ghengis-gort.github.io/Ascend/" target="_blank" rel="noopener">ghengis-gort.github.io/Ascend</a> and add it to your Home Screen.' : 'Ascend needs its free online server switched on. Once it is, you get a friend code, add your team and race each other on weekly mileage, levels, ranks and the Ascend Pass.'}</p></div>`; return; }
   if (sample) { el.innerHTML = `<div class="card soc-hero"><h2>Set up your own Ascend first</h2><p>Leaderboards use your real training, so set up your own profile to play with friends.</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-act="setup">Set up mine</button></div></div>`; return; }
+  if (!ONL && !ACC) {
+    el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Play with friends</h2><p>Make a free account to get your friend code. It also keeps your progress safe if you get a new phone.</p></div>
+<div class="row" style="margin-top:14px"><button class="btn c" data-act="acctnew" style="flex:1;--c:#5cb8ff">Create account</button><button class="btn ghost" data-act="acctlogin">Sign in</button></div>
+<p class="wnote" style="margin-top:10px">Friends see your name, player card, level, ranks, this week's distance, streak and your latest activity, like "Ran 5 mi". Never your location, routes or notes.</p>`;
+    return;
+  }
   if (!ONL) {
-    el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Play with friends</h2><p>Get a friend code, add your team and race each other on the leaderboards.</p></div>
-<div class="field" style="margin-top:14px"><label for="oname">Name your friends will see</label><input class="inp" id="oname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(CARD.name)}"></div>
+    el.innerHTML = `<div class="card soc-hero"><div class="ppl">${['#6fe0a0', '#5cb8ff', '#ff8a5c', '#ffd45c'].map((c, i) => `<span style="background:${c};z-index:${4 - i}">${'LJMA'[i]}</span>`).join('')}</div><h2>Get your friend code</h2><p>You're signed in as ${escH(ACC.u)}. One tap and you can add your team and race each other on the leaderboards.</p></div>
+<div class="field" style="margin-top:14px"><label for="oname">Name your friends will see</label><input class="inp" id="oname" type="text" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${escH(CARD.name || ACC.u)}"></div>
 <button class="tgl" id="oglob" data-act="oglob" aria-pressed="false"><span><b>Join the global leaderboard</b><small>Everyone on Ascend can see your name and stats there. You can change this anytime.</small></span><i></i></button>
 <p class="wnote" style="margin-top:10px">Friends see your name, player card, level, ranks, this week's distance, streak and your latest activity, like "Ran 5 mi". Never your location, routes or notes.</p>
-<div class="row" style="margin-top:12px"><button class="btn c" data-act="goonline" style="flex:1;--c:#5cb8ff"${oBusy ? ' disabled' : ''}>${oBusy ? 'Going online…' : 'Go online'}</button></div>`;
+<div class="row" style="margin-top:12px"><button class="btn c" data-act="goonline" style="flex:1;--c:#5cb8ff"${oBusy ? ' disabled' : ''}>${oBusy ? 'Getting your code…' : 'Get my friend code'}</button></div>`;
     return;
   }
   const key = oScope + ':' + oKind, B = OBD[key], rows = B ? B.rows : null, cw = weekKey(dk(new Date()));
@@ -3559,7 +3577,7 @@ function renderSocial() {
 ${oScope === 'global' && !ONL.global ? '<p class="wnote" style="margin-top:8px">Only you can see yourself here. Join the global leaderboard below to show up for everyone.</p>' : ''}
 ${oErr ? `<p class="soc-err">${oErr}</p>` : ''}
 <div class="soc-foot"><button class="tgl" data-act="oglobset" aria-pressed="${!!ONL.global}"><span><b>Show me on the global leaderboard</b><small>Friends always see you. This adds you to the board everyone can see.</small></span><i></i></button>
-<button class="btn ghost danger" data-act="leaveonline">${leaveArm ? 'Tap again to delete your online profile' : 'Leave online play'}</button></div>`;
+<button class="btn ghost danger" data-act="leaveonline">${leaveArm ? 'Tap again to delete your online profile' : 'Leave online play'}</button></div>${ACC ? '' : '<div class="card soc-acct"><b>Keep your friends</b><p>Add a username and password so your friend code and progress come with you to a new phone.</p><button class="btn ghost sm" data-act="acctnew">Create account</button></div>'}`;
 }
 function renderFriendSheet() {
   const all = Object.values(OBD).flatMap(b => b.rows || []), r = all.find(x => x.code === frCode && !x.me), sh = $('#sheet'); sh.style.setProperty('--c', '#5cb8ff');
